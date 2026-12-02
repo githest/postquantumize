@@ -108,6 +108,24 @@ export function extractItems(xml: string, sourceName: string): RawItem[] {
   return items;
 }
 
+const STOP = new Set(["the","a","an","to","of","for","and","or","in","on","as","is","are","its","it","with","by","at","from","new","us","say","says","urges","urge"]);
+
+export function titleWords(title: string): Set<string> {
+  return new Set(
+    title.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/)
+      .map(w => w.replace(/s$/, ""))
+      .filter(w => w.length > 2 && !STOP.has(w))
+  );
+}
+
+export function overlap(a: Set<string>, b: Set<string>): number {
+  if (!a.size || !b.size) return 0;
+  let shared = 0;
+  for (const w of a) if (b.has(w)) shared++;
+  if (shared < 3) return 0; // short titles need at least 3 shared words to count as the same story
+  return shared / Math.min(a.size, b.size);
+}
+
 export async function getNews(limit = 6): Promise<NewsResult> {
   const results = await Promise.allSettled(
     FEEDS.map(f =>
@@ -124,13 +142,16 @@ export async function getNews(limit = 6): Promise<NewsResult> {
   const all: RawItem[] = [];
   for (const r of results) if (r.status === "fulfilled") all.push(...r.value);
 
-  const seen = new Set<string>();
+  // Many outlets cover the same story with reworded headlines. Treat two titles as
+  // the same story when they share most of their meaningful words.
+  const kept: Set<string>[] = [];
   const unique = all
     .sort((a, b) => b.date.getTime() - a.date.getTime())
     .filter(item => {
-      const key = item.title.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40);
-      if (seen.has(key)) return false;
-      seen.add(key);
+      const words = titleWords(item.title);
+      const dup = kept.some(k => overlap(k, words) >= 0.5);
+      if (dup) return false;
+      kept.push(words);
       return true;
     });
 
