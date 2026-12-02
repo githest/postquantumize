@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { TRACKER, TRACKER_VERIFIED } from "@/lib/tracker";
 import type { NewsItem } from "@/lib/news";
+import { formatCount, type ScanStats } from "@/lib/stats-shared";
 
 function countdownFrom(now: number) {
   const diff = Math.max(0, new Date("2029-01-01T00:00:00Z").getTime() - now);
@@ -245,6 +246,8 @@ const STYLE = `
   .trk-foot { font-size:10px; color:var(--text-dim); margin-top:10px; }
   .trk-foot a { color:var(--green-dim); }
 
+  .scan-count { font-size:10px; color:var(--text-dim); letter-spacing:0.08em; margin-top:10px; }
+
   .footer { margin-top:48px; padding-top:18px; border-top:1px solid var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
   .footer-brand { font-family:var(--font-display); font-weight:800; font-size:13px; color:var(--green); }
   .footer-note { font-size:10px; color:var(--text-dim); }
@@ -458,8 +461,8 @@ function timeAgo(ts: number) {
 const delay = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 // ── COMPONENT ─────────────────────────────────────────────────────────────────
-export default function Scanner({ initialNews, initialUpdated, renderedAt }: {
-  initialNews: NewsItem[]; initialUpdated: string; renderedAt: number;
+export default function Scanner({ initialNews, initialUpdated, renderedAt, stats }: {
+  initialNews: NewsItem[]; initialUpdated: string; renderedAt: number; stats: ScanStats | null;
 }) {
   const [address, setAddress] = useState("");
   const [chain,   setChain]   = useState("ETH");
@@ -736,6 +739,13 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt }: {
             ))}
           </div>
         </div>
+
+        {stats && (
+          <div className="scan-count">
+            <span className="live-dot"/>{formatCount(stats.total)} wallets checked
+            {stats.exposedPct !== null && <> · {stats.exposedPct}% had an exposed public key</>}
+          </div>
+        )}
 
         <button className={`check-btn ${isRunning?"run":""}`} onClick={scan} disabled={isRunning || !address.trim()}>
           {isRunning ? "Scanning Blockchain..." : "Run Quantum Risk Analysis"}
