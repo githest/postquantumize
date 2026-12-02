@@ -29,7 +29,7 @@ export default function OGImage() {
         Check if your crypto wallet is quantum safe.
       </div>
       <div style={{ display: "flex", fontSize: 15, color: "#00c44f", padding: "16px 24px", border: "1px solid rgba(0,196,79,0.3)", background: "rgba(0,196,79,0.04)" }}>
-        Paste any ETH, BTC or SOL address — see if your public key is exposed on-chain. Free. Live data.
+        Paste any ETH, BTC or SOL address and see if your public key is exposed on-chain. Free. Live data.
       </div>
       <div style={{ display: "flex", gap: 24, marginTop: 40 }}>
         <div style={{ fontSize: 13, color: "#4a6b52", padding: "8px 16px", border: "1px solid #0d2b16", display: "flex" }}>ETH · BTC · SOL · L2</div>

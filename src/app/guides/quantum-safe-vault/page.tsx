@@ -1,0 +1,161 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Your first quantum-safe vault on Ethereum (testnet) | postquantumize.com",
+  description:
+    "Step by step: deploy a quantum-safe vault on Sepolia with SRC Co's multisig.software, sign with a post-quantum (SLH-DSA) key plus your wallet, and release your first transfer.",
+  alternates: { canonical: "/guides/quantum-safe-vault" },
+};
+
+const STYLE = `
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&display=swap');
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  :root {
+    --bg:#020a06; --surface:#050f08; --surface2:#071209; --border:#0d2b16;
+    --green:#00ff6a; --green-dim:#00c44f; --amber:#ffb800; --red:#ff3b3b;
+    --text:#b8d4be; --text-dim:#4a6b52;
+    --font-mono:'Share Tech Mono',monospace; --font-display:'Syne',sans-serif;
+  }
+  body { background:var(--bg); color:var(--text); font-family:var(--font-mono); }
+  .wrap { max-width:720px; margin:0 auto; padding:48px 24px 80px; }
+  .top { display:flex; justify-content:space-between; align-items:center; padding-bottom:20px; border-bottom:1px solid var(--border); margin-bottom:36px; }
+  .wm { font-family:var(--font-display); font-weight:700; font-size:18px; text-decoration:none; }
+  .wm-post{color:var(--text-dim);} .wm-q{color:var(--green);} .wm-ize{color:#fff;}
+  .back { font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); text-decoration:none; }
+  .back:hover { color:var(--green); }
+  .eyebrow { font-size:10px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); margin-bottom:12px; }
+  h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,40px); font-weight:800; color:#fff; line-height:1.1; margin-bottom:14px; }
+  .lead { font-size:12px; line-height:1.85; color:var(--text-dim); margin-bottom:24px; }
+  .note { border:1px solid rgba(255,184,0,0.3); background:rgba(255,184,0,0.04); color:var(--amber); padding:12px 16px; font-size:11px; line-height:1.7; margin-bottom:28px; }
+  .box { border:1px solid var(--border); background:var(--surface); margin-bottom:18px; }
+  .box-h { padding:10px 18px; border-bottom:1px solid var(--border); background:var(--surface2); font-size:9px; letter-spacing:0.22em; text-transform:uppercase; color:var(--text-dim); }
+  .box-b { padding:16px 18px; font-size:12px; line-height:1.85; }
+  .box-b p + p { margin-top:10px; }
+  .box-b strong { color:#fff; }
+  .box-b ol, .box-b ul { margin-left:18px; }
+  .box-b li { margin-bottom:6px; }
+  .warn { color:var(--amber); }
+  code { color:var(--green); font-family:var(--font-mono); word-break:break-all; }
+  a { color:var(--green-dim); }
+  .foot { margin-top:40px; padding-top:18px; border-top:1px solid var(--border); font-size:10px; color:var(--text-dim); line-height:1.8; }
+`;
+
+const steps: { h: string; body: React.ReactNode }[] = [
+  {
+    h: "Before you start",
+    body: (
+      <ul>
+        <li>A browser wallet (MetaMask, Rabby or similar) with a little <strong>Sepolia test ETH</strong>. Test ETH is free from public faucets and has no real value.</li>
+        <li>About 45 minutes, most of it waiting for the timelock.</li>
+        <li>Do this in the browser you will keep using. Your post-quantum key lives in that browser.</li>
+      </ul>
+    ),
+  },
+  {
+    h: "Step 1: Switch the network to Sepolia",
+    body: (
+      <>
+        <p>Open <a href="https://multisig.wei.limo/" target="_blank" rel="noreferrer">multisig.wei.limo</a>, connect your wallet and go to <strong>Create</strong>.</p>
+        <p className="warn">The Create page defaults to Ethereum mainnet. In the <strong>Quantum-safe</strong> box, click <strong>Use Sepolia</strong>. If you skip this you get a regular mainnet multisig with no post-quantum layer, and you pay real gas.</p>
+      </>
+    ),
+  },
+  {
+    h: "Step 2: Enable quantum-safe and back up your key",
+    body: (
+      <>
+        <p>Click <strong>Enable</strong>. The site generates your post-quantum key (SLH-DSA, FIPS 205) in the browser and shows <strong>Your public key</strong>, a 64-character hex value.</p>
+        <p>Click <strong>Export backup</strong> right away and store the file safely. <span className="warn">Without this key in a browser, you cannot sign for the vault.</span></p>
+        <p>The public key is safe to share. The backup file is the secret.</p>
+      </>
+    ),
+  },
+  {
+    h: "Step 3: Set owners, threshold and delay",
+    body: (
+      <>
+        <p><strong>Simplest first test:</strong> one owner (you), threshold 1, delay 30 minutes. Click <strong>Copy</strong> on your public key and paste it into your owner slot.</p>
+        <p><strong>2-of-3 later:</strong> every owner needs their own post-quantum public key. Each owner opens the site with their own wallet, clicks Enable, exports their backup and sends you their public key to paste in. Keep each wallet in its own browser profile so the keys don&apos;t get mixed up.</p>
+        <p>Leave <strong>Claim name</strong> unchecked unless you want it. That option also deploys on Ethereum mainnet and costs real gas.</p>
+      </>
+    ),
+  },
+  {
+    h: "Step 4: Review and deploy",
+    body: (
+      <>
+        <p>The review screen should show:</p>
+        <ul>
+          <li>Owner: <strong>PQExecutor</strong> (the vault is &quot;born locked down&quot;)</li>
+          <li>Signatures: <strong>1 of 1 post-quantum + 1 of 1 wallet</strong> (hybrid)</li>
+          <li>Network: <strong>Sepolia</strong></li>
+        </ul>
+        <p>Click Deploy and sign once. <span className="warn">If it says &quot;No code at address, factory missing?&quot;</span>, check the transaction on <a href="https://sepolia.etherscan.io/" target="_blank" rel="noreferrer">sepolia.etherscan.io</a> before doing anything. The check can run before the node has caught up. If the transaction succeeded, click Retry and reject any new signing request.</p>
+      </>
+    ),
+  },
+  {
+    h: "Step 5: Fund it and propose a transfer",
+    body: (
+      <>
+        <p>On the Dashboard, click <strong>Top up</strong> and send a small amount of Sepolia ETH. Make sure your wallet is on Sepolia: the vault has the same address on every chain.</p>
+        <p>Open <strong>Admin, then Quantum</strong>. Enter your own wallet as the target, a small amount, and leave calldata empty. Click <strong>Propose and sign</strong>.</p>
+        <p>The browser signs with your post-quantum key (this takes a few seconds, the signature is about 8 KB), then your wallet signs. The proposal shows <strong>1/1 PQ · 1/1 wallet · in timelock</strong> with a countdown.</p>
+      </>
+    ),
+  },
+  {
+    h: "Step 6: Wait out the timelock and release",
+    body: (
+      <>
+        <p>When the countdown ends, release the proposal and confirm in your wallet. Check your wallet on Sepolia Etherscan for the incoming transfer from the vault.</p>
+        <p>With one owner there is no one else to cancel, so double-check the target before you sign. With more owners, the timelock is the window to cancel a bad transfer.</p>
+      </>
+    ),
+  },
+  {
+    h: "What just happened",
+    body: (
+      <>
+        <p><strong>PQExecutor</strong> is a contract that owns the vault. It stores each owner&apos;s post-quantum public key and checks two signatures on every action: a hash-based SLH-DSA signature and a normal wallet signature. Only then does it queue the action behind the timelock.</p>
+        <p>SLH-DSA&apos;s security rests only on hash functions, which quantum computers speed up only slightly. So even if a future quantum computer could forge your wallet signature, it could not move funds without the post-quantum one.</p>
+      </>
+    ),
+  },
+];
+
+export default function Guide() {
+  return (
+    <>
+      <style>{STYLE}</style>
+      <div className="wrap">
+        <div className="top">
+          <a href="/" className="wm"><span className="wm-post">post</span><span className="wm-q">quantum</span><span className="wm-ize">ize</span></a>
+          <a href="/" className="back">← Check a wallet</a>
+        </div>
+
+        <div className="eyebrow">// Guide · Ethereum · Testnet</div>
+        <h1>Your first quantum-safe vault</h1>
+        <p className="lead">
+          A hands-on walkthrough of SRC Co&apos;s quantum-safe vault on multisig.software: deploy it on Sepolia, sign a transfer with a
+          post-quantum key plus your wallet, and watch it clear the timelock. Written from a real run, including the parts that trip people up.
+        </p>
+        <div className="note">
+          Experimental and testnet only. Use Sepolia test ETH, never real funds. postquantumize is not affiliated with SRC Co.
+        </div>
+
+        {steps.map(s => (
+          <div key={s.h} className="box">
+            <div className="box-h">{s.h}</div>
+            <div className="box-b">{s.body}</div>
+          </div>
+        ))}
+
+        <div className="foot">
+          Last checked Dec 3, 2026. The app changes fast, so labels may differ slightly.<br />
+          Built by <a href="https://twitter.com/james_base_eth" target="_blank" rel="noreferrer">@james_base_eth</a> · Educational only. Not financial advice.
+        </div>
+      </div>
+    </>
+  );
+}
