@@ -1,0 +1,145 @@
+// Shared post-quantum news pipeline. Used by the homepage (server-rendered)
+// and by /api/news, so both always show the same filtered items.
+
+export interface NewsItem {
+  tag: string;
+  tc: string;
+  title: string;
+  src: string;
+  url: string;
+}
+
+export interface NewsResult {
+  articles: NewsItem[];
+  updated: string;
+}
+
+const gn = (q: string) =>
+  `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-US&gl=US&ceid=US:en`;
+
+const FEEDS = [
+  // Targeted searches: most items here are on-topic already.
+  { url: gn('"post-quantum" crypto OR bitcoin OR ethereum OR blockchain'), source: "Google News" },
+  { url: gn('quantum bitcoin OR ethereum OR "crypto wallet"'), source: "Google News" },
+  { url: gn('"quantum-resistant" OR "quantum-safe" OR "BIP-360" OR "Q-Day"'), source: "Google News" },
+  // Post-quantum and research sources.
+  { url: "https://thequantuminsider.com/feed/", source: "The Quantum Insider" },
+  { url: "https://ethresear.ch/latest.rss", source: "ethresear.ch" },
+  // General crypto outlets: only their quantum stories survive the filter.
+  { url: "https://www.coindesk.com/arc/outboundfeeds/rss/", source: "CoinDesk" },
+  { url: "https://decrypt.co/feed", source: "Decrypt" },
+];
+
+// Terms that make an item on-topic by themselves. Whole words only, so
+// "short" never matches "Shor" and "administrator" never matches "NIST".
+const STRONG_PQ = [
+  /\bpost[- ]?quantum\b/,
+  /\bquantum[- ](?:resistant|resistance|safe|secure|proof|resilien\w*|hardened|threat|attack\w*)\b/,
+  /\bpqc\b/,
+  /\b(?:ml-dsa|slh-dsa|ml-kem|sphincs\+?|dilithium|kyber|xmss|winternitz)\b/,
+  /\bfalcon\b[^.]{0,60}\bsignature/,
+  /\bbip[- ]?36[01]\b/,
+  /\bp2mr\b/,
+  /\bq-day\b/,
+  /\bcrqcs?\b/,
+  /\bshor'?s algorithm\b/,
+  /\bhash-based signatures?\b/,
+  /\bfips[- ]?20[345]\b/,
+];
+
+// "quantum" alone is too broad, so it also needs a crypto or cryptography word.
+const QUANTUM = /\bquantum\b|\bqubits?\b/;
+const CRYPTO_CONTEXT =
+  /\b(?:bitcoin|btc|ethereum|eth|solana|crypto\w*|blockchains?|wallets?|encryption|signatures?|ecdsa|elliptic|private keys?|public keys?|rsa|satoshi|stablecoins?|defi)\b/;
+
+export function isRelevant(title: string, desc: string): boolean {
+  const text = `${title} ${desc}`.toLowerCase();
+  if (STRONG_PQ.some(r => r.test(text))) return true;
+  return QUANTUM.test(text) && CRYPTO_CONTEXT.test(text);
+}
+
+function getTag(title: string, desc: string): { tag: string; tc: string } {
+  const text = `${title} ${desc}`.toLowerCase();
+  if (/\b(?:breaks?|broken|threats?|attacks?|vulnerab\w*|urgent|warns?|warning)\b/.test(text)) {
+    return { tag: "breaking", tc: "res-tag-b" };
+  }
+  if (/\b(?:research\w*|paper|study|algorithms?|qubits?|eprint|arxiv)\b/.test(text)) {
+    return { tag: "research", tc: "res-tag-r" };
+  }
+  return { tag: "article", tc: "res-tag-a" };
+}
+
+function decode(s: string): string {
+  return s
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+    .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&#8217;/g, "'").replace(/&#8216;/g, "'")
+    .replace(/&#8220;|&#8221;/g, '"').replace(/&#8211;|&#8212;/g, "-")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+}
+
+const stripTags = (s: string) => decode(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+function pick(item: string, tag: string): string {
+  const m = item.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`));
+  return m ? m[1] : "";
+}
+
+interface RawItem { title: string; url: string; desc: string; source: string; date: Date }
+
+export function extractItems(xml: string, sourceName: string): RawItem[] {
+  const items: RawItem[] = [];
+  const itemRegex = /<item>([\s\S]*?)<\/item>/g;
+  let match;
+  while ((match = itemRegex.exec(xml)) !== null) {
+    const item = match[1];
+    const source = stripTags(pick(item, "source")) || sourceName;
+    let title = stripTags(pick(item, "title"));
+    // Google News appends " - Publisher" to titles; drop it since we show the source.
+    if (source && title.endsWith(` - ${source}`)) title = title.slice(0, -(source.length + 3)).trim();
+    const link = decode(pick(item, "link")).trim() || decode(pick(item, "guid")).trim();
+    const desc = stripTags(pick(item, "description"));
+    const pubDate = pick(item, "pubDate");
+    const date = new Date(pubDate);
+    if (!title || !/^https?:\/\//.test(link) || isNaN(date.getTime())) continue;
+    if (!isRelevant(title, desc)) continue;
+    items.push({ title, url: link, desc: desc.slice(0, 200), source, date });
+  }
+  return items;
+}
+
+export async function getNews(limit = 6): Promise<NewsResult> {
+  const results = await Promise.allSettled(
+    FEEDS.map(f =>
+      fetch(f.url, {
+        next: { revalidate: 3600 },
+        headers: { "User-Agent": "postquantumize.com news reader" },
+        signal: AbortSignal.timeout(8000),
+      })
+        .then(r => (r.ok ? r.text() : ""))
+        .then(xml => extractItems(xml, f.source))
+    )
+  );
+
+  const all: RawItem[] = [];
+  for (const r of results) if (r.status === "fulfilled") all.push(...r.value);
+
+  const seen = new Set<string>();
+  const unique = all
+    .sort((a, b) => b.date.getTime() - a.date.getTime())
+    .filter(item => {
+      const key = item.title.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+  const articles = unique.slice(0, limit).map(item => ({
+    ...getTag(item.title, item.desc),
+    title: item.title,
+    src: `${item.source} · ${item.date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}`,
+    url: item.url,
+  }));
+
+  return { articles, updated: new Date().toISOString() };
+}

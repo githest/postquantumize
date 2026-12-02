@@ -127,7 +127,8 @@ async function fetchBTC(address: string): Promise<ScanResult> {
     txCount, txCountCapped: false, outgoingCount: outputCount,
     balance: ((funded - spent) / 1e8).toFixed(8), balanceTicker: "BTC",
     contractInteractions: null, firstOutTxTimestamp: null, firstOutTxHash: null,
-    pubKeyExposed: outputCount > 0, isContract: false,
+    // Taproot (bc1p) outputs contain the public key itself, so they are exposed even before spending.
+    pubKeyExposed: outputCount > 0 || address.startsWith("bc1p"), isContract: false,
   };
 }
 
@@ -144,7 +145,8 @@ async function fetchSOL(address: string): Promise<ScanResult> {
       txCount: null, txCountCapped: false, outgoingCount: null,
       balance: ((rpc.result?.value || 0) / 1e9).toFixed(6), balanceTicker: "SOL",
       contractInteractions: null, firstOutTxTimestamp: null, firstOutTxHash: null,
-      pubKeyExposed: null, isContract: false,
+      // Solana addresses are Ed25519 public keys: always exposed.
+      pubKeyExposed: true, isContract: false,
     };
   }
   const [balRes, txRes] = await Promise.all([
@@ -167,7 +169,7 @@ async function fetchSOL(address: string): Promise<ScanResult> {
     contractInteractions: txs.filter((t: any) => t.type === "SWAP" || t.type === "NFT_SALE").length,
     firstOutTxTimestamp: firstTx?.timestamp || null,
     firstOutTxHash: firstTx?.signature || null,
-    pubKeyExposed: txs.length > 0, isContract: false,
+    pubKeyExposed: true, isContract: false, // address = public key
   };
 }
 
