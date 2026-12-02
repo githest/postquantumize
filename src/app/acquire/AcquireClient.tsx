@@ -71,7 +71,7 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
         <div className="hero">
           <div className="hero-tag">Acquisition Enquiry</div>
           <h1 className="hero-title">postquantumize<span>.com</span><br/>is available for acquisition.</h1>
-          <p className="hero-sub">A fully operational Post-Quantum vulnerability checker for crypto wallets. Live product, real users, growing relevance as the quantum threat to crypto accelerates. Launched March 31, 2026, the same day as the Google Quantum AI paper that compressed the timeline for Q-day. Actively developed: the December 2026 release added per-chain remediation advice, a PQ Tracker, hands-on guides and a filtered post-quantum news hub.</p>
+          <p className="hero-sub">A working post-quantum vulnerability checker for crypto wallets, on a domain that names the category. Relevance is growing as the quantum threat to crypto moves from theory to roadmaps. Launched March 31, 2026, the same day as the Google Quantum AI paper that compressed the timeline for Q-day. Actively developed: the December 2026 release added per-chain remediation advice, a PQ Tracker, hands-on guides and a filtered post-quantum news hub.</p>
         </div>
         <div className="stat-row">
           <div className="stat-cell">
@@ -110,12 +110,12 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
               <div className="asset-cell-desc">Complete GitHub repository. Next.js 16, Vercel, Supabase, Etherscan V2, Helius, mempool.space.</div>
             </div>
             <div className="asset-cell">
-              <div className="asset-cell-name">Analytics Data</div>
-              <div className="asset-cell-desc">Supabase database with anonymous scan analytics (no wallet addresses stored). Chain breakdown, exposure rates, risk level distribution.</div>
+              <div className="asset-cell-name">Analytics Pipeline</div>
+              <div className="asset-cell-desc">Privacy-first scan analytics in Supabase (chain, risk level, exposure; no wallet addresses stored), plus Vercel Web Analytics.</div>
             </div>
             <div className="asset-cell">
-              <div className="asset-cell-name">API Keys</div>
-              <div className="asset-cell-desc">All configured API keys and environment variables. Etherscan V2, Helius, Supabase. Ready to run.</div>
+              <div className="asset-cell-name">Setup and Handover</div>
+              <div className="asset-cell-desc">Documented environment setup. Plug in your own Etherscan V2, Helius and Supabase keys and deploy on Vercel in minutes. Handover support from @james_base_eth.</div>
             </div>
             <div className="asset-cell">
               <div className="asset-cell-name">Remediation Engine</div>
@@ -142,9 +142,9 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
         <div className="section">
           <div className="section-head"><div className="section-head-label">// Why acquire this now</div></div>
           <div className="section-body">
-            <p className="form-note" style={{marginBottom:"12px"}}>The quantum threat to crypto is no longer theoretical. Google set a 2029 internal deadline to migrate its own systems to Post-Quantum cryptography. Ethereum has a live 4-fork PQ roadmap. An estimated 6.9 million BTC sit in wallets with exposed public keys.</p>
-            <p className="form-note" style={{marginBottom:"12px"}}>postquantumize.com is the only live, free, public tool that checks any crypto wallet address for quantum vulnerability in real time. First mover in a category that will only grow in urgency over the next 3 years.</p>
-            <p className="form-note">The product is built. The infrastructure is running. The domain is owned. The only thing needed is the right owner to scale it.</p>
+            <p className="form-note" style={{marginBottom:"12px"}}>The quantum threat to crypto has moved onto real roadmaps. Google set a 2029 deadline to migrate its own systems to post-quantum cryptography. The Ethereum Foundation made post-quantum security a top priority and publishes an official roadmap. Bitcoin developers merged BIP-360 as a first quantum-resistance proposal. About a third of all BTC, roughly 7 million, already sits in addresses whose public keys are visible on-chain (<a href="https://cryptobriefing.com/glassnode-bitcoin-public-key-exposure-quantum/" target="_blank" rel="noreferrer" style={{color:"var(--green-dim)"}}>Glassnode, Nov 2026</a>).</p>
+            <p className="form-note" style={{marginBottom:"12px"}}>postquantumize.com checks any ETH, BTC, Solana or L2 address for quantum exposure in real time, explains the result in plain language, and tells the owner what to do next. It pairs that with a curated PQ Tracker, hands-on guides and a filtered news hub, an early position in a category that will grow in urgency.</p>
+            <p className="form-note">The product is built and the domain is owned. It needs an owner with distribution: a wallet, exchange, security firm or post-quantum project that can put it in front of users.</p>
           </div>
         </div>
         <div className="section">
