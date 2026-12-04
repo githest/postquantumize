@@ -2,6 +2,7 @@ import { scanAddress, EVM_CHAIN_KEYS } from "./scan";
 import { coreScore, shortAddress } from "./wallet-score";
 import { fixSteps } from "./fix-steps";
 import type { WalletCard } from "./share-images";
+import { getLiveQTI } from "./qti-live";
 
 // Builds a share card by scanning the wallet on the server, so a shared result can't be
 // faked by editing the link. Nothing is stored.
@@ -41,7 +42,11 @@ async function ensNameFor(address: string): Promise<string | null> {
 export async function buildWalletCard(c: string, a: string): Promise<WalletCard | null> {
   if (!validTarget(c, a)) return null;
   const isEVM = c !== "BTC" && c !== "SOL";
-  const [raw, ensName] = await Promise.all([scanAddress(c, a), isEVM ? ensNameFor(a) : Promise.resolve(null)]);
+  const [raw, ensName, qti] = await Promise.all([
+    scanAddress(c, a),
+    isEVM ? ensNameFor(a) : Promise.resolve(null),
+    getLiveQTI().then(l => l.qti.score).catch(() => null),
+  ]);
   if (!raw.success) return null;
   const scorerChain = c === "BTC" || c === "SOL" ? c : "EVM";
   const core = coreScore(scorerChain, raw, a);
@@ -49,6 +54,6 @@ export async function buildWalletCard(c: string, a: string): Promise<WalletCard 
   return {
     chainName: raw.chainName || c, short: shortAddress(a), score: core.score, riskLevel: core.riskLevel,
     exposed: core.pubKeyExposed, addressType: core.addressType, nextStep: first?.title ?? "Keep this wallet receive-only",
-    ensName, exposedOn: raw.exposedOn?.length ?? 0, networksChecked: raw.networksChecked?.length ?? 0,
+    ensName, exposedOn: raw.exposedOn?.length ?? 0, networksChecked: raw.networksChecked?.length ?? 0, qti,
   };
 }
