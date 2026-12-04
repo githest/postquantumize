@@ -1,11 +1,14 @@
 import { ImageResponse } from "next/og";
 import { GROUPS, TRACKER, TRACKER_VERIFIED, type Group } from "./tracker";
 import { band, type QTIResult } from "./qti";
+import { shareFonts } from "./share-fonts";
 
 // Branded share images. Every image carries the postquantumize.com URL in the footer
 // so it travels with the picture when people post it.
 
 export const SHARE_SIZE = { width: 1200, height: 675 };
+const opts = () => ({ ...SHARE_SIZE, fonts: shareFonts() });
+const SYNE = "Syne";
 
 const C = {
   bg: "#020a06", surface: "#061209", border: "#123a1e", green: "#00ff6a", greenDim: "#00c44f",
@@ -15,19 +18,19 @@ const GROUP_COLOR: Record<Group, string> = { live: "#00ff6a", native: "#4fc3f7",
 
 function Frame({ kicker, title, children, footRight }: { kicker: string; title: string; children: React.ReactNode; footRight: string }) {
   return (
-    <div style={{ width: "100%", height: "100%", background: C.bg, display: "flex", flexDirection: "column", padding: "40px 48px 0", fontFamily: "monospace", position: "relative" }}>
+    <div style={{ width: "100%", height: "100%", background: C.bg, display: "flex", flexDirection: "column", padding: "40px 48px 0", fontFamily: "Mono", position: "relative" }}>
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 5, background: C.green, display: "flex" }} />
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 22 }}>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 16, letterSpacing: 4, color: C.greenDim, textTransform: "uppercase", marginBottom: 10 }}>{kicker}</div>
-          <div style={{ display: "flex", fontSize: 42, fontWeight: 800, color: C.white, letterSpacing: -1 }}>{title}</div>
+          <div style={{ display: "flex", fontFamily: SYNE, fontSize: 30, fontWeight: 700, color: C.white, letterSpacing: -0.5, whiteSpace: "nowrap" }}>{title}</div>
         </div>
       </div>
       <div style={{ display: "flex", flex: 1 }}>{children}</div>
       {/* Footer with the site URL, always visible */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 76, marginTop: 18, borderTop: `1px solid ${C.border}` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div style={{ display: "flex", fontSize: 30, fontWeight: 900 }}>
+          <div style={{ display: "flex", fontFamily: SYNE, fontSize: 30, fontWeight: 800 }}>
             <span style={{ color: "#2f5236" }}>post</span><span style={{ color: C.green }}>quantum</span><span style={{ color: C.white }}>ize</span>
           </div>
           <div style={{ display: "flex", fontSize: 22, color: C.green, padding: "6px 14px", border: `1px solid ${C.greenDim}` }}>postquantumize.com</div>
@@ -47,7 +50,7 @@ export function trackerImage() {
           <div key={g} style={{ display: "flex", flexDirection: "column", width: 545, height: 196, background: C.surface, border: `1px solid ${C.border}`, padding: "16px 18px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
               <div style={{ display: "flex", width: 12, height: 12, borderRadius: 6, background: GROUP_COLOR[g] }} />
-              <div style={{ display: "flex", fontSize: 21, fontWeight: 700, color: GROUP_COLOR[g] }}>{GROUPS[g].title}</div>
+              <div style={{ display: "flex", fontFamily: SYNE, fontSize: 21, fontWeight: 700, color: GROUP_COLOR[g] }}>{GROUPS[g].title}</div>
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {TRACKER.filter(r => r.group === g).map(r => (
@@ -58,7 +61,7 @@ export function trackerImage() {
         ))}
       </div>
     </Frame>,
-    { ...SHARE_SIZE }
+    opts()
   );
 }
 
@@ -73,10 +76,10 @@ export function threatImage(q: QTIResult) {
       <div style={{ display: "flex", width: "100%", gap: 34 }}>
         <div style={{ display: "flex", flexDirection: "column", width: 420, justifyContent: "center" }}>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 14 }}>
-            <div style={{ display: "flex", fontSize: 150, fontWeight: 900, color: b.color, lineHeight: 1 }}>{q.score}</div>
+            <div style={{ display: "flex", fontSize: 124, fontFamily: SYNE, fontWeight: 800, color: b.color, lineHeight: 1 }}>{q.score}</div>
             <div style={{ display: "flex", fontSize: 30, color: C.dim, marginBottom: 22 }}>/100</div>
           </div>
-          <div style={{ display: "flex", fontSize: 40, fontWeight: 800, color: b.color, marginTop: 6 }}>{b.label}</div>
+          <div style={{ display: "flex", fontFamily: SYNE, fontSize: 32, fontWeight: 800, color: b.color, marginTop: 6 }}>{b.label}</div>
           <div style={{ display: "flex", width: 400, height: 30, marginTop: 18, position: "relative", alignItems: "center" }}>
             {bands.map((x, i) => <div key={i} style={{ display: "flex", flex: 1, height: 16, background: x.c, opacity: 0.85, marginRight: i < 4 ? 3 : 0 }} />)}
             <div style={{ display: "flex", position: "absolute", left: Math.max(0, Math.min(394, (q.score / 100) * 400 - 3)), top: 0, width: 6, height: 30, background: C.white }} />
@@ -98,7 +101,7 @@ export function threatImage(q: QTIResult) {
         </div>
       </div>
     </Frame>,
-    { ...SHARE_SIZE }
+    opts()
   );
 }
 
@@ -106,6 +109,23 @@ export interface WalletCard {
   chainName: string; short: string; score: number; riskLevel: "HIGH" | "MEDIUM" | "LOW";
   exposed: boolean | null; addressType: string; nextStep: string;
   ensName?: string | null; exposedOn?: number; networksChecked?: number;
+  qti?: number | null;
+}
+
+// Small static copy of the site's Threat Index gauge.
+function MiniDial({ score }: { score: number }) {
+  const cx = 70, cy = 66, r = 54;
+  const pt = (v: number, rad = r) => { const a = Math.PI * (1 - v / 100); return [cx + rad * Math.cos(a), cy - rad * Math.sin(a)]; };
+  const arc = (a: number, z: number) => { const [x1, y1] = pt(a); const [x2, y2] = pt(z); return `M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`; };
+  const bands: [number, number, string][] = [[0, 20, "#00ff6a"], [20, 40, "#4fc3f7"], [40, 60, "#ffb800"], [60, 80, "#ff8a3b"], [80, 100, "#ff3b3b"]];
+  const [nx, ny] = pt(score, r - 12);
+  return (
+    <svg width="140" height="76" viewBox="0 0 140 76">
+      {bands.map(([a, z, c]) => <path key={a} d={arc(a + 1, z - 1)} stroke={c} strokeWidth="10" fill="none" opacity="0.85" />)}
+      <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
+      <circle cx={cx} cy={cy} r="5" fill="#ffffff" />
+    </svg>
+  );
 }
 
 export function walletImage(w: WalletCard) {
@@ -122,25 +142,43 @@ export function walletImage(w: WalletCard) {
     <Frame kicker="Wallet quantum check" title="How exposed is this wallet to quantum computers?" footRight="Check yours free">
       <div style={{ display: "flex", width: "100%", gap: 36 }}>
         <div style={{ display: "flex", flexDirection: "column", width: 400, justifyContent: "center" }}>
-          {w.ensName ? <div style={{ display: "flex", fontSize: 30, fontWeight: 700, color: C.white, marginBottom: 4 }}>{w.ensName}</div> : null}
+          {w.ensName ? <div style={{ display: "flex", fontFamily: SYNE, fontSize: 30, fontWeight: 700, color: C.white, marginBottom: 4 }}>{w.ensName}</div> : null}
           <div style={{ display: "flex", fontSize: w.ensName ? 21 : 26, color: C.text, marginBottom: 8 }}>{sub}</div>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 12 }}>
-            <div style={{ display: "flex", fontSize: 150, fontWeight: 900, color, lineHeight: 1 }}>{w.score}</div>
+            <div style={{ display: "flex", fontSize: 124, fontFamily: SYNE, fontWeight: 800, color, lineHeight: 1 }}>{w.score}</div>
             <div style={{ display: "flex", fontSize: 30, color: C.dim, marginBottom: 22 }}>/100</div>
           </div>
-          <div style={{ display: "flex", fontSize: 38, fontWeight: 800, color, marginTop: 6 }}>{levelText}</div>
+          <div style={{ display: "flex", fontFamily: SYNE, fontSize: 30, fontWeight: 800, color, marginTop: 6 }}>{levelText}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: 18 }}>
-          {[["Public key", keyText], ["Address type", w.addressType], ["Next step", w.nextStep]].map(([k, v]) => (
+          {[["Public key", keyText], ["Next step", w.nextStep]].map(([k, v]) => (
             <div key={k} style={{ display: "flex", flexDirection: "column", padding: "14px 18px", border: `1px solid ${C.border}`, background: C.surface }}>
               <div style={{ display: "flex", fontSize: 15, letterSpacing: 3, color: C.dim, textTransform: "uppercase", marginBottom: 6 }}>{k}</div>
               <div style={{ display: "flex", fontSize: 24, color: C.white }}>{v}</div>
             </div>
           ))}
+          {typeof w.qti === "number" ? (
+            <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "10px 18px", border: `1px solid ${C.border}`, background: C.surface }}>
+              <MiniDial score={w.qti} />
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                <div style={{ display: "flex", fontSize: 15, letterSpacing: 3, color: C.dim, textTransform: "uppercase", marginBottom: 6 }}>Quantum Threat Index today</div>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+                  <div style={{ display: "flex", fontFamily: SYNE, fontSize: 34, fontWeight: 800, color: band(w.qti).color }}>{w.qti}</div>
+                  <div style={{ display: "flex", fontSize: 22, color: band(w.qti).color }}>{band(w.qti).label}</div>
+                  <div style={{ display: "flex", fontSize: 15, color: C.dim }}>all of crypto</div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", padding: "14px 18px", border: `1px solid ${C.border}`, background: C.surface }}>
+              <div style={{ display: "flex", fontSize: 15, letterSpacing: 3, color: C.dim, textTransform: "uppercase", marginBottom: 6 }}>Address type</div>
+              <div style={{ display: "flex", fontSize: 24, color: C.white }}>{w.addressType}</div>
+            </div>
+          )}
           <div style={{ display: "flex", fontSize: 16, color: C.dim }}>No computer can break these keys today. This measures future exposure.</div>
         </div>
       </div>
     </Frame>,
-    { ...SHARE_SIZE }
+    opts()
   );
 }
