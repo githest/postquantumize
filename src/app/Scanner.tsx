@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect } from "react";
-import { TRACKER, TRACKER_VERIFIED } from "@/lib/tracker";
 import type { NewsItem } from "@/lib/news";
 import { formatCount, type ScanStats } from "@/lib/stats-shared";
 
@@ -45,7 +44,8 @@ const STYLE = `
   .wm-post  { color:var(--text-dim); }
   .wm-q     { color:var(--green); }
   .wm-ize   { color:#fff; }
-  .topbar-right { display:flex; align-items:center; gap:12px; }
+  .topbar-right { display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:flex-end; }
+  .topbar-nav { display:flex; gap:2px; flex-wrap:wrap; }
   .topbar-tag { font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-dim); }
   .live-dot { display:inline-block; width:5px; height:5px; border-radius:50%; background:var(--green); animation:pulse 2s ease-in-out infinite; margin-right:6px; vertical-align:middle; }
   @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,106,0.4)} 50%{opacity:.6;box-shadow:0 0 0 5px rgba(0,255,106,0)} }
@@ -229,22 +229,18 @@ const STYLE = `
   .method-body li { margin-bottom:4px; }
   .method-privacy { border-top:1px solid var(--border); padding-top:10px; }
 
-  /* ── PQ TRACKER ── */
-  .trk-section { margin-top:40px; }
-  .trk-sub { font-size:11px; color:var(--text-dim); margin:-6px 0 14px; line-height:1.7; }
-  .trk-table { border:1px solid var(--border); background:var(--border); display:flex; flex-direction:column; gap:1px; }
-  .trk-row { display:grid; grid-template-columns:2.2fr 1fr 1.4fr 0.8fr; gap:12px; padding:12px 16px; background:var(--surface); text-decoration:none; color:var(--text); font-size:11px; align-items:start; transition:background 0.2s; }
-  a.trk-row:hover { background:var(--surface2); }
-  .trk-head { font-size:9px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); background:var(--surface2); }
-  .trk-name { font-family:var(--font-display); font-weight:700; font-size:12px; color:#fff; display:flex; flex-direction:column; gap:4px; }
-  .trk-note { font-family:var(--font-mono); font-weight:400; font-size:10px; color:var(--text-dim); line-height:1.6; }
-  .trk-status { font-size:9px; letter-spacing:0.12em; text-transform:uppercase; padding:2px 7px; border:1px solid; width:fit-content; }
-  .trk-mainnet { color:var(--green); border-color:var(--green-dim); }
-  .trk-testnet { color:var(--blue); border-color:rgba(79,195,247,0.35); }
-  .trk-preview { color:var(--purple); border-color:rgba(206,147,216,0.35); }
-  .trk-proposal, .trk-research { color:var(--amber); border-color:rgba(255,184,0,0.35); }
-  .trk-foot { font-size:10px; color:var(--text-dim); margin-top:10px; }
-  .trk-foot a { color:var(--green-dim); }
+  /* ── TEASERS ── */
+  .teasers { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); border:1px solid var(--border); margin-top:40px; }
+  .teaser { background:var(--surface); padding:20px 22px; text-decoration:none; color:var(--text); display:flex; flex-direction:column; gap:6px; transition:background 0.2s; }
+  .teaser:hover { background:var(--surface2); }
+  .teaser-k { font-size:9px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green-dim); }
+  .teaser-big { font-family:var(--font-display); font-size:44px; font-weight:800; color:#fff; line-height:1; margin-top:6px; }
+  .teaser-of { font-size:14px; color:var(--text-dim); font-weight:400; }
+  .teaser-lbl { font-family:var(--font-display); font-size:16px; font-weight:700; }
+  .teaser-counts { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:10px; color:var(--text-dim); }
+  .teaser-counts b { color:#fff; font-weight:400; }
+  .teaser-txt { font-size:11px; line-height:1.7; color:var(--text-dim); margin-top:4px; }
+  .teaser-go { font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--green); margin-top:6px; }
 
   .scan-count { font-size:10px; color:var(--text-dim); letter-spacing:0.08em; margin-top:10px; }
 
@@ -257,11 +253,10 @@ const STYLE = `
     .status-banner{flex-direction:column;}
     .score-block{text-align:left;}
     .res-grid{grid-template-columns:1fr;}
-    .topbar-nav{display:none;}
     .fix-row{flex-direction:column;gap:8px;}
-    .trk-row{grid-template-columns:1fr;gap:6px;}
-    .trk-head{display:none;}
-    .trk-cell::before{content:attr(data-k) ": ";color:var(--text-dim);}
+    .teasers{grid-template-columns:1fr;}
+    .topbar-tag{display:none;}
+    .topbar-nav a{padding:5px 6px;}
   }
 `;
 
@@ -461,8 +456,10 @@ function timeAgo(ts: number) {
 const delay = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 // ── COMPONENT ─────────────────────────────────────────────────────────────────
-export default function Scanner({ initialNews, initialUpdated, renderedAt, stats }: {
+export default function Scanner({ initialNews, initialUpdated, renderedAt, stats, qti, mapCounts, mapTotal }: {
   initialNews: NewsItem[]; initialUpdated: string; renderedAt: number; stats: ScanStats | null;
+  qti: { score: number; label: string; color: string };
+  mapCounts: { label: string; n: number }[]; mapTotal: number;
 }) {
   const [address, setAddress] = useState("");
   const [chain,   setChain]   = useState("ETH");
@@ -631,8 +628,13 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
             <span className="wm-ize">ize</span>
           </div>
           <div className="topbar-right">
+            <nav className="topbar-nav">
+              <a href="/tracker">PQ Map</a>
+              <a href="/threat-index">Threat Index</a>
+              <a href="/guides/quantum-safe-vault">Guide</a>
+            </nav>
             <span className="topbar-tag">
-              <span className="live-dot"/>live · v1.1
+              <span className="live-dot"/>live · v1.2
             </span>
           </div>
         </div>
@@ -1084,26 +1086,22 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
           </div>
         </div>
 
-        {/* ── PQ TRACKER ── */}
-        <div className="trk-section" id="tracker">
-          <div className="res-eyebrow">
-            <span>// PQ Tracker · What actually exists</span>
-          </div>
-          <p className="trk-sub">Post-quantum builds in crypto you can read about or use today. Status as of {TRACKER_VERIFIED}.</p>
-          <div className="trk-table">
-            <div className="trk-row trk-head">
-              <span>Project</span><span>Chain</span><span>Signature scheme</span><span>Status</span>
-            </div>
-            {TRACKER.map(t => (
-              <a key={t.name} href={t.url} target="_blank" rel="noreferrer" className="trk-row">
-                <span className="trk-name">{t.name}<span className="trk-note">{t.note}</span></span>
-                <span className="trk-cell" data-k="Chain">{t.chain}</span>
-                <span className="trk-cell" data-k="Scheme">{t.scheme}</span>
-                <span className={`trk-status trk-${t.status.toLowerCase()}`}>{t.status}</span>
-              </a>
-            ))}
-          </div>
-          <p className="trk-foot">Building something post-quantum? Tag <a href="https://twitter.com/postquantumize" target="_blank" rel="noreferrer">@postquantumize</a> to get listed.</p>
+        {/* ── PQ MAP + THREAT INDEX TEASERS ── */}
+        <div className="teasers">
+          <a className="teaser" href="/threat-index">
+            <div className="teaser-k">// Quantum Threat Index</div>
+            <div className="teaser-big" style={{color:qti.color}}>{qti.score}<span className="teaser-of">/100</span></div>
+            <div className="teaser-lbl" style={{color:qti.color}}>{qti.label}</div>
+            <div className="teaser-txt">How exposed crypto is to future quantum computers, from five public signals. Updated hourly.</div>
+            <div className="teaser-go">See the index →</div>
+          </a>
+          <a className="teaser" href="/tracker">
+            <div className="teaser-k">// PQ Map</div>
+            <div className="teaser-big">{mapTotal}<span className="teaser-of"> projects</span></div>
+            <div className="teaser-counts">{mapCounts.map(c => <span key={c.label}><b>{c.n}</b> {c.label}</span>)}</div>
+            <div className="teaser-txt">Who is actually building post-quantum crypto, from Algorand and NEAR to Ethereum and Bitcoin, with sources.</div>
+            <div className="teaser-go">Open the map →</div>
+          </a>
         </div>
 
         {/* ── FOOTER ── */}
