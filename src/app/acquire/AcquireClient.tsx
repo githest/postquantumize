@@ -103,7 +103,7 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
             </div>
             <div className="asset-cell">
               <div className="asset-cell-name">Live Product</div>
-              <div className="asset-cell-desc">Fully operational Next.js app on Vercel. ETH, BTC, SOL, all L2 chains. ENS and .sol name resolution.</div>
+              <div className="asset-cell-desc">Fully operational Next.js app on Vercel. BTC, Solana and 27 EVM chains in one scan (Ethereum, Base, Arbitrum, BNB, HyperEVM, Robinhood Chain and more). ENS and .sol name resolution.</div>
             </div>
             <div className="asset-cell">
               <div className="asset-cell-name">Full Codebase</div>
@@ -143,7 +143,7 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
           <div className="section-head"><div className="section-head-label">// Why acquire this now</div></div>
           <div className="section-body">
             <p className="form-note" style={{marginBottom:"12px"}}>The quantum threat to crypto has moved onto real roadmaps. Google set a 2029 deadline to migrate its own systems to post-quantum cryptography. The Ethereum Foundation made post-quantum security a top priority and publishes an official roadmap. Bitcoin developers merged BIP-360 as a first quantum-resistance proposal. About a third of all BTC, roughly 7 million, already sits in addresses whose public keys are visible on-chain (<a href="https://cryptobriefing.com/glassnode-bitcoin-public-key-exposure-quantum/" target="_blank" rel="noreferrer" style={{color:"var(--green-dim)"}}>Glassnode, Nov 2026</a>).</p>
-            <p className="form-note" style={{marginBottom:"12px"}}>postquantumize.com checks any ETH, BTC, Solana or L2 address for quantum exposure in real time, explains the result in plain language, and tells the owner what to do next. It pairs that with a curated PQ Tracker, hands-on guides and a filtered news hub, an early position in a category that will grow in urgency.</p>
+            <p className="form-note" style={{marginBottom:"12px"}}>postquantumize.com checks any EVM (27 chains at once), Bitcoin or Solana address for quantum exposure in real time, explains the result in plain language, and tells the owner what to do next. It pairs that with a curated PQ Tracker, hands-on guides and a filtered news hub, an early position in a category that will grow in urgency.</p>
             <p className="form-note">The product is built and the domain is owned. It needs an owner with distribution: a wallet, exchange, security firm or post-quantum project that can put it in front of users.</p>
           </div>
         </div>

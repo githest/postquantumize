@@ -22,7 +22,7 @@ export async function buildWalletCard(c: string, a: string): Promise<WalletCard 
   if (!validTarget(c, a)) return null;
   const raw = await scanAddress(c, a);
   if (!raw.success) return null;
-  const scorerChain = c === "BTC" || c === "SOL" || c === "ETH" ? c : "L2";
+  const scorerChain = c === "BTC" || c === "SOL" ? c : "EVM";
   const core = coreScore(scorerChain, raw, a);
   const first = fixSteps(raw.chain, raw, a)[0];
   return {

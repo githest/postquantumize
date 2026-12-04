@@ -132,6 +132,14 @@ const STYLE = `
   .dv { font-size:12px; color:var(--text); word-break:break-all; }
   .dv-exposed{color:var(--red);font-weight:bold;} .dv-safe{color:var(--green);} .dv-warn{color:var(--amber);}
 
+  .net-box { border:1px solid var(--border); border-top:none; background:var(--surface); padding:14px 18px; }
+  .net-title { font-size:11px; color:var(--text); margin-bottom:10px; line-height:1.5; }
+  .net-title strong { color:var(--green); }
+  .net-list { display:flex; flex-wrap:wrap; gap:5px; }
+  .net-chip { font-size:9px; letter-spacing:0.08em; padding:3px 7px; border:1px solid var(--border2); color:var(--text-dim); }
+  .net-hit { border-color:var(--red); color:var(--red); background:var(--red-muted); }
+  .net-note { font-size:9px; color:var(--amber); margin-top:9px; }
+
   .exp-box { border:1px solid; border-top:none; padding:18px 22px; }
   .exp-exposed{border-color:var(--red);background:var(--red-muted);}
   .exp-safe{border-color:var(--green-dim);background:var(--green-muted);}
@@ -273,12 +281,8 @@ const STYLE = `
 `;
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
-const L2_OPTIONS = [
-  { value:"BASE", label:"Base" },
-  { value:"ARBITRUM", label:"Arbitrum" },
-  { value:"OPTIMISM", label:"Optimism" },
-  { value:"POLYGON", label:"Polygon" },
-];
+import { EVM_NETWORKS } from "@/lib/scan-networks";
+const EVM_COUNT = EVM_NETWORKS.length;
 
 const SAMPLES: Record<string, {label:string; addr:string}[]> = {
   ETH: [
@@ -291,9 +295,6 @@ const SAMPLES: Record<string, {label:string; addr:string}[]> = {
   ],
   SOL: [
     { label:"Solana sample", addr:"9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM" },
-  ],
-  L2: [
-    { label:"0x sample",     addr:"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
   ],
 };
 
@@ -330,7 +331,7 @@ function calcRisk({ chain, addrData, address }: any) {
   }
 
   if (!isBTC) {
-    addressType = chain === "L2" ? "EVM / L2" : chain === "SOL" ? "Solana (Ed25519)" : "EVM / Ethereum";
+    addressType = chain === "SOL" ? "Solana (Ed25519)" : "EVM (all chains)";
     if (addrData) {
       // Solana addresses ARE the Ed25519 public key, so they are always exposed.
       pubKeyExposed = chain === "SOL" ? true : addrData.outgoingCount > 0;
@@ -341,8 +342,8 @@ function calcRisk({ chain, addrData, address }: any) {
     humanExplanation = chain === "SOL"
       ? `On Solana, your wallet address is your Ed25519 public key, so it is public from the moment the wallet exists, whether or not you have sent anything. A quantum computer running Shor's algorithm could derive the private key from it. CRQC research estimates this needs under 500,000 physical qubits for 256-bit curves. The threat isn't immediate, but it applies to every Solana wallet equally.`
       : pubKeyExposed === true
-      ? `This wallet has made ${addrData?.outgoingCount || "multiple"} outgoing transactions. Each one permanently broadcasts your ${sig} public key to the blockchain. A quantum computer running Shor's algorithm could derive your private key from it. CRQC research estimates this becomes possible with under 500,000 physical qubits. The threat isn't immediate, but migrating funds to a fresh wallet costs nothing and takes minutes.`
-      : `This wallet has never sent a transaction, so your ${sig} public key has never been broadcast on-chain. You're in the safer group. The moment you send any transaction, your public key is permanently recorded. Treat this address as receive-only until post-quantum cryptography standards are finalized for your chain.`;
+      ? `This wallet has made ${addrData?.outgoingCount || "multiple"} outgoing transactions${addrData?.exposedOn?.length ? ` (on ${addrData.exposedOn.slice(0,4).join(", ")}${addrData.exposedOn.length > 4 ? ` and ${addrData.exposedOn.length - 4} more` : ""})` : ""}. ${chain === "SOL" ? "" : "Because every EVM chain shares the same key, the public key is now visible for this address on all of them. "}Each one permanently broadcasts your ${sig} public key to the blockchain. A quantum computer running Shor's algorithm could derive your private key from it. CRQC research estimates this becomes possible with under 500,000 physical qubits. The threat isn't immediate, but migrating funds to a fresh wallet costs nothing and takes minutes.`
+      : `This wallet has never sent a transaction${chain === "SOL" ? "" : ` on any of the ${addrData?.networksChecked?.length || EVM_COUNT} EVM chains we checked`}, so your ${sig} public key has never been broadcast on-chain. You're in the safer group. The moment you send any transaction, your public key is permanently recorded. Treat this address as receive-only until post-quantum cryptography standards are finalized for your chain.`;
     findings = pubKeyExposed === true ? [
       { icon:"🚨", text: chain === "SOL"
           ? `<strong>Public key is the address.</strong> Solana addresses are Ed25519 public keys, visible on-chain by design.`
@@ -395,7 +396,7 @@ function calcRisk({ chain, addrData, address }: any) {
 const makeSteps = (chain: string) => [
   { id:"init",   label:"Initializing scanner",          src:"postquantumize.com" },
   { id:"format", label:"Detecting address format",      src:"Local parser" },
-  { id:"fetch",  label:"Fetching transaction history",  src: chain==="BTC" ? "mempool.space" : chain==="SOL" ? "Helius API" : "Etherscan API" },
+  { id:"fetch",  label:"Fetching transaction history",  src: chain==="BTC" ? "mempool.space" : chain==="SOL" ? "Helius API" : `${EVM_COUNT} EVM chains` },
   { id:"pubkey", label:"Checking public key exposure",  src:"On-chain analysis" },
   { id:"risk",   label:"Running quantum risk model",    src:"ECDSA / Ed25519 model" },
   { id:"score",  label:"Generating vulnerability report", src:"CRQC 2026 estimates" },
@@ -419,7 +420,6 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
 }) {
   const [address, setAddress] = useState("");
   const [chain,   setChain]   = useState("ETH");
-  const [l2Chain, setL2Chain] = useState("BASE");
   const [phase,   setPhase]   = useState("idle");
   const [stepSt,  setStepSt]  = useState<Record<string,string>>({});
   const [stepDet, setStepDet] = useState<Record<string,string>>({});
@@ -515,16 +515,15 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
         setStep("format","done",
           chain==="BTC" ? "Bitcoin address detected" :
           chain==="SOL" ? "Solana address detected" :
-          chain==="L2"  ? `EVM / ${l2Chain} address detected` :
-          "Ethereum address detected"
+          "EVM address detected"
         );
       }
 
-      setStep("fetch","active",`Querying ${chain==="BTC"?"mempool.space":chain==="SOL"?"Helius":"Etherscan"} API...`);
+      setStep("fetch","active",chain==="BTC" ? "Querying mempool.space API..." : chain==="SOL" ? "Querying Helius API..." : `Checking ${EVM_COUNT} EVM chains...`);
       const res  = await fetch("/api/scan", {
         method: "POST",
         headers: { "Content-Type":"application/json" },
-        body: JSON.stringify({ address:addr, chain, l2Chain: chain==="L2" ? l2Chain : undefined }),
+        body: JSON.stringify({ address:addr, chain }),
       });
       const raw: any = await res.json();
       if (!raw.success) throw new Error(raw.error || "API returned failure");
@@ -677,16 +676,10 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
               onKeyDown={e => e.key==="Enter" && !isRunning && scan()}
             />
             <select className="chain-sel" value={chain} disabled={isRunning} onChange={e => setChain(e.target.value)}>
-              <option value="ETH">ETH</option>
+              <option value="ETH">EVM (all chains)</option>
               <option value="BTC">BTC</option>
               <option value="SOL">SOL</option>
-              <option value="L2">EVM / L2</option>
             </select>
-            {chain === "L2" && (
-              <select className="chain-sel" value={l2Chain} disabled={isRunning} onChange={e => setL2Chain(e.target.value)}>
-                {L2_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
-            )}
           </div>
           <div className="samples">
             <span className="sample-label">Try:</span>
@@ -783,6 +776,24 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
               <div className="dc"><div className="dk">Contract / Program Calls</div><div className="dv">{raw.contractInteractions??'N/A'}</div></div>
               <div className="dc"><div className="dk">PQC Implemented</div><div className="dv dv-exposed">NO</div></div>
             </div>
+
+            {Array.isArray(raw.networksChecked) && (
+              <div className="net-box">
+                <div className="net-title">
+                  {raw.exposedOn?.length
+                    ? <>Key revealed on <strong>{raw.exposedOn.length}</strong> of {raw.networksChecked.length} EVM chains checked. One key covers all of them, so it is exposed everywhere.</>
+                    : <>No outgoing transactions on any of the <strong>{raw.networksChecked.length}</strong> EVM chains checked.</>}
+                </div>
+                <div className="net-list">
+                  {[...raw.networksChecked].sort((a:any,b:any) => (b.outgoing>0?1:0)-(a.outgoing>0?1:0)).map((n:any) => (
+                    <span key={n.name} className={`net-chip ${n.outgoing>0?"net-hit":""}`}>{n.name}{n.outgoing>0?` · ${n.outgoing} sent`:""}</span>
+                  ))}
+                </div>
+                {raw.networksFailed?.length > 0 && (
+                  <div className="net-note">Couldn&apos;t reach: {raw.networksFailed.join(", ")}. If you&apos;ve used those, treat the key as exposed.</div>
+                )}
+              </div>
+            )}
 
             <div className={`exp-box ${raw.pubKeyExposed===true?"exp-exposed":raw.pubKeyExposed===false?"exp-safe":"exp-unknown"}`}>
               <div className={`exp-title ${raw.pubKeyExposed===true?"et-exposed":raw.pubKeyExposed===false?"et-safe":"et-unknown"}`}>
@@ -903,7 +914,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
           <div className="method-body">
             <p><strong>The core question is simple:</strong> can anyone see your public key on-chain? A quantum computer running Shor&apos;s algorithm needs the public key to work out the private key. If the key has never been published, there is nothing to attack yet.</p>
             <ul>
-              <li><strong>Ethereum and L2s:</strong> your key is published the first time you send a transaction. We read your outgoing transaction count (nonce).</li>
+              <li><strong>Ethereum and other EVM chains:</strong> your key is published the first time you send a transaction on any of them, and it is the same key on every EVM chain. We read your outgoing transaction count (nonce) on {EVM_COUNT} EVM chains at once, including Base, Arbitrum, BNB Chain, HyperEVM and Robinhood Chain.</li>
               <li><strong>Bitcoin:</strong> legacy and SegWit addresses publish the key when they spend. Taproot (bc1p) addresses contain the key in the address itself, so they are exposed from the first deposit.</li>
               <li><strong>Solana:</strong> the address is the public key, so every Solana wallet is exposed by design.</li>
               <li><strong>Smart contracts:</strong> have no private key. The wallets that control them do.</li>

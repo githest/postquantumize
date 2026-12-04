@@ -8,7 +8,7 @@ export interface CoreScore {
   addressType: string;
 }
 
-// `chain` is the scanner's chain choice: "ETH", "L2", "BTC" or "SOL".
+// `chain` is "BTC", "SOL", or anything else for EVM (one key across every EVM chain).
 export function coreScore(chain: string, addrData: any, address: string): CoreScore {
   if (addrData?.isContract) {
     return { score: 20, riskLevel: "LOW", pubKeyExposed: false, addressType: "Smart Contract (EVM)" };
@@ -17,7 +17,7 @@ export function coreScore(chain: string, addrData: any, address: string): CoreSc
   let pubKeyExposed: boolean | null = null;
   let addressType: string;
   if (chain !== "BTC") {
-    addressType = chain === "L2" ? "EVM / L2" : chain === "SOL" ? "Solana (Ed25519)" : "EVM / Ethereum";
+    addressType = chain === "SOL" ? "Solana (Ed25519)" : "EVM (all chains)";
     if (addrData) {
       // Solana addresses ARE the Ed25519 public key, so they are always exposed.
       pubKeyExposed = chain === "SOL" ? true : addrData.outgoingCount > 0;

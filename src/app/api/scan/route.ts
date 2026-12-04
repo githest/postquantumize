@@ -8,13 +8,11 @@ const supabase = process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY
 
 export async function POST(req: NextRequest) {
   try {
-    const { address, chain, l2Chain } = await req.json() as {
-      address: string; chain: "ETH" | "BTC" | "SOL" | "L2"; l2Chain?: string;
-    };
+    const { address, chain } = await req.json() as { address: string; chain: string };
     if (!address || !chain) {
       return NextResponse.json({ success: false, error: "Missing address or chain" }, { status: 400 });
     }
-    const result: ScanResult = await scanAddress(chain === "L2" ? (l2Chain || "BASE") : chain, address);
+    const result: ScanResult = await scanAddress(chain, address);
     // Track scan anonymously — no wallet address stored
     try {
       if (supabase) {
