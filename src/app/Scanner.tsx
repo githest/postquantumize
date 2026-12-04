@@ -291,6 +291,7 @@ const SAMPLES: Record<string, {label:string; addr:string}[]> = {
   ],
   BTC: [
     { label:"Genesis block", addr:"1A1zP1eP5QGefi2DMPTfTL5SLmv7Divfna" },
+    { label:"2009 mining reward", addr:"1JaKriNjceGmggKYQkURmatQv6LXyvUiAB" },
     { label:"Taproot",       addr:"bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297" },
   ],
   SOL: [

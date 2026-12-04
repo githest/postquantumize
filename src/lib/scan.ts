@@ -151,7 +151,20 @@ async function checkP2PK(address: string): Promise<P2PKInfo | null> {
   } catch { return null; }
 }
 
+// The Genesis address receives so many small donations that public explorers refuse to
+// look it up. Its exposure is historical fact: block 0 (Jan 3, 2009) paid 50 BTC
+// straight to the public key behind this address.
+const GENESIS = "1A1zP1eP5QGefi2DMPTfTL5SLmv7Divfna";
+const GENESIS_RESULT: ScanResult = {
+  success: true, chain: "BTC", chainName: "Bitcoin", dataSource: "Genesis block (block 0)", address: GENESIS,
+  txCount: null, txCountCapped: false, outgoingCount: 0, balance: null, balanceTicker: "BTC",
+  contractInteractions: null, firstOutTxTimestamp: 1231006505,
+  firstOutTxHash: "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b",
+  pubKeyExposed: true, isContract: false, exposureReason: "p2pk",
+};
+
 async function fetchBTC(address: string): Promise<ScanResult> {
+  if (address === GENESIS) return GENESIS_RESULT;
   // P2PK only exists for legacy 1... addresses.
   const [res, p2pk] = await Promise.all([
     fetch(`https://mempool.space/api/address/${address}`),
