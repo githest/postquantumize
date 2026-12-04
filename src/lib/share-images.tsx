@@ -110,6 +110,7 @@ export interface WalletCard {
   exposed: boolean | null; addressType: string; nextStep: string;
   ensName?: string | null; exposedOn?: number; networksChecked?: number;
   qti?: number | null;
+  keyNote?: string | null;
 }
 
 // Static copy of the site's Threat Index gauge. `w` is the drawn width in pixels.
@@ -133,7 +134,7 @@ export function walletImage(w: WalletCard) {
   const color = w.riskLevel === "HIGH" ? "#ff3b3b" : w.riskLevel === "MEDIUM" ? "#ffb800" : "#00ff6a";
   const levelText = w.riskLevel === "HIGH" ? "High exposure" : w.riskLevel === "MEDIUM" ? "Medium exposure" : "Low exposure";
   const evm = (w.networksChecked || 0) > 0;
-  const keyText = w.exposed === true
+  const keyText = w.keyNote ? w.keyNote : w.exposed === true
     ? (evm && w.exposedOn ? `Exposed on ${w.exposedOn} of ${w.networksChecked} EVM chains` : "Public key is visible on-chain")
     : w.exposed === false
     ? (evm ? `Hidden on all ${w.networksChecked} EVM chains` : "Public key still hidden")

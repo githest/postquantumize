@@ -55,5 +55,8 @@ export async function buildWalletCard(c: string, a: string): Promise<WalletCard 
     chainName: raw.chainName || c, short: shortAddress(a), score: core.score, riskLevel: core.riskLevel,
     exposed: core.pubKeyExposed, addressType: core.addressType, nextStep: first?.title ?? "Keep this wallet receive-only",
     ensName, exposedOn: raw.exposedOn?.length ?? 0, networksChecked: raw.networksChecked?.length ?? 0, qti,
+    keyNote: raw.exposureReason === "p2pk" && raw.firstOutTxTimestamp
+      ? `Key public since ${new Date(raw.firstOutTxTimestamp * 1000).getUTCFullYear()} (early mining reward)`
+      : raw.exposureReason === "taproot" ? "Key in the address itself (Taproot)" : null,
   };
 }
