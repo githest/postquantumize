@@ -85,7 +85,7 @@ function pick(item: string, tag: string): string {
   return m ? m[1] : "";
 }
 
-interface RawItem { title: string; url: string; desc: string; source: string; date: Date }
+export interface RawItem { title: string; url: string; desc: string; source: string; date: Date }
 
 export function extractItems(xml: string, sourceName: string): RawItem[] {
   const items: RawItem[] = [];
@@ -126,7 +126,9 @@ export function overlap(a: Set<string>, b: Set<string>): number {
   return shared / Math.min(a.size, b.size);
 }
 
-export async function getNews(limit = 6): Promise<NewsResult> {
+// Every relevant, de-duplicated item from all feeds, newest first.
+// Also used by the PQ Map (mentions per project) and the Threat Index (news volume).
+export async function getNewsPool(): Promise<RawItem[]> {
   const results = await Promise.allSettled(
     FEEDS.map(f =>
       fetch(f.url, {
@@ -145,22 +147,39 @@ export async function getNews(limit = 6): Promise<NewsResult> {
   // Many outlets cover the same story with reworded headlines. Treat two titles as
   // the same story when they share most of their meaningful words.
   const kept: Set<string>[] = [];
-  const unique = all
+  return all
     .sort((a, b) => b.date.getTime() - a.date.getTime())
     .filter(item => {
       const words = titleWords(item.title);
-      const dup = kept.some(k => overlap(k, words) >= 0.5);
-      if (dup) return false;
+      if (kept.some(k => overlap(k, words) >= 0.5)) return false;
       kept.push(words);
       return true;
     });
+}
 
-  const articles = unique.slice(0, limit).map(item => ({
+export function toNewsItem(item: RawItem): NewsItem {
+  return {
     ...getTag(item.title, item.desc),
     title: item.title,
     src: `${item.source} · ${item.date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}`,
     url: item.url,
-  }));
+  };
+}
 
-  return { articles, updated: new Date().toISOString() };
+export async function getNews(limit = 6): Promise<NewsResult> {
+  const pool = await getNewsPool();
+  return { articles: pool.slice(0, limit).map(toNewsItem), updated: new Date().toISOString() };
+}
+
+// Count how many recent stories mention a project (whole-phrase match on title + summary).
+export function countMentions(pool: RawItem[], keywords: string[], days = 14, now = Date.now()): { count: number; latest?: NewsItem } {
+  const cutoff = now - days * 86400000;
+  const res = keywords.map(k => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i"));
+  let count = 0; let latest: RawItem | undefined;
+  for (const item of pool) {
+    if (item.date.getTime() < cutoff) continue;
+    const text = `${item.title} ${item.desc}`;
+    if (res.some(r => r.test(text))) { count++; if (!latest) latest = item; }
+  }
+  return { count, latest: latest ? toNewsItem(latest) : undefined };
 }

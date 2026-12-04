@@ -1,0 +1,103 @@
+import { ImageResponse } from "next/og";
+import { GROUPS, TRACKER, TRACKER_VERIFIED, type Group } from "./tracker";
+import { band, type QTIResult } from "./qti";
+
+// Branded share images. Every image carries the postquantumize.com URL in the footer
+// so it travels with the picture when people post it.
+
+export const SHARE_SIZE = { width: 1200, height: 675 };
+
+const C = {
+  bg: "#020a06", surface: "#061209", border: "#123a1e", green: "#00ff6a", greenDim: "#00c44f",
+  text: "#b8d4be", dim: "#5e8467", white: "#ffffff",
+};
+const GROUP_COLOR: Record<Group, string> = { live: "#00ff6a", native: "#4fc3f7", roadmap: "#ffb800", research: "#ce93d8" };
+
+function Frame({ kicker, title, children, footRight }: { kicker: string; title: string; children: React.ReactNode; footRight: string }) {
+  return (
+    <div style={{ width: "100%", height: "100%", background: C.bg, display: "flex", flexDirection: "column", padding: "40px 48px 0", fontFamily: "monospace", position: "relative" }}>
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 5, background: C.green, display: "flex" }} />
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 22 }}>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", fontSize: 16, letterSpacing: 4, color: C.greenDim, textTransform: "uppercase", marginBottom: 10 }}>{kicker}</div>
+          <div style={{ display: "flex", fontSize: 42, fontWeight: 800, color: C.white, letterSpacing: -1 }}>{title}</div>
+        </div>
+      </div>
+      <div style={{ display: "flex", flex: 1 }}>{children}</div>
+      {/* Footer with the site URL, always visible */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 76, marginTop: 18, borderTop: `1px solid ${C.border}` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <div style={{ display: "flex", fontSize: 30, fontWeight: 900 }}>
+            <span style={{ color: "#2f5236" }}>post</span><span style={{ color: C.green }}>quantum</span><span style={{ color: C.white }}>ize</span>
+          </div>
+          <div style={{ display: "flex", fontSize: 22, color: C.green, padding: "6px 14px", border: `1px solid ${C.greenDim}` }}>postquantumize.com</div>
+        </div>
+        <div style={{ display: "flex", fontSize: 17, color: C.dim }}>{footRight}</div>
+      </div>
+    </div>
+  );
+}
+
+export function trackerImage() {
+  const order: Group[] = ["live", "native", "roadmap", "research"];
+  return new ImageResponse(
+    <Frame kicker="PQ Map · post-quantum crypto" title="Who is actually building post-quantum crypto?" footRight={`Verified ${TRACKER_VERIFIED} · sources on site`}>
+      <div style={{ display: "flex", flexWrap: "wrap", width: "100%", gap: 14 }}>
+        {order.map(g => (
+          <div key={g} style={{ display: "flex", flexDirection: "column", width: 545, height: 196, background: C.surface, border: `1px solid ${C.border}`, padding: "16px 18px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+              <div style={{ display: "flex", width: 12, height: 12, borderRadius: 6, background: GROUP_COLOR[g] }} />
+              <div style={{ display: "flex", fontSize: 21, fontWeight: 700, color: GROUP_COLOR[g] }}>{GROUPS[g].title}</div>
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {TRACKER.filter(r => r.group === g).map(r => (
+                <div key={r.name} style={{ display: "flex", fontSize: 18, color: C.white, padding: "6px 11px", border: `1px solid ${C.border}`, background: "#081a0d" }}>{r.name}</div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Frame>,
+    { ...SHARE_SIZE }
+  );
+}
+
+export function threatImage(q: QTIResult) {
+  const b = band(q.score);
+  const bands = [
+    { to: 20, c: "#00ff6a" }, { to: 40, c: "#4fc3f7" }, { to: 60, c: "#ffb800" }, { to: 80, c: "#ff8a3b" }, { to: 100, c: "#ff3b3b" },
+  ];
+  const day = new Date(q.computedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  return new ImageResponse(
+    <Frame kicker="Quantum Threat Index · crypto" title="How exposed is crypto to quantum computers?" footRight={`${day} · method on site`}>
+      <div style={{ display: "flex", width: "100%", gap: 34 }}>
+        <div style={{ display: "flex", flexDirection: "column", width: 420, justifyContent: "center" }}>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 14 }}>
+            <div style={{ display: "flex", fontSize: 150, fontWeight: 900, color: b.color, lineHeight: 1 }}>{q.score}</div>
+            <div style={{ display: "flex", fontSize: 30, color: C.dim, marginBottom: 22 }}>/100</div>
+          </div>
+          <div style={{ display: "flex", fontSize: 40, fontWeight: 800, color: b.color, marginTop: 6 }}>{b.label}</div>
+          <div style={{ display: "flex", width: 400, height: 30, marginTop: 18, position: "relative", alignItems: "center" }}>
+            {bands.map((x, i) => <div key={i} style={{ display: "flex", flex: 1, height: 16, background: x.c, opacity: 0.85, marginRight: i < 4 ? 3 : 0 }} />)}
+            <div style={{ display: "flex", position: "absolute", left: Math.max(0, Math.min(394, (q.score / 100) * 400 - 3)), top: 0, width: 6, height: 30, background: C.white }} />
+          </div>
+          <div style={{ display: "flex", fontSize: 16, color: C.dim, marginTop: 6 }}>No computer can break these keys today.</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: 16 }}>
+          {q.signals.map(s => (
+            <div key={s.key} style={{ display: "flex", flexDirection: "column" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 19, color: C.text, marginBottom: 6 }}>
+                <span>{s.name} <span style={{ color: C.dim }}>· {Math.round(s.weight * 100)}%</span></span>
+                <span style={{ color: C.white }}>{Math.round(s.value)}</span>
+              </div>
+              <div style={{ display: "flex", width: "100%", height: 10, background: "#0b2213" }}>
+                <div style={{ display: "flex", width: `${Math.round(s.value)}%`, height: 10, background: band(s.value).color }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Frame>,
+    { ...SHARE_SIZE }
+  );
+}

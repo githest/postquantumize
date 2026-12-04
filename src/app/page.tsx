@@ -1,24 +1,28 @@
 import Scanner from "./Scanner";
-import { getNews } from "@/lib/news";
+import { getNewsPool, toNewsItem } from "@/lib/news";
 import { getScanStats } from "@/lib/stats";
+import { computeQTI } from "@/lib/qti";
+import { TRACKER, GROUPS } from "@/lib/tracker";
 
 // Rebuild the page (and its news) at most once an hour.
 export const revalidate = 3600;
 
 export default async function Page() {
-  let initialNews: Awaited<ReturnType<typeof getNews>> = { articles: [], updated: "" };
-  try {
-    initialNews = await getNews();
-  } catch {
-    // Scanner falls back to its built-in resource list.
-  }
+  const pool = await getNewsPool().catch(() => []);
   const stats = await getScanStats();
+  const qti = computeQTI(pool);
+  const mapCounts = (["live", "native", "roadmap", "research"] as const).map(g => ({
+    label: GROUPS[g].short, n: TRACKER.filter(r => r.group === g).length,
+  }));
   return (
     <Scanner
       stats={stats}
-      initialNews={initialNews.articles}
-      initialUpdated={initialNews.updated}
+      initialNews={pool.slice(0, 6).map(toNewsItem)}
+      initialUpdated={pool.length ? new Date().toISOString() : ""}
       renderedAt={Date.now()}
+      qti={{ score: qti.score, label: qti.band.label, color: qti.band.color }}
+      mapCounts={mapCounts}
+      mapTotal={TRACKER.length}
     />
   );
 }
