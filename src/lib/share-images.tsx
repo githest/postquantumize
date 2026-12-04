@@ -112,21 +112,22 @@ export interface WalletCard {
   qti?: number | null;
 }
 
-// Small static copy of the site's Threat Index gauge.
-function MiniDial({ score }: { score: number }) {
-  const cx = 70, cy = 66, r = 54;
+// Static copy of the site's Threat Index gauge. `w` is the drawn width in pixels.
+function Dial({ score, w = 140, stroke = 10 }: { score: number; w?: number; stroke?: number }) {
+  const k = w / 140, cx = 70 * k, cy = 66 * k, r = 54 * k;
   const pt = (v: number, rad = r) => { const a = Math.PI * (1 - v / 100); return [cx + rad * Math.cos(a), cy - rad * Math.sin(a)]; };
   const arc = (a: number, z: number) => { const [x1, y1] = pt(a); const [x2, y2] = pt(z); return `M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`; };
   const bands: [number, number, string][] = [[0, 20, "#00ff6a"], [20, 40, "#4fc3f7"], [40, 60, "#ffb800"], [60, 80, "#ff8a3b"], [80, 100, "#ff3b3b"]];
-  const [nx, ny] = pt(score, r - 12);
+  const [nx, ny] = pt(score, r - 12 * k);
   return (
-    <svg width="140" height="76" viewBox="0 0 140 76">
-      {bands.map(([a, z, c]) => <path key={a} d={arc(a + 1, z - 1)} stroke={c} strokeWidth="10" fill="none" opacity="0.85" />)}
-      <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
-      <circle cx={cx} cy={cy} r="5" fill="#ffffff" />
+    <svg width={w} height={76 * k} viewBox={`0 0 ${w} ${76 * k}`}>
+      {bands.map(([a, z, c]) => <path key={a} d={arc(a + 1, z - 1)} stroke={c} strokeWidth={stroke} fill="none" opacity="0.9" />)}
+      <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="#ffffff" strokeWidth={3 * Math.sqrt(k)} strokeLinecap="round" />
+      <circle cx={cx} cy={cy} r={5 * Math.sqrt(k)} fill="#ffffff" />
     </svg>
   );
 }
+const MiniDial = ({ score }: { score: number }) => <Dial score={score} />;
 
 export function walletImage(w: WalletCard) {
   const color = w.riskLevel === "HIGH" ? "#ff3b3b" : w.riskLevel === "MEDIUM" ? "#ffb800" : "#00ff6a";
@@ -176,6 +177,74 @@ export function walletImage(w: WalletCard) {
             </div>
           )}
           <div style={{ display: "flex", fontSize: 16, color: C.dim }}>No computer can break these keys today. This measures future exposure.</div>
+        </div>
+      </div>
+    </Frame>,
+    opts()
+  );
+}
+
+
+// Homepage link preview: the question, the scan's reach, and today's live index.
+export function homeImage(qti: number | null) {
+  const b = qti === null ? null : band(qti);
+  return new ImageResponse(
+    <Frame kicker="Free wallet check · live data" title="Post-quantum crypto, measured" footRight="Scan any wallet free">
+      <div style={{ display: "flex", width: "100%", gap: 40, alignItems: "center" }}>
+        <div style={{ display: "flex", flexDirection: "column", width: 620 }}>
+          <div style={{ display: "flex", flexDirection: "column", fontFamily: SYNE, fontSize: 56, fontWeight: 800, lineHeight: 1.02, letterSpacing: -1.5, color: C.white }}>
+            <div style={{ display: "flex" }}>Is your wallet</div>
+            <div style={{ display: "flex", color: C.green }}>exposed to</div>
+            <div style={{ display: "flex" }}>quantum</div>
+            <div style={{ display: "flex" }}>computers?</div>
+          </div>
+          <div style={{ display: "flex", gap: 10, marginTop: 26 }}>
+            {["26 EVM chains", "Bitcoin", "Solana", "Free scan"].map((t, i) => (
+              <div key={t} style={{ display: "flex", fontSize: 18, color: i === 3 ? C.green : C.text, padding: "7px 13px", border: `1px solid ${i === 3 ? C.greenDim : C.border}`, background: C.surface }}>{t}</div>
+            ))}
+          </div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, alignItems: "center", padding: "26px 20px 22px", border: `1px solid ${C.border}`, background: C.surface }}>
+          <div style={{ display: "flex", fontSize: 15, letterSpacing: 4, color: C.dim, textTransform: "uppercase", marginBottom: 16 }}>Quantum Threat Index</div>
+          {qti === null ? (
+            <div style={{ display: "flex", fontFamily: SYNE, fontSize: 40, fontWeight: 800, color: C.white }}>Live daily</div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+              <Dial score={qti} w={300} stroke={20} />
+              <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginTop: 8 }}>
+                <div style={{ display: "flex", fontFamily: SYNE, fontSize: 72, fontWeight: 800, color: b!.color, lineHeight: 1 }}>{qti}</div>
+                <div style={{ display: "flex", fontFamily: SYNE, fontSize: 28, fontWeight: 800, color: b!.color }}>{b!.label}</div>
+              </div>
+            </div>
+          )}
+          <div style={{ display: "flex", fontSize: 16, color: C.dim, marginTop: 12 }}>How exposed crypto is today, out of 100</div>
+        </div>
+      </div>
+    </Frame>,
+    opts()
+  );
+}
+
+// Link preview for /acquire.
+export function acquireImage(scans: string | null) {
+  const items = ["postquantumize.com domain", "Live Next.js app and full code", "Wallet scanner: 26 EVM chains, BTC, SOL", "Quantum Threat Index and PQ Map", "@postquantumize X account and brand"];
+  return new ImageResponse(
+    <Frame kicker="For sale · postquantumize.com" title="Own a live post-quantum crypto brand" footRight="Details and offers on site">
+      <div style={{ display: "flex", width: "100%", gap: 40, alignItems: "center" }}>
+        <div style={{ display: "flex", flexDirection: "column", width: 540 }}>
+          <div style={{ display: "flex", flexDirection: "column", fontFamily: SYNE, fontSize: 58, fontWeight: 800, lineHeight: 1.02, letterSpacing: -1.5, color: C.white }}>
+            <div style={{ display: "flex" }}>This project</div>
+            <div style={{ display: "flex", color: C.green }}>is for sale.</div>
+          </div>
+          <div style={{ display: "flex", fontSize: 21, color: C.text, marginTop: 22, lineHeight: 1.4 }}>Post-quantum is becoming one of crypto&apos;s biggest stories. Take over a site that already covers it.</div>
+          {scans ? <div style={{ display: "flex", fontSize: 18, color: C.green, marginTop: 16 }}>{scans} wallets scanned so far</div> : null}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 12 }}>
+          {items.map(t => (
+            <div key={t} style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 21, color: C.white, padding: "13px 18px", border: `1px solid ${C.border}`, background: C.surface }}>
+              <div style={{ display: "flex", width: 10, height: 10, background: C.green }} />{t}
+            </div>
+          ))}
         </div>
       </div>
     </Frame>,
