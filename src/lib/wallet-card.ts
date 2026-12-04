@@ -18,9 +18,30 @@ export function validTarget(c: string, a: string): boolean {
   return EVM_CHAIN_KEYS.includes(c) && VALID.EVM.test(a);
 }
 
+// Reverse ENS lookup, confirmed by resolving the name forward again, so a card can only
+// show a name that really points to this address. Any failure means no name.
+async function ensNameFor(address: string): Promise<string | null> {
+  const get = async (q: string) => {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 3000);
+    try {
+      const r = await fetch(`https://api.ensideas.com/ens/resolve/${encodeURIComponent(q)}`, { signal: ctl.signal, next: { revalidate: 3600 } });
+      return r.ok ? await r.json() : null;
+    } finally { clearTimeout(t); }
+  };
+  try {
+    const rev = await get(address);
+    const name: unknown = rev?.name;
+    if (typeof name !== "string" || !/^[a-z0-9-_.]+\.eth$/i.test(name) || name.length > 40) return null;
+    const fwd = await get(name);
+    return typeof fwd?.address === "string" && fwd.address.toLowerCase() === address.toLowerCase() ? name : null;
+  } catch { return null; }
+}
+
 export async function buildWalletCard(c: string, a: string): Promise<WalletCard | null> {
   if (!validTarget(c, a)) return null;
-  const raw = await scanAddress(c, a);
+  const isEVM = c !== "BTC" && c !== "SOL";
+  const [raw, ensName] = await Promise.all([scanAddress(c, a), isEVM ? ensNameFor(a) : Promise.resolve(null)]);
   if (!raw.success) return null;
   const scorerChain = c === "BTC" || c === "SOL" ? c : "EVM";
   const core = coreScore(scorerChain, raw, a);
@@ -28,5 +49,6 @@ export async function buildWalletCard(c: string, a: string): Promise<WalletCard 
   return {
     chainName: raw.chainName || c, short: shortAddress(a), score: core.score, riskLevel: core.riskLevel,
     exposed: core.pubKeyExposed, addressType: core.addressType, nextStep: first?.title ?? "Keep this wallet receive-only",
+    ensName, exposedOn: raw.exposedOn?.length ?? 0, networksChecked: raw.networksChecked?.length ?? 0,
   };
 }

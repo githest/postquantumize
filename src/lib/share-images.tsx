@@ -105,17 +105,25 @@ export function threatImage(q: QTIResult) {
 export interface WalletCard {
   chainName: string; short: string; score: number; riskLevel: "HIGH" | "MEDIUM" | "LOW";
   exposed: boolean | null; addressType: string; nextStep: string;
+  ensName?: string | null; exposedOn?: number; networksChecked?: number;
 }
 
 export function walletImage(w: WalletCard) {
   const color = w.riskLevel === "HIGH" ? "#ff3b3b" : w.riskLevel === "MEDIUM" ? "#ffb800" : "#00ff6a";
   const levelText = w.riskLevel === "HIGH" ? "High exposure" : w.riskLevel === "MEDIUM" ? "Medium exposure" : "Low exposure";
-  const keyText = w.exposed === true ? "Public key is visible on-chain" : w.exposed === false ? "Public key still hidden" : "Exposure unknown";
+  const evm = (w.networksChecked || 0) > 0;
+  const keyText = w.exposed === true
+    ? (evm && w.exposedOn ? `Exposed on ${w.exposedOn} of ${w.networksChecked} EVM chains` : "Public key is visible on-chain")
+    : w.exposed === false
+    ? (evm ? `Hidden on all ${w.networksChecked} EVM chains` : "Public key still hidden")
+    : "Exposure unknown";
+  const sub = evm ? `${w.short} · ${w.networksChecked} EVM chains` : `${w.short} · ${w.chainName}`;
   return new ImageResponse(
     <Frame kicker="Wallet quantum check" title="How exposed is this wallet to quantum computers?" footRight="Check yours free">
       <div style={{ display: "flex", width: "100%", gap: 36 }}>
         <div style={{ display: "flex", flexDirection: "column", width: 400, justifyContent: "center" }}>
-          <div style={{ display: "flex", fontSize: 22, color: C.dim, marginBottom: 8 }}>{w.chainName} · {w.short}</div>
+          {w.ensName ? <div style={{ display: "flex", fontSize: 30, fontWeight: 700, color: C.white, marginBottom: 4 }}>{w.ensName}</div> : null}
+          <div style={{ display: "flex", fontSize: w.ensName ? 21 : 26, color: C.text, marginBottom: 8 }}>{sub}</div>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 12 }}>
             <div style={{ display: "flex", fontSize: 150, fontWeight: 900, color, lineHeight: 1 }}>{w.score}</div>
             <div style={{ display: "flex", fontSize: 30, color: C.dim, marginBottom: 22 }}>/100</div>

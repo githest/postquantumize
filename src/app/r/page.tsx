@@ -31,7 +31,7 @@ export default async function SharedResult({ searchParams }: Props) {
       {card ? (
         <>
           <h1>This wallet scored <span style={{ color: COLOR[card.riskLevel] }}>{card.score}/100</span></h1>
-          <p className="lead">{card.chainName} · {card.short} · {card.riskLevel === "HIGH" ? "High" : card.riskLevel === "MEDIUM" ? "Medium" : "Low"} quantum exposure. {card.exposed === true ? "Its public key is already visible on-chain." : card.exposed === false ? "Its public key is still hidden." : ""} Suggested next step: {card.nextStep.toLowerCase()}.</p>
+          <p className="lead">{card.ensName ? `${card.ensName} · ` : ""}{card.short} · {card.networksChecked ? `${card.networksChecked} EVM chains` : card.chainName} · {card.riskLevel === "HIGH" ? "High" : card.riskLevel === "MEDIUM" ? "Medium" : "Low"} quantum exposure. {card.exposed === true ? (card.exposedOn ? `Its public key is visible on-chain, revealed on ${card.exposedOn} of ${card.networksChecked} EVM chains checked.` : "Its public key is already visible on-chain.") : card.exposed === false ? "Its public key is still hidden." : ""} Suggested next step: {card.nextStep.toLowerCase()}.</p>
           <img src={`/api/share/wallet?c=${encodeURIComponent(c)}&a=${encodeURIComponent(a)}`} alt={`Wallet quantum check: ${card.score} out of 100`} style={{ width: "100%", height: "auto", border: "1px solid var(--border)" }} />
         </>
       ) : (
