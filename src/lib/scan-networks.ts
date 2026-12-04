@@ -22,7 +22,6 @@ export const EVM_NETWORKS: EVMNetwork[] = [
   { key: "ABSTRACT",  name: "Abstract",     id: 2741,   rpcs: ["https://api.mainnet.abs.xyz"] },
   { key: "INK",       name: "Ink",          id: 57073,  rpcs: ["https://rpc-gel.inkonchain.com", "https://rpc-qnd.inkonchain.com"] },
   { key: "MANTLE",    name: "Mantle",       id: 5000,   rpcs: ["https://rpc.mantle.xyz", "https://mantle-rpc.publicnode.com"] },
-  { key: "BLAST",     name: "Blast",        id: 81457,  rpcs: ["https://rpc.blast.io", "https://blast-rpc.publicnode.com"] },
   { key: "GNOSIS",    name: "Gnosis",       id: 100,    rpcs: ["https://rpc.gnosischain.com", "https://gnosis-rpc.publicnode.com"] },
   { key: "CELO",      name: "Celo",         id: 42220,  rpcs: ["https://forno.celo.org"] },
   { key: "SEI",       name: "Sei",          id: 1329,   rpcs: ["https://evm-rpc.sei-apis.com"] },
