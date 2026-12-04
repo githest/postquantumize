@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JsonLd, SITE } from "@/lib/jsonld";
 import Shell from "@/components/Shell";
 import LiveGauge from "@/components/LiveGauge";
+import EmbedCodes from "@/components/EmbedCodes";
 import { band, MANUAL, DEADLINES } from "@/lib/qti";
 import { getLiveQTI } from "@/lib/qti-live";
 
@@ -14,6 +15,15 @@ export const metadata: Metadata = {
 };
 
 const CSS = `
+  .emb { display:flex; flex-direction:column; gap:1px; background:var(--border); border:1px solid var(--border); }
+  .emb-theme { background:var(--surface2); padding:10px 16px; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); display:flex; gap:8px; align-items:center; }
+  .emb-tg { font-family:var(--font-mono); font-size:10px; letter-spacing:0.12em; text-transform:uppercase; padding:4px 10px; border:1px solid var(--border2); background:transparent; color:var(--text-dim); cursor:pointer; }
+  .emb-tg.on { color:var(--green); border-color:var(--green-dim); }
+  .emb-item { background:var(--surface); padding:16px; }
+  .emb-h { display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; margin-bottom:10px; }
+  .emb-t { font-family:var(--font-display); font-weight:800; font-size:14px; color:#fff; }
+  .emb-code { font-family:var(--font-mono); font-size:11px; color:var(--text); background:var(--bg); border:1px solid var(--border); padding:10px 12px; white-space:pre-wrap; word-break:break-all; margin-bottom:10px; }
+
   .qti-top { display:grid; grid-template-columns:340px 1fr; gap:1px; background:var(--border); border:1px solid var(--border); }
   .qti-g { background:var(--surface); padding:22px 20px; display:flex; flex-direction:column; align-items:center; }
   .qti-sig { background:var(--surface); padding:18px 20px; display:flex; flex-direction:column; gap:14px; justify-content:center; }
@@ -86,6 +96,10 @@ export default async function ThreatIndexPage() {
 
       <h2>History</h2>
       <div className="box" style={{ padding: "14px 16px" }}><History points={history} /></div>
+
+      <h2 id="embed">Put the index on your site</h2>
+      <p className="lead">Free to use. The widget and badge update on their own and link back here, so readers can check the method.</p>
+      <EmbedCodes />
 
       <h2>How the score works</h2>
       <div className="meth">
