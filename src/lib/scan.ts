@@ -117,7 +117,7 @@ async function fetchEVM(address: string, chainKey: string): Promise<ScanResult> 
 // so we ask blockchain.info, which maps them to the matching 1... address and returns
 // each output's script.
 const P2PK_SCRIPT = /^(41[0-9a-f]{130}|21[0-9a-f]{66})ac$/i;
-interface P2PKInfo { found: boolean; firstTs: number | null; firstHash: string | null; unspentSats: number }
+interface P2PKInfo { found: boolean; firstTs: number | null; firstHash: string | null; unspentSats: number; head: any }
 
 async function getJSON(url: string, ms = 5000): Promise<any> {
   const ctl = new AbortController();
@@ -134,7 +134,7 @@ async function checkP2PK(address: string): Promise<P2PKInfo | null> {
     const base = `https://blockchain.info/rawaddr/${address}`;
     const head = await getJSON(`${base}?limit=1`);
     const n = Number(head?.n_tx) || 0;
-    if (n === 0) return { found: false, firstTs: null, firstHash: null, unspentSats: 0 };
+    if (n === 0) return { found: false, firstTs: null, firstHash: null, unspentSats: 0, head };
     // P2PK payments are the oldest ones, so read the earliest 50 transactions.
     const page = n > 1 ? await getJSON(`${base}?limit=50&offset=${Math.max(0, n - 50)}`) : head;
     const txs: any[] = Array.isArray(page?.txs) ? page.txs : [];
@@ -147,7 +147,7 @@ async function checkP2PK(address: string): Promise<P2PKInfo | null> {
         if (firstTs === null || tx.time < firstTs) { firstTs = tx.time; firstHash = tx.hash; }
       }
     }
-    return { found, firstTs, firstHash, unspentSats };
+    return { found, firstTs, firstHash, unspentSats, head };
   } catch { return null; }
 }
 
@@ -157,22 +157,33 @@ async function fetchBTC(address: string): Promise<ScanResult> {
     fetch(`https://mempool.space/api/address/${address}`),
     address.startsWith("1") ? checkP2PK(address) : Promise.resolve(null),
   ]);
-  if (!res.ok) throw new Error(`Mempool HTTP ${res.status}`);
-  const data = await res.json();
-  const txCount     = data.chain_stats?.tx_count || 0;
-  const outputCount = data.chain_stats?.spent_txo_count || 0;
-  const funded      = data.chain_stats?.funded_txo_sum || 0;
-  const spent       = data.chain_stats?.spent_txo_sum || 0;
+  let txCount: number, outputCount: number, balSats: number, source = "mempool.space";
+  if (res.ok) {
+    const data = await res.json();
+    txCount     = data.chain_stats?.tx_count || 0;
+    outputCount = data.chain_stats?.spent_txo_count || 0;
+    // P2PK coins are not counted in mempool.space's address balance, so add them.
+    balSats     = (data.chain_stats?.funded_txo_sum || 0) - (data.chain_stats?.spent_txo_sum || 0) + (p2pk?.unspentSats || 0);
+  } else if (p2pk?.head) {
+    // mempool.space refuses some very busy addresses (such as the Genesis address).
+    // blockchain.info's totals already include P2PK coins.
+    const h = p2pk.head;
+    txCount     = Number(h.n_tx) || 0;
+    outputCount = Number(h.total_sent) > 0 ? 1 : 0;
+    balSats     = Number(h.final_balance) || 0;
+    source      = "blockchain.info";
+  } else {
+    throw new Error(`Mempool HTTP ${res.status}`);
+  }
   const isTaproot   = address.startsWith("bc1p");
   const isP2PK      = p2pk?.found === true;
   const exposureReason: ScanResult["exposureReason"] =
     isTaproot ? "taproot" : isP2PK ? "p2pk" : outputCount > 0 ? "spent" : null;
   return {
     success: true, chain: "BTC", chainName: "Bitcoin",
-    dataSource: isP2PK ? "mempool.space + blockchain.info" : "mempool.space", address,
+    dataSource: isP2PK && source === "mempool.space" ? "mempool.space + blockchain.info" : source, address,
     txCount, txCountCapped: false, outgoingCount: outputCount,
-    // P2PK coins are not counted in mempool.space's address balance, so add them.
-    balance: ((funded - spent + (p2pk?.unspentSats || 0)) / 1e8).toFixed(8), balanceTicker: "BTC",
+    balance: (balSats / 1e8).toFixed(8), balanceTicker: "BTC",
     contractInteractions: null,
     firstOutTxTimestamp: isP2PK ? p2pk!.firstTs : null, firstOutTxHash: isP2PK ? p2pk!.firstHash : null,
     // Exposed if it has spent, if it is Taproot (key in the output), or if it holds
