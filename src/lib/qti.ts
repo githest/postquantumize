@@ -41,6 +41,10 @@ const WEIGHTS = { exposure: 0.30, hardware: 0.25, policy: 0.15, news: 0.15, read
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
 const DAY = 86400000;
 
+export function weekCount(pool: RawItem[], now = Date.now()) {
+  return pool.filter(i => now - i.date.getTime() <= 7 * DAY).length;
+}
+
 export interface Signal {
   key: keyof typeof WEIGHTS;
   name: string;
@@ -64,7 +68,12 @@ export function band(score: number) {
   return { label: "Severe", color: "#ff3b3b" };
 }
 
-export function computeQTI(pool: RawItem[], now = Date.now()): QTIResult {
+export interface NewsBaseline { avgWeek: number | null; days: number }
+
+// `baseline` is the average weekly story count from saved daily snapshots. Feeds only
+// return their most recent items, so a 30-day window measured from the feed itself is
+// always too small and makes every week look like a spike.
+export function computeQTI(pool: RawItem[], now = Date.now(), baseline: NewsBaseline = { avgWeek: null, days: 0 }): QTIResult {
   // 1. Exposure: half the supply exposed would score 100.
   const exposure = clamp((MANUAL.btcExposedPct.value / 50) * 100);
 
@@ -83,11 +92,10 @@ export function computeQTI(pool: RawItem[], now = Date.now()): QTIResult {
     .map(d => ({ ...d, days: Math.ceil((new Date(d.date + "T00:00:00Z").getTime() - now) / DAY) }))
     .filter(d => d.days >= 0).sort((a, b) => a.days - b.days)[0];
 
-  // 4. News heat: post-quantum stories per day this week vs the 30-day average. Normal = 50.
-  const week = pool.filter(i => now - i.date.getTime() <= 7 * DAY).length;
-  const month = pool.filter(i => now - i.date.getTime() <= 30 * DAY).length;
-  const ratio = month > 0 ? (week / 7) / (month / 30) : 1;
-  const news = clamp(50 * ratio);
+  // 4. News heat: post-quantum stories this week vs the average week in our own history.
+  //    Neutral 50 until there are at least 7 days of saved history.
+  const week = weekCount(pool, now);
+  const news = baseline.avgWeek && baseline.avgWeek > 0 ? clamp(50 * (week / baseline.avgWeek)) : 50;
 
   // 5. Readiness gap: established chains without post-quantum keys live on mainnet.
   const existing = TRACKER.filter(r => r.existingChain);
@@ -102,7 +110,9 @@ export function computeQTI(pool: RawItem[], now = Date.now()): QTIResult {
     { key: "policy", name: "Policy urgency", weight: WEIGHTS.policy, value: policy,
       detail: nextDeadline ? `Next deadline in ${nextDeadline.days} days: ${nextDeadline.label}.` : "All tracked deadlines have passed." },
     { key: "news", name: "News heat", weight: WEIGHTS.news, value: news,
-      detail: month > 0 ? `${week} post-quantum stories in 7 days vs ${month} in 30 days (a normal week scores 50).` : "News feed unavailable right now, so this signal sits at a neutral 50." },
+      detail: baseline.avgWeek
+        ? `${week} post-quantum stories in the last 7 days vs ${Math.round(baseline.avgWeek)} in an average week (a normal week scores 50).`
+        : `Building a baseline from daily history (${baseline.days} of 7 days so far). Held at a neutral 50 until then.` },
     { key: "readiness", name: "Readiness gap", weight: WEIGHTS.readiness, value: readiness,
       detail: `${notLive} of ${existing.length} established chains we track have no post-quantum keys live on mainnet.` },
   ];

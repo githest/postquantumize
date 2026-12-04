@@ -1,7 +1,7 @@
 import Scanner from "./Scanner";
 import { getNewsPool, toNewsItem } from "@/lib/news";
 import { getScanStats } from "@/lib/stats";
-import { computeQTI } from "@/lib/qti";
+import { getLiveQTI } from "@/lib/qti-live";
 import { TRACKER, GROUPS } from "@/lib/tracker";
 
 // Rebuild the page (and its news) at most once an hour.
@@ -10,7 +10,7 @@ export const revalidate = 3600;
 export default async function Page() {
   const pool = await getNewsPool().catch(() => []);
   const stats = await getScanStats();
-  const qti = computeQTI(pool);
+  const { qti } = await getLiveQTI();
   const mapCounts = (["live", "native", "roadmap", "research"] as const).map(g => ({
     label: GROUPS[g].short, n: TRACKER.filter(r => r.group === g).length,
   }));

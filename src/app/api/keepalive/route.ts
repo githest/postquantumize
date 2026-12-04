@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { computeQTI } from "@/lib/qti";
 import { saveSnapshot } from "@/lib/qti-history";
-import { getNewsPool } from "@/lib/news";
+import { getLiveQTI } from "@/lib/qti-live";
 
 // Called once a day by Vercel Cron (see vercel.json).
 // 1. Supabase's free plan pauses a project after about a week without database
@@ -30,8 +29,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 502 });
   }
 
-  const qti = computeQTI(await getNewsPool().catch(() => []));
-  const historyError = await saveSnapshot(qti);
+  const { qti, news7 } = await getLiveQTI();
+  const historyError = await saveSnapshot(qti, news7);
 
   return NextResponse.json({ ok: true, scans: count, qti: qti.score, qtiSaved: !historyError, qtiError: historyError ?? undefined, at: new Date().toISOString() });
 }

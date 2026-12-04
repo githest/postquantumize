@@ -101,3 +101,38 @@ export function threatImage(q: QTIResult) {
     { ...SHARE_SIZE }
   );
 }
+
+export interface WalletCard {
+  chainName: string; short: string; score: number; riskLevel: "HIGH" | "MEDIUM" | "LOW";
+  exposed: boolean | null; addressType: string; nextStep: string;
+}
+
+export function walletImage(w: WalletCard) {
+  const color = w.riskLevel === "HIGH" ? "#ff3b3b" : w.riskLevel === "MEDIUM" ? "#ffb800" : "#00ff6a";
+  const levelText = w.riskLevel === "HIGH" ? "High exposure" : w.riskLevel === "MEDIUM" ? "Medium exposure" : "Low exposure";
+  const keyText = w.exposed === true ? "Public key is visible on-chain" : w.exposed === false ? "Public key still hidden" : "Exposure unknown";
+  return new ImageResponse(
+    <Frame kicker="Wallet quantum check" title="How exposed is this wallet to quantum computers?" footRight="Check yours free">
+      <div style={{ display: "flex", width: "100%", gap: 36 }}>
+        <div style={{ display: "flex", flexDirection: "column", width: 400, justifyContent: "center" }}>
+          <div style={{ display: "flex", fontSize: 22, color: C.dim, marginBottom: 8 }}>{w.chainName} · {w.short}</div>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 12 }}>
+            <div style={{ display: "flex", fontSize: 150, fontWeight: 900, color, lineHeight: 1 }}>{w.score}</div>
+            <div style={{ display: "flex", fontSize: 30, color: C.dim, marginBottom: 22 }}>/100</div>
+          </div>
+          <div style={{ display: "flex", fontSize: 38, fontWeight: 800, color, marginTop: 6 }}>{levelText}</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: 18 }}>
+          {[["Public key", keyText], ["Address type", w.addressType], ["Next step", w.nextStep]].map(([k, v]) => (
+            <div key={k} style={{ display: "flex", flexDirection: "column", padding: "14px 18px", border: `1px solid ${C.border}`, background: C.surface }}>
+              <div style={{ display: "flex", fontSize: 15, letterSpacing: 3, color: C.dim, textTransform: "uppercase", marginBottom: 6 }}>{k}</div>
+              <div style={{ display: "flex", fontSize: 24, color: C.white }}>{v}</div>
+            </div>
+          ))}
+          <div style={{ display: "flex", fontSize: 16, color: C.dim }}>No computer can break these keys today. This measures future exposure.</div>
+        </div>
+      </div>
+    </Frame>,
+    { ...SHARE_SIZE }
+  );
+}

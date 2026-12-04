@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Shell from "@/components/Shell";
-import { computeQTI, band, MANUAL, DEADLINES } from "@/lib/qti";
-import { readHistory } from "@/lib/qti-history";
-import { getNewsPool } from "@/lib/news";
+import LiveGauge from "@/components/LiveGauge";
+import { band, MANUAL, DEADLINES } from "@/lib/qti";
+import { getLiveQTI } from "@/lib/qti-live";
 
 export const revalidate = 3600;
 
@@ -28,24 +28,6 @@ const CSS = `
   @media(max-width:760px){ .qti-top{grid-template-columns:1fr;} }
 `;
 
-function Gauge({ score }: { score: number }) {
-  // Semicircle gauge, 180 degrees, five colored bands.
-  const cx = 150, cy = 150, r = 120;
-  const pt = (v: number) => { const a = Math.PI * (1 - v / 100); return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; };
-  const arc = (a: number, b: number) => { const [x1, y1] = pt(a); const [x2, y2] = pt(b); return `M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`; };
-  const segs = [[0, 20, "#00ff6a"], [20, 40, "#4fc3f7"], [40, 60, "#ffb800"], [60, 80, "#ff8a3b"], [80, 100, "#ff3b3b"]] as const;
-  const [nx, ny] = (() => { const a = Math.PI * (1 - score / 100); return [cx + (r - 18) * Math.cos(a), cy - (r - 18) * Math.sin(a)]; })();
-  const b = band(score);
-  return (
-    <svg viewBox="0 0 300 190" width="300" height="190" role="img" aria-label={`Quantum Threat Index ${score} of 100, ${b.label}`}>
-      {segs.map(([a, z, c]) => <path key={a} d={arc(a + 0.8, z - 0.8)} stroke={c} strokeWidth="18" fill="none" opacity="0.85" />)}
-      <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-      <circle cx={cx} cy={cy} r="6" fill="#fff" />
-      <text x={cx} y={cy + 36} textAnchor="middle" fontFamily="Syne, sans-serif" fontWeight="800" fontSize="40" fill={b.color}>{score}</text>
-    </svg>
-  );
-}
-
 function History({ points }: { points: { day: string; score: number }[] }) {
   if (points.length < 2) return <p className="muted">History builds up from today: one snapshot is saved every day.</p>;
   const w = 900, h = 160, pad = 24;
@@ -63,21 +45,19 @@ function History({ points }: { points: { day: string; score: number }[] }) {
 }
 
 export default async function ThreatIndexPage() {
-  const pool = await getNewsPool().catch(() => []);
-  const q = computeQTI(pool);
-  const history = await readHistory();
+  const { qti: q, history } = await getLiveQTI();
   const b = band(q.score);
 
   return (
     <Shell active="index">
       <style>{CSS}</style>
-      <div className="eyebrow">// Quantum Threat Index · updated hourly</div>
+      <div className="eyebrow">// Quantum Threat Index · live, updated hourly</div>
       <h1>How exposed is crypto to quantum computers?</h1>
       <p className="lead">One score from 0 to 100, built from five public signals. It measures exposure and momentum, not a countdown. The full method is below.</p>
 
       <div className="qti-top">
         <div className="qti-g">
-          <Gauge score={q.score} />
+          <LiveGauge initialScore={q.score} />
           <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 24, color: b.color }}>{b.label}</div>
           <div className="muted" style={{ marginTop: 4 }}>0 Low · 21 Guarded · 41 Elevated · 61 High · 81 Severe</div>
         </div>
@@ -111,7 +91,7 @@ export default async function ThreatIndexPage() {
             <tr><td>Exposure</td><td>30%</td><td>Share of BTC behind a visible public key, where 50% scores 100.</td><td>Manual, monthly</td></tr>
             <tr><td>Hardware progress</td><td>25%</td><td>Best logical qubits shown vs logical qubits needed to break 256-bit curves, on a log scale starting at 10 logical qubits, where real error correction began.</td><td>Manual, on milestones</td></tr>
             <tr><td>Policy urgency</td><td>15%</td><td>Average closeness of official deadlines within a five-year window.</td><td>Automatic</td></tr>
-            <tr><td>News heat</td><td>15%</td><td>Post-quantum stories per day this week vs the 30-day average. A normal week scores 50.</td><td>Automatic, hourly</td></tr>
+            <tr><td>News heat</td><td>15%</td><td>Post-quantum stories this week vs the average week in our saved daily history (last 30 days). A normal week scores 50. Held at 50 until 7 days of history exist.</td><td>Automatic, hourly</td></tr>
             <tr><td>Readiness gap</td><td>15%</td><td>Share of established chains on the PQ Map without post-quantum keys live on mainnet.</td><td>Automatic, from the PQ Map</td></tr>
           </tbody>
         </table>

@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import type { NewsItem } from "@/lib/news";
 import { formatCount, type ScanStats } from "@/lib/stats-shared";
+import { fixSteps } from "@/lib/fix-steps";
+import { coreScore } from "@/lib/wallet-score";
 
 function countdownFrom(now: number) {
   const diff = Math.max(0, new Date("2029-01-01T00:00:00Z").getTime() - now);
@@ -215,6 +217,13 @@ const STYLE = `
   .fix-link { display:inline-block; margin-top:6px; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--green-dim); text-decoration:none; }
   .fix-link:hover { color:var(--green); }
 
+  /* ── SHARE MY RESULT ── */
+  .share-box { border:1px solid var(--green-dim); border-top:none; background:var(--surface); padding:16px 22px; }
+  .share-btns { display:flex; gap:8px; flex-wrap:wrap; }
+  .share-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:0.16em; text-transform:uppercase; padding:9px 14px; border:1px solid var(--green-dim); color:var(--green); background:transparent; text-decoration:none; cursor:pointer; }
+  .share-btn:hover { background:rgba(0,255,106,0.08); }
+  .share-note { font-size:10px; color:var(--text-dim); line-height:1.7; margin-top:10px; }
+
   /* ── METHODOLOGY ── */
   .method { border:1px solid var(--border); background:var(--surface); margin-top:28px; }
   .method summary { cursor:pointer; padding:12px 18px; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); list-style:none; }
@@ -234,6 +243,9 @@ const STYLE = `
   .teaser { background:var(--surface); padding:20px 22px; text-decoration:none; color:var(--text); display:flex; flex-direction:column; gap:6px; transition:background 0.2s; }
   .teaser:hover { background:var(--surface2); }
   .teaser-k { font-size:9px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green-dim); }
+  .teaser:first-child .teaser-big { animation:qtiPulse 3.2s ease-in-out infinite; }
+  @keyframes qtiPulse { 0%,100%{opacity:1; text-shadow:0 0 0 transparent;} 50%{opacity:0.88; text-shadow:0 0 18px currentColor;} }
+  @media (prefers-reduced-motion: reduce){ .teaser:first-child .teaser-big{animation:none;} }
   .teaser-big { font-family:var(--font-display); font-size:44px; font-weight:800; color:#fff; line-height:1; margin-top:6px; }
   .teaser-of { font-size:14px; color:var(--text-dim); font-weight:400; }
   .teaser-lbl { font-family:var(--font-display); font-size:16px; font-weight:700; }
@@ -374,65 +386,9 @@ function calcRisk({ chain, addrData, address }: any) {
     ];
   }
 
-  score = Math.min(Math.max(score, 10), 95);
-  const riskLevel = score >= 70 ? "HIGH" : score >= 45 ? "MEDIUM" : "LOW";
-  return { score, riskLevel, pubKeyExposed, firstExposureDate, addressType, findings, humanExplanation };
-}
-
-// ── WHAT TO DO NEXT ───────────────────────────────────────────────────────────
-interface FixStep { level: string; title: string; body: string; link?: { href: string; label: string } }
-
-function fixSteps(chain: string, raw: any, address: string): FixStep[] {
-  if (raw.isContract) {
-    return [
-      { level:"Check", title:"Scan the wallets that control this contract",
-        body:"The contract itself has no private key. Its admin or owner wallets do. Find them on the explorer (owner, admin or multisig signers) and scan each one here." },
-      { level:"Stronger", title:"Put admin rights behind a timelocked multisig",
-        body:"If one owner key is ever compromised, a timelock gives the other owners a window to see and cancel a malicious upgrade before it runs.",
-        link:{ href:"https://multisig.wei.limo/", label:"multisig.software" } },
-    ];
-  }
-
-  const exposed = raw.pubKeyExposed === true;
-  const isTaproot = chain === "BTC" && address.startsWith("bc1p");
-  const steps: FixStep[] = [];
-
-  if (chain === "BTC") {
-    steps.push(exposed
-      ? { level:"Simple", title: isTaproot ? "Move long-term savings to a fresh SegWit address" : "Move funds to a fresh address that has never spent",
-          body: isTaproot
-            ? "Taproot shows your public key from the first deposit. A new bc1q address keeps the key hidden behind a hash until you spend. Use it as receive-only cold storage."
-            : "Your old address has revealed its key. A brand new address keeps the key hidden behind a hash until you spend from it. Spend from it once and it is exposed too, so treat it as cold storage." }
-      : { level:"Simple", title:"Keep this address receive-only",
-          body:"Your public key is still hidden. Spending from this address reveals it, so keep it for storage and spend from a separate wallet." });
-    steps.push({ level:"Watch", title:"Follow BIP-360",
-      body:"BIP-360 proposes a new Bitcoin output type (P2MR) that removes Taproot's key path. It is a draft and not activated yet. When Bitcoin ships a post-quantum output, migrating to it is the long-term fix.",
-      link:{ href:"https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki", label:"Read BIP-360" } });
-    return steps;
-  }
-
-  if (chain === "SOL") {
-    steps.push({ level:"Know this", title:"A fresh Solana wallet does not hide your key",
-      body:"Solana addresses are the public key itself, so moving to a new wallet does not reduce quantum exposure the way it does on Bitcoin or Ethereum. Real protection will come from post-quantum signatures at the protocol or program level." });
-    steps.push({ level:"Experimental", title:"Try a hash-based vault",
-      body:"The Solana Winternitz Vault is an opt-in program that uses hash-based one-time signatures and rotates keys on every transfer. Advanced users only.",
-      link:{ href:"https://thequantuminsider.com/2025/01/04/solana-takes-a-step-toward-pqc-era-with-quantum-resistant-vault/", label:"About the vault" } });
-    return steps;
-  }
-
-  // Ethereum and EVM L2s
-  steps.push(exposed
-    ? { level:"Simple", title:"Move funds to a fresh wallet",
-        body:"Create a new wallet with a new seed phrase, move your assets, and use it as receive-only storage. Its public key stays hidden until its first outgoing transaction." }
-    : { level:"Simple", title:"Keep this wallet receive-only",
-        body:"Your public key is still hidden. One outgoing transaction reveals it for good, so do your day-to-day activity from a separate wallet." });
-  steps.push({ level:"Stronger", title:"Use a timelocked multisig for larger balances",
-    body:"With 2-of-3 owners and a delay on every transfer, one stolen key cannot drain the wallet. The other owners get time to see and cancel a bad transaction.",
-    link:{ href:"https://multisig.wei.limo/", label:"multisig.software" } });
-  steps.push({ level:"Experimental", title:"Try a quantum-safe vault on testnet",
-    body:"SRC Co's quantum-safe vault needs a post-quantum (SLH-DSA) signature plus your wallet signature for every action, then waits out a timelock. Sepolia testnet only for now.",
-    link:{ href:"/guides/quantum-safe-vault", label:"Step-by-step guide" } });
-  return steps;
+  // Numbers come from the shared scorer so the share card always matches.
+  const core = coreScore(chain, addrData, address);
+  return { score: core.score, riskLevel: core.riskLevel, pubKeyExposed: core.pubKeyExposed, firstExposureDate, addressType: core.addressType, findings, humanExplanation };
 }
 
 // ── STEPS ─────────────────────────────────────────────────────────────────────
@@ -471,6 +427,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
   const [meter,   setMeter]   = useState(0);
   const [apiErr,  setApiErr]  = useState("");
   const hasInitial = initialNews && initialNews.length > 0;
+  const [copied, setCopied] = useState(false);
   const [news,    setNews]    = useState<any[]>(hasInitial ? initialNews : FALLBACK_RESOURCES);
   const [newsUpdated, setNewsUpdated] = useState<string>(hasInitial ? initialUpdated : "");
   // Start from the server's render time so the first paint shows real numbers, not zeros.
@@ -909,6 +866,24 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
               ))}
             </div>
 
+            {raw?.address && (() => {
+              const link = `${typeof window !== "undefined" ? window.location.origin : "https://postquantumize.com"}/r?c=${encodeURIComponent(raw.chain)}&a=${encodeURIComponent(raw.address)}`;
+              const img = `/api/share/wallet?c=${encodeURIComponent(raw.chain)}&a=${encodeURIComponent(raw.address)}`;
+              const lvl = result.riskLevel === "HIGH" ? "high" : result.riskLevel === "MEDIUM" ? "medium" : "low";
+              const text = `My wallet scored ${result.score}/100 (${lvl} quantum exposure) on postquantumize. Check yours:`;
+              return (
+                <div className="share-box">
+                  <div className="fix-title">// Share my result</div>
+                  <div className="share-btns">
+                    <a className="share-btn" href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`} target="_blank" rel="noreferrer">Share on X</a>
+                    <button type="button" className="share-btn" onClick={() => { navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => {}); }}>{copied ? "Link copied" : "Copy link"}</button>
+                    <a className="share-btn" href={img} download="postquantumize-wallet-check.png">Download image</a>
+                  </div>
+                  <div className="share-note">The image shows only a shortened address and never your balance. The share link contains your full address so the result can be checked live. We don&apos;t store it.</div>
+                </div>
+              );
+            })()}
+
             <div className="cred-bar">
               <div className="cred-item"><div className="cred-dot"/>Live data: {raw.dataSource}</div>
               <div className="cred-item"><div className="cred-dot"/>ECDSA / Ed25519 exposure model</div>
@@ -917,131 +892,6 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
             </div>
 
             <div className="actions">
-              <button className="btn-p" onClick={() => {
-                const exposedLine = raw.pubKeyExposed === true ? `\nPublic Key: EXPOSED` : '';
-                const tweet = `Just checked my wallet for quantum risk and this is what I found.\n\nQuantum Risk Score: ${result.score}/100, ${result.riskLevel}${exposedLine}\n\nhttps://postquantumize.com/?ref=share\n@postquantumize`;
-                const encoded = encodeURIComponent(tweet);
-                window.open(`https://twitter.com/intent/tweet?text=${encoded}`, '_blank');
-              }}>Share on X</button>
-              <button className="btn-g" onClick={() => {
-                const canvas = document.createElement('canvas');
-                canvas.width = 1200; canvas.height = 630;
-                const ctx = canvas.getContext('2d');
-                if (!ctx) return;
-
-                // background
-                ctx.fillStyle = '#020a06';
-                ctx.fillRect(0, 0, 1200, 630);
-
-                // grid lines
-                ctx.strokeStyle = '#0d2b16';
-                ctx.lineWidth = 1;
-                ctx.beginPath(); ctx.moveTo(0, 315); ctx.lineTo(1200, 315); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(600, 0); ctx.lineTo(600, 630); ctx.stroke();
-
-                // top accent
-                ctx.fillStyle = '#00ff6a';
-                ctx.fillRect(0, 0, 1200, 3);
-
-                // risk level color
-                const mc = rl === 'high' ? '#ff3b3b' : rl === 'medium' ? '#ffb800' : '#00ff6a';
-
-                // status box
-                ctx.strokeStyle = mc;
-                ctx.lineWidth = 1;
-                ctx.strokeRect(60, 60, 1080, 180);
-                ctx.fillStyle = rl === 'high' ? '#200808' : rl === 'medium' ? '#1a1200' : '#0a4020';
-                ctx.fillRect(61, 61, 1078, 178);
-
-                // status label
-                ctx.fillStyle = mc;
-                ctx.font = '500 13px monospace';
-                ctx.fillText('// QUANTUM RISK ASSESSMENT · LIVE DATA · ' + (raw.dataSource || '').toUpperCase(), 80, 95);
-
-                // status headline
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 72px Arial';
-                ctx.fillText(raw.pubKeyExposed === true ? 'EXPOSED' : raw.pubKeyExposed === false ? 'NOT YET EXPOSED' : 'UNKNOWN', 80, 185);
-
-                // score
-                ctx.fillStyle = mc;
-                ctx.font = 'bold 96px Arial';
-                ctx.textAlign = 'right';
-                ctx.fillText(String(result.score), 1100, 185);
-                ctx.fillStyle = '#4a6b52';
-                ctx.font = '500 22px monospace';
-                ctx.fillText('/100', 1140, 185);
-                ctx.fillText('VULNERABILITY INDEX', 1140, 210);
-                ctx.textAlign = 'left';
-
-                // meter bar bg
-                ctx.fillStyle = '#133520';
-                ctx.fillRect(60, 270, 1080, 6);
-                ctx.fillStyle = mc;
-                ctx.fillRect(60, 270, Math.round(1080 * result.score / 100), 6);
-
-                // meter labels
-                ctx.fillStyle = '#4a6b52';
-                ctx.font = '12px monospace';
-                ctx.fillText('LOW RISK', 60, 295);
-                ctx.textAlign = 'right';
-                ctx.fillText('CRITICAL', 1140, 295);
-                ctx.textAlign = 'left';
-
-                // data grid
-                const gridItems = [
-                  ['PUBLIC KEY STATUS', raw.pubKeyExposed === true ? 'REVEALED' : raw.pubKeyExposed === false ? 'HIDDEN' : 'UNKNOWN'],
-                  ['TOTAL TRANSACTIONS', String(raw.txCount ?? 'N/A')],
-                  ['OUTGOING TXS', String(raw.outgoingCount ?? 'N/A')],
-                  ['BALANCE', `${raw.balance ?? 'N/A'} ${raw.balanceTicker}`],
-                  ['ADDRESS TYPE', result.addressType],
-                  ['PQC IMPLEMENTED', 'NO'],
-                ];
-                gridItems.forEach((item, i) => {
-                  const col = i % 3;
-                  const row = Math.floor(i / 3);
-                  const x = 60 + col * 360;
-                  const y = 320 + row * 80;
-                  ctx.strokeStyle = '#0d2b16';
-                  ctx.lineWidth = 1;
-                  ctx.strokeRect(x, y, 358, 78);
-                  ctx.fillStyle = '#050f08';
-                  ctx.fillRect(x + 1, y + 1, 356, 76);
-                  ctx.fillStyle = '#4a6b52';
-                  ctx.font = '11px monospace';
-                  ctx.fillText(item[0], x + 14, y + 24);
-                  ctx.fillStyle = item[0] === 'PUBLIC KEY STATUS' && raw.pubKeyExposed === true ? '#ff3b3b' :
-                                  item[0] === 'PUBLIC KEY STATUS' && raw.pubKeyExposed === false ? '#00ff6a' :
-                                  item[0] === 'PQC IMPLEMENTED' ? '#ff3b3b' : '#b8d4be';
-                  ctx.font = 'bold 16px monospace';
-                  ctx.fillText(item[1], x + 14, y + 56);
-                });
-
-                // footer
-                ctx.fillStyle = '#2a4a2e';
-                ctx.font = '12px monospace';
-                ctx.fillText('postquantumize.com · @postquantumize', 60, 595);
-                ctx.textAlign = 'right';
-                ctx.fillStyle = '#4a6b52';
-                ctx.fillText('ECDSA/Ed25519 exposure model · CRQC research 2026', 1140, 595);
-                ctx.textAlign = 'left';
-
-                // bottom accent
-                ctx.fillStyle = '#00ff6a';
-                ctx.globalAlpha = 0.3;
-                ctx.fillRect(0, 627, 1200, 3);
-                ctx.globalAlpha = 1;
-
-                // corner dots
-                ctx.fillStyle = '#00ff6a';
-                ctx.fillRect(0, 0, 5, 5);
-                ctx.fillRect(1195, 0, 5, 5);
-
-                const a = document.createElement('a');
-                a.href = canvas.toDataURL('image/png');
-                a.download = `quantum-risk-${raw.pubKeyExposed === true ? 'exposed' : 'safe'}-postquantumize.png`;
-                a.click();
-              }}>Save as Image</button>
               <button className="btn-g" onClick={reset}>Check Another</button>
             </div>
           </div>
@@ -1089,7 +939,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
         {/* ── PQ MAP + THREAT INDEX TEASERS ── */}
         <div className="teasers">
           <a className="teaser" href="/threat-index">
-            <div className="teaser-k">// Quantum Threat Index</div>
+            <div className="teaser-k"><span className="live-dot"/>// Quantum Threat Index · live</div>
             <div className="teaser-big" style={{color:qti.color}}>{qti.score}<span className="teaser-of">/100</span></div>
             <div className="teaser-lbl" style={{color:qti.color}}>{qti.label}</div>
             <div className="teaser-txt">How exposed crypto is to future quantum computers, from five public signals. Updated hourly.</div>
