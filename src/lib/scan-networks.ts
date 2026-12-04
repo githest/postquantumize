@@ -1,0 +1,31 @@
+// EVM networks checked by the scanner. Safe to import in the browser (no keys).
+export interface EVMNetwork { key: string; name: string; id: number; rpcs: string[] }
+export const EVM_NETWORKS: EVMNetwork[] = [
+  { key: "ETH",       name: "Ethereum",     id: 1,      rpcs: ["https://ethereum-rpc.publicnode.com", "https://cloudflare-eth.com"] },
+  { key: "BASE",      name: "Base",         id: 8453,   rpcs: ["https://mainnet.base.org", "https://base-rpc.publicnode.com"] },
+  { key: "ARBITRUM",  name: "Arbitrum",     id: 42161,  rpcs: ["https://arb1.arbitrum.io/rpc", "https://arbitrum-one-rpc.publicnode.com"] },
+  { key: "OPTIMISM",  name: "Optimism",     id: 10,     rpcs: ["https://mainnet.optimism.io", "https://optimism-rpc.publicnode.com"] },
+  { key: "POLYGON",   name: "Polygon",      id: 137,    rpcs: ["https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org"] },
+  { key: "BNB",       name: "BNB Chain",    id: 56,     rpcs: ["https://bsc-dataseed1.bnbchain.org", "https://bsc-rpc.publicnode.com"] },
+  { key: "AVALANCHE", name: "Avalanche",    id: 43114,  rpcs: ["https://api.avax.network/ext/bc/C/rpc", "https://avalanche-c-chain-rpc.publicnode.com"] },
+  { key: "HYPEREVM",  name: "HyperEVM",     id: 999,    rpcs: ["https://rpc.hyperliquid.xyz/evm", "https://hyperliquid.drpc.org"] },
+  { key: "ROBINHOOD", name: "Robinhood Chain", id: 4663, rpcs: ["https://rpc.mainnet.chain.robinhood.com", "https://robinhood-rpc.publicnode.com"] },
+  { key: "LINEA",     name: "Linea",        id: 59144,  rpcs: ["https://rpc.linea.build", "https://linea-rpc.publicnode.com"] },
+  { key: "SCROLL",    name: "Scroll",       id: 534352, rpcs: ["https://rpc.scroll.io", "https://scroll-rpc.publicnode.com"] },
+  { key: "ZKSYNC",    name: "zkSync Era",   id: 324,    rpcs: ["https://mainnet.era.zksync.io", "https://zksync.drpc.org"] },
+  { key: "UNICHAIN",  name: "Unichain",     id: 130,    rpcs: ["https://mainnet.unichain.org", "https://unichain-rpc.publicnode.com"] },
+  { key: "SONIC",     name: "Sonic",        id: 146,    rpcs: ["https://rpc.soniclabs.com", "https://sonic-rpc.publicnode.com"] },
+  { key: "BERACHAIN", name: "Berachain",    id: 80094,  rpcs: ["https://rpc.berachain.com", "https://berachain-rpc.publicnode.com"] },
+  { key: "MONAD",     name: "Monad",        id: 143,    rpcs: ["https://rpc.monad.xyz"] },
+  { key: "MEGAETH",   name: "MegaETH",      id: 4326,   rpcs: ["https://mainnet.megaeth.com/rpc"] },
+  { key: "WORLD",     name: "World Chain",  id: 480,    rpcs: ["https://worldchain-mainnet.g.alchemy.com/public", "https://480.rpc.thirdweb.com"] },
+  { key: "ABSTRACT",  name: "Abstract",     id: 2741,   rpcs: ["https://api.mainnet.abs.xyz"] },
+  { key: "INK",       name: "Ink",          id: 57073,  rpcs: ["https://rpc-gel.inkonchain.com", "https://rpc-qnd.inkonchain.com"] },
+  { key: "MANTLE",    name: "Mantle",       id: 5000,   rpcs: ["https://rpc.mantle.xyz", "https://mantle-rpc.publicnode.com"] },
+  { key: "GNOSIS",    name: "Gnosis",       id: 100,    rpcs: ["https://rpc.gnosischain.com", "https://gnosis-rpc.publicnode.com"] },
+  { key: "CELO",      name: "Celo",         id: 42220,  rpcs: ["https://forno.celo.org"] },
+  { key: "SEI",       name: "Sei",          id: 1329,   rpcs: ["https://evm-rpc.sei-apis.com"] },
+  { key: "PLASMA",    name: "Plasma",       id: 9745,   rpcs: ["https://rpc.plasma.to"] },
+  { key: "KATANA",    name: "Katana",       id: 747474, rpcs: ["https://rpc.katana.network"] },
+];
+

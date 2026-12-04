@@ -1,15 +1,13 @@
 // Wallet lookups shared by the scan API and the share card.
 // No wallet address is ever stored.
 
+import { EVM_NETWORKS, type EVMNetwork } from "./scan-networks";
+
 const ETHERSCAN_KEY = process.env.ETHERSCAN_KEY || "";
 const HELIUS_KEY    = process.env.HELIUS_KEY    || "";
 
 const EVM_CHAINS: Record<string, { name: string; apiBase: string; ticker: string }> = {
   ETH:      { name: "Ethereum",     apiBase: "https://api.etherscan.io/v2/api?chainid=1",    ticker: "ETH"  },
-  BASE:     { name: "Base",         apiBase: "https://api.etherscan.io/v2/api?chainid=8453", ticker: "ETH"  },
-  ARBITRUM: { name: "Arbitrum One", apiBase: "https://api.etherscan.io/v2/api?chainid=42161",ticker: "ETH"  },
-  OPTIMISM: { name: "Optimism",     apiBase: "https://api.etherscan.io/v2/api?chainid=10",   ticker: "ETH"  },
-  POLYGON:  { name: "Polygon",      apiBase: "https://api.etherscan.io/v2/api?chainid=137",  ticker: "MATIC"},
 };
 
 export interface ScanResult {
@@ -19,6 +17,9 @@ export interface ScanResult {
   contractInteractions: number | null; firstOutTxTimestamp: number | null;
   firstOutTxHash: string | null; pubKeyExposed: boolean | null;
   isContract: boolean; error?: string;
+  networksChecked?: { name: string; outgoing: number }[];
+  networksFailed?: string[];
+  exposedOn?: string[];
 }
 
 async function fetchEVM(address: string, chainKey: string): Promise<ScanResult> {
@@ -170,11 +171,82 @@ async function fetchSOL(address: string): Promise<ScanResult> {
 }
 
 
+// Every EVM chain uses the same key and address, so one outgoing transaction on ANY of
+// them reveals the public key everywhere. We read the nonce (outgoing tx count) on each
+// chain from public RPC endpoints, which need no API key. First-transaction details come
+// from Etherscan for Ethereum only.
+export interface NetworkCheck { key: string; name: string; outgoing: number | null; hasCode: boolean }
+
+async function rpcCall(url: string, body: unknown, ms = 4500): Promise<any> {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body), signal: ctl.signal, cache: "no-store",
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+async function checkNetwork(net: EVMNetwork, addr: string): Promise<NetworkCheck> {
+  for (const url of net.rpcs) {
+    try {
+      // Two plain calls in parallel (not a JSON-RPC batch, which some public endpoints reject).
+      const [n, c] = await Promise.all([
+        rpcCall(url, { jsonrpc: "2.0", id: 1, method: "eth_getTransactionCount", params: [addr, "latest"] }),
+        rpcCall(url, { jsonrpc: "2.0", id: 2, method: "eth_getCode", params: [addr, "latest"] }),
+      ]);
+      if (typeof n?.result !== "string") throw new Error("bad nonce");
+      const code = typeof c?.result === "string" ? c.result : "0x";
+      // > 100 hex chars skips EIP-7702 delegation stubs (23 bytes).
+      return { key: net.key, name: net.name, outgoing: parseInt(n.result, 16) || 0, hasCode: code.length > 100 };
+    } catch { /* try the next endpoint */ }
+  }
+  return { key: net.key, name: net.name, outgoing: null, hasCode: false };
+}
+
+export async function checkAllEVM(address: string): Promise<NetworkCheck[]> {
+  const addr = address.toLowerCase();
+  return Promise.all(EVM_NETWORKS.map(n => checkNetwork(n, addr)));
+}
+
+async function fetchEVMAll(address: string): Promise<ScanResult> {
+  const [nets, eth] = await Promise.all([
+    checkAllEVM(address),
+    fetchEVM(address, "ETH").catch(() => null), // Etherscan: balance and first-tx details on Ethereum
+  ]);
+  const checked  = nets.filter(n => n.outgoing !== null);
+  if (checked.length === 0 && !eth) throw new Error("Could not reach any EVM network. Please try again.");
+  const exposedOn = checked.filter(n => (n.outgoing || 0) > 0).map(n => n.name);
+  // Etherscan's Ethereum nonce counts too, in case the Ethereum RPC failed.
+  if (eth && (eth.outgoingCount || 0) > 0 && !exposedOn.includes("Ethereum")) exposedOn.unshift("Ethereum");
+  const totalOut = checked.reduce((s, n) => s + (n.outgoing || 0), 0) || eth?.outgoingCount || 0;
+  const exposed  = exposedOn.length > 0;
+  const isContract = !exposed && (checked.some(n => n.hasCode) || !!eth?.isContract);
+  return {
+    success: true, chain: "EVM", chainName: "EVM chains",
+    dataSource: `${checked.length} EVM networks via public RPC`, address,
+    txCount: eth?.txCount ?? (totalOut || null), txCountCapped: eth?.txCountCapped ?? false,
+    outgoingCount: totalOut,
+    balance: eth?.balance ?? null, balanceTicker: "ETH (Ethereum)",
+    contractInteractions: eth?.contractInteractions ?? null,
+    firstOutTxTimestamp: eth?.firstOutTxTimestamp ?? null, firstOutTxHash: eth?.firstOutTxHash ?? null,
+    pubKeyExposed: isContract ? false : exposed,
+    isContract,
+    networksChecked: checked.map(n => ({ name: n.name, outgoing: n.outgoing as number })),
+    networksFailed: nets.filter(n => n.outgoing === null).map(n => n.name),
+    exposedOn,
+  };
+}
+
 export async function scanAddress(chain: string, address: string): Promise<ScanResult> {
   if (chain === "BTC") return fetchBTC(address);
   if (chain === "SOL") return fetchSOL(address);
-  if (chain === "L2") return fetchEVM(address, "BASE");
-  return fetchEVM(address, chain); // ETH, BASE, ARBITRUM, OPTIMISM, POLYGON
+  // Any EVM choice (and old share links like c=BASE) scans every EVM network at once.
+  return fetchEVMAll(address);
 }
 
-export const EVM_CHAIN_KEYS = Object.keys(EVM_CHAINS);
+// Accepted in share links: "EVM" plus older per-chain keys.
+export const EVM_CHAIN_KEYS = ["EVM", "L2", ...EVM_NETWORKS.map(n => n.key)];
