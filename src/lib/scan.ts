@@ -20,6 +20,7 @@ export interface ScanResult {
   networksChecked?: { name: string; outgoing: number }[];
   networksFailed?: string[];
   exposedOn?: string[];
+  exposureReason?: "spent" | "taproot" | "p2pk" | null;
 }
 
 async function fetchEVM(address: string, chainKey: string): Promise<ScanResult> {
@@ -110,22 +111,74 @@ async function fetchEVM(address: string, chainKey: string): Promise<ScanResult> 
   };
 }
 
+// Early Bitcoin (mostly 2009 to 2011 mining rewards) paid straight to a public key
+// ("pay to public key", P2PK) instead of to an address hash. Those coins show the key
+// on-chain from day one. mempool.space files them under the key, not the 1... address,
+// so we ask blockchain.info, which maps them to the matching 1... address and returns
+// each output's script.
+const P2PK_SCRIPT = /^(41[0-9a-f]{130}|21[0-9a-f]{66})ac$/i;
+interface P2PKInfo { found: boolean; firstTs: number | null; firstHash: string | null; unspentSats: number }
+
+async function getJSON(url: string, ms = 5000): Promise<any> {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, next: { revalidate: 3600 } });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+async function checkP2PK(address: string): Promise<P2PKInfo | null> {
+  try {
+    const base = `https://blockchain.info/rawaddr/${address}`;
+    const head = await getJSON(`${base}?limit=1`);
+    const n = Number(head?.n_tx) || 0;
+    if (n === 0) return { found: false, firstTs: null, firstHash: null, unspentSats: 0 };
+    // P2PK payments are the oldest ones, so read the earliest 50 transactions.
+    const page = n > 1 ? await getJSON(`${base}?limit=50&offset=${Math.max(0, n - 50)}`) : head;
+    const txs: any[] = Array.isArray(page?.txs) ? page.txs : [];
+    let firstTs: number | null = null, firstHash: string | null = null, unspentSats = 0, found = false;
+    for (const tx of txs) {
+      for (const o of tx.out || []) {
+        if (o.addr !== address || typeof o.script !== "string" || !P2PK_SCRIPT.test(o.script)) continue;
+        found = true;
+        if (!o.spent) unspentSats += Number(o.value) || 0;
+        if (firstTs === null || tx.time < firstTs) { firstTs = tx.time; firstHash = tx.hash; }
+      }
+    }
+    return { found, firstTs, firstHash, unspentSats };
+  } catch { return null; }
+}
+
 async function fetchBTC(address: string): Promise<ScanResult> {
-  const res = await fetch(`https://mempool.space/api/address/${address}`);
+  // P2PK only exists for legacy 1... addresses.
+  const [res, p2pk] = await Promise.all([
+    fetch(`https://mempool.space/api/address/${address}`),
+    address.startsWith("1") ? checkP2PK(address) : Promise.resolve(null),
+  ]);
   if (!res.ok) throw new Error(`Mempool HTTP ${res.status}`);
   const data = await res.json();
   const txCount     = data.chain_stats?.tx_count || 0;
   const outputCount = data.chain_stats?.spent_txo_count || 0;
   const funded      = data.chain_stats?.funded_txo_sum || 0;
   const spent       = data.chain_stats?.spent_txo_sum || 0;
+  const isTaproot   = address.startsWith("bc1p");
+  const isP2PK      = p2pk?.found === true;
+  const exposureReason: ScanResult["exposureReason"] =
+    isTaproot ? "taproot" : isP2PK ? "p2pk" : outputCount > 0 ? "spent" : null;
   return {
     success: true, chain: "BTC", chainName: "Bitcoin",
-    dataSource: "mempool.space", address,
+    dataSource: isP2PK ? "mempool.space + blockchain.info" : "mempool.space", address,
     txCount, txCountCapped: false, outgoingCount: outputCount,
-    balance: ((funded - spent) / 1e8).toFixed(8), balanceTicker: "BTC",
-    contractInteractions: null, firstOutTxTimestamp: null, firstOutTxHash: null,
-    // Taproot (bc1p) outputs contain the public key itself, so they are exposed even before spending.
-    pubKeyExposed: outputCount > 0 || address.startsWith("bc1p"), isContract: false,
+    // P2PK coins are not counted in mempool.space's address balance, so add them.
+    balance: ((funded - spent + (p2pk?.unspentSats || 0)) / 1e8).toFixed(8), balanceTicker: "BTC",
+    contractInteractions: null,
+    firstOutTxTimestamp: isP2PK ? p2pk!.firstTs : null, firstOutTxHash: isP2PK ? p2pk!.firstHash : null,
+    // Exposed if it has spent, if it is Taproot (key in the output), or if it holds
+    // early pay-to-public-key coins (key in the output since the day they were mined).
+    pubKeyExposed: exposureReason !== null, isContract: false,
+    exposureReason,
   };
 }
 

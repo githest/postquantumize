@@ -359,7 +359,8 @@ function calcRisk({ chain, addrData, address }: any) {
       { icon:"ℹ️", text:"Monitor your chain's post-quantum roadmap. When PQC signature schemes are standardized, migrate proactively." },
     ];
   } else {
-    if (address.startsWith("1")) addressType = "Bitcoin P2PKH (Legacy)";
+    if (addrData?.exposureReason === "p2pk") addressType = "Bitcoin early P2PK (2009 era)";
+    else if (address.startsWith("1")) addressType = "Bitcoin P2PKH (Legacy)";
     else if (address.startsWith("3")) addressType = "Bitcoin P2SH (SegWit Wrapped)";
     else if (address.startsWith("bc1q")) addressType = "Bitcoin P2WPKH (Native SegWit)";
     else if (address.startsWith("bc1p")) addressType = "Bitcoin Taproot (P2TR)";
@@ -367,18 +368,22 @@ function calcRisk({ chain, addrData, address }: any) {
     // Taproot (P2TR) outputs contain the tweaked public key itself, so the key is
     // on-chain from the moment the address receives funds, even if it never spends.
     const isTaproot = address.startsWith("bc1p");
+    const isP2PK = addrData?.exposureReason === "p2pk";
     if (addrData) {
-      pubKeyExposed = isTaproot ? true : addrData.pubKeyExposed;
+      pubKeyExposed = isTaproot || isP2PK ? true : addrData.pubKeyExposed;
       score = 42 + (pubKeyExposed ? 28 : 0);
     }
-    humanExplanation = isTaproot
+    humanExplanation = isP2PK
+      ? `This address holds early Bitcoin that was paid straight to its public key ("pay to public key", used for most mining rewards in 2009 to 2011). That means the public key has been visible on-chain since the day those coins were mined, even though nothing was ever spent. These Satoshi-era coins are the ones most quantum research points to first. Whoever controls them can hide the key again by moving them to a fresh SegWit address that has never spent. The long-term fix is a Bitcoin-wide post-quantum upgrade.`
+      : isTaproot
       ? `This is a Taproot address. Taproot puts your public key directly in the address, so it is visible on-chain from the first deposit, whether or not you have ever spent. A large enough quantum computer could target it at any time. For long-term storage, prefer a fresh SegWit (bc1q) address that has never spent, and follow BIP-360, which proposes a Taproot-style output without this exposure.`
       : pubKeyExposed === true
       ? `This Bitcoin address has spent funds, revealing your public key in the spending transaction. Recent CRQC research estimates under 500,000 physical qubits could derive your private key. Moving remaining funds to a fresh address that has never spent is your best near-term protection.`
       : `This Bitcoin address has not spent any UTXOs, so your public key remains hidden inside the address hash. Keep this as cold storage and never spend directly from it until post-quantum Bitcoin signature schemes are finalized.`;
     findings = [
       { icon: pubKeyExposed === true ? "🚨" : "✅", text:
-          isTaproot ? "<strong>Public key exposed by the address format.</strong> Taproot outputs commit to the public key directly, so it is visible on-chain without any spend."
+          isP2PK ? "<strong>Public key exposed by early pay-to-public-key coins.</strong> Mined in the Satoshi era, these outputs show the key directly, with no spend needed."
+        : isTaproot ? "<strong>Public key exposed by the address format.</strong> Taproot outputs commit to the public key directly, so it is visible on-chain without any spend."
         : pubKeyExposed === true ? "<strong>Public key exposed via spending transaction.</strong> Permanently visible on-chain."
         : "<strong>Public key hidden.</strong> UTXO unspent, so the key is not yet revealed." },
       { icon:"⚠️", text:"<strong>ECDSA secp256k1 underlies all Bitcoin addresses.</strong> Taproot uses Schnorr, which is also vulnerable to Shor's algorithm." },
@@ -804,7 +809,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
                   {raw.firstOutTxTimestamp && (
                     <div className="exp-row">
                       <span className="exp-ico">📅</span>
-                      <span className="exp-txt">First signing tx: <strong>{new Date(raw.firstOutTxTimestamp*1000).toLocaleDateString()}</strong> <span className="exp-hl">({timeAgo(raw.firstOutTxTimestamp)})</span></span>
+                      <span className="exp-txt">{raw.exposureReason === "p2pk" ? "Key public since: " : "First signing tx: "}<strong>{new Date(raw.firstOutTxTimestamp*1000).toLocaleDateString()}</strong> <span className="exp-hl">({timeAgo(raw.firstOutTxTimestamp)})</span></span>
                     </div>
                   )}
                   {raw.firstOutTxHash && (
@@ -915,7 +920,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
             <p><strong>The core question is simple:</strong> can anyone see your public key on-chain? A quantum computer running Shor&apos;s algorithm needs the public key to work out the private key. If the key has never been published, there is nothing to attack yet.</p>
             <ul>
               <li><strong>Ethereum and other EVM chains:</strong> your key is published the first time you send a transaction on any of them, and it is the same key on every EVM chain. We read your outgoing transaction count (nonce) on {EVM_COUNT} EVM chains at once, including Base, Arbitrum, BNB Chain, HyperEVM and Robinhood Chain.</li>
-              <li><strong>Bitcoin:</strong> legacy and SegWit addresses publish the key when they spend. Taproot (bc1p) addresses contain the key in the address itself, so they are exposed from the first deposit.</li>
+              <li><strong>Bitcoin:</strong> legacy and SegWit addresses publish the key when they spend. Taproot (bc1p) addresses contain the key in the address itself, so they are exposed from the first deposit. Early coins (mostly 2009 to 2011 mining rewards) were paid straight to a public key, so those are exposed without ever spending too.</li>
               <li><strong>Solana:</strong> the address is the public key, so every Solana wallet is exposed by design.</li>
               <li><strong>Smart contracts:</strong> have no private key. The wallets that control them do.</li>
             </ul>

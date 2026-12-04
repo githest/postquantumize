@@ -18,7 +18,10 @@ export function fixSteps(chain: string, raw: any, address: string): FixStep[] {
   const isTaproot = chain === "BTC" && address.startsWith("bc1p");
   const steps: FixStep[] = [];
 
-  if (chain === "BTC") {
+  if (chain === "BTC" && raw.exposureReason === "p2pk") {
+    steps.push({ level:"Simple", title:"Move early coins to a fresh SegWit address",
+      body:"These coins were paid straight to the public key, so it has been visible since they were mined. If you control them, moving them to a fresh SegWit address that has never spent hides the key again behind a hash, until that address spends." });
+  } else if (chain === "BTC") {
     steps.push(exposed
       ? { level:"Simple", title: isTaproot ? "Move long-term savings to a fresh SegWit address" : "Move funds to a fresh address that has never spent",
           body: isTaproot
@@ -26,6 +29,8 @@ export function fixSteps(chain: string, raw: any, address: string): FixStep[] {
             : "Your old address has revealed its key. A brand new address keeps the key hidden behind a hash until you spend from it. Spend from it once and it is exposed too, so treat it as cold storage." }
       : { level:"Simple", title:"Keep this address receive-only",
           body:"Your public key is still hidden. Spending from this address reveals it, so keep it for storage and spend from a separate wallet." });
+  }
+  if (chain === "BTC") {
     steps.push({ level:"Watch", title:"Follow BIP-360",
       body:"BIP-360 proposes a new Bitcoin output type (P2MR) that removes Taproot's key path. It is a draft and not activated yet. When Bitcoin ships a post-quantum output, migrating to it is the long-term fix.",
       link:{ href:"https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki", label:"Read BIP-360" } });

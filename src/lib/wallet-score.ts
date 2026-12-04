@@ -24,14 +24,15 @@ export function coreScore(chain: string, addrData: any, address: string): CoreSc
       score = 40 + (pubKeyExposed ? 35 : 0) + ((addrData.contractInteractions || 0) > 5 ? 8 : 0) + ((addrData.txCount || 0) > 50 ? 5 : 0);
     }
   } else {
-    if (address.startsWith("1")) addressType = "Bitcoin P2PKH (Legacy)";
+    if (addrData?.exposureReason === "p2pk") addressType = "Bitcoin early P2PK (2009 era)";
+    else if (address.startsWith("1")) addressType = "Bitcoin P2PKH (Legacy)";
     else if (address.startsWith("3")) addressType = "Bitcoin P2SH (SegWit Wrapped)";
     else if (address.startsWith("bc1q")) addressType = "Bitcoin P2WPKH (Native SegWit)";
     else if (address.startsWith("bc1p")) addressType = "Bitcoin Taproot (P2TR)";
     else addressType = "Bitcoin";
     // Taproot outputs contain the public key itself: exposed from the first deposit.
     if (addrData) {
-      pubKeyExposed = address.startsWith("bc1p") ? true : addrData.pubKeyExposed;
+      pubKeyExposed = address.startsWith("bc1p") || addrData.exposureReason === "p2pk" ? true : addrData.pubKeyExposed;
       score = 42 + (pubKeyExposed ? 28 : 0);
     }
   }
