@@ -8,7 +8,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: "postquantumize.com | Is Your Wallet Quantum Safe?",
     description: "Check if your crypto wallet is quantum safe. One scan checks 26 EVM chains, Bitcoin or Solana for an exposed public key, plus a live Quantum Threat Index. Free.",
-    url: "https://postquantumize.com",
     siteName: "postquantumize.com",
     locale: "en_US",
     type: "website",

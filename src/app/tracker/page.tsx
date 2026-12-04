@@ -3,6 +3,7 @@ import Shell from "@/components/Shell";
 import PQMap, { type MapRow } from "@/components/PQMap";
 import { GROUPS, TRACKER, TRACKER_VERIFIED } from "@/lib/tracker";
 import { getNewsPool, countMentions } from "@/lib/news";
+import { slugForTracker } from "@/lib/chain-pages";
 
 export const revalidate = 3600;
 
@@ -67,7 +68,7 @@ export default async function TrackerPage() {
         {rows.map(r => (
           <div key={r.name} className="pql-row">
             <span className="pql-name"><a href={r.url} {...(r.url.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{r.name}</a>
-              <div className="muted" style={{ fontFamily: "var(--font-mono)", fontWeight: 400, marginTop: 4 }}>{r.note}</div>
+              <div className="muted" style={{ fontFamily: "var(--font-mono)", fontWeight: 400, marginTop: 4 }}>{r.note}{slugForTracker(r.name) ? <> <a href={`/quantum-safe/${slugForTracker(r.name)}`} style={{ color: "var(--green-dim)" }}>Is {r.chain.replace(/ \(own L1\)$/, "")} quantum safe? →</a></> : null}</div>
             </span>
             <span>{r.chain}</span>
             <span>{r.scheme}</span>

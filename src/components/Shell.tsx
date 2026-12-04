@@ -33,7 +33,7 @@ export const SHELL_CSS = `
   @media(max-width:640px){ .wrap{padding:24px 16px 60px;} }
 `;
 
-export default function Shell({ active, children }: { active?: "map" | "index" | "guide"; children: ReactNode }) {
+export default function Shell({ active, children }: { active?: "map" | "index" | "guide" | "chains"; children: ReactNode }) {
   return (
     <>
       <style>{SHELL_CSS}</style>
@@ -44,6 +44,7 @@ export default function Shell({ active, children }: { active?: "map" | "index" |
             <a href="/">Check a wallet</a>
             <a href="/tracker" className={active === "map" ? "on" : ""}>PQ Map</a>
             <a href="/threat-index" className={active === "index" ? "on" : ""}>Threat Index</a>
+            <a href="/quantum-safe" className={active === "chains" ? "on" : ""}>By chain</a>
             <a href="/guides/quantum-safe-vault" className={active === "guide" ? "on" : ""}>Guide</a>
           </nav>
         </div>
