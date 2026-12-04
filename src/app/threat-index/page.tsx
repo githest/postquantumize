@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { JsonLd, SITE } from "@/lib/jsonld";
 import Shell from "@/components/Shell";
 import LiveGauge from "@/components/LiveGauge";
 import { band, MANUAL, DEADLINES } from "@/lib/qti";
@@ -50,6 +51,10 @@ export default async function ThreatIndexPage() {
 
   return (
     <Shell active="index">
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Dataset", name: "Quantum Threat Index", url: `${SITE}/threat-index`,
+        description: "A daily 0 to 100 score for how exposed crypto is to future quantum computers, from five public signals: exposed BTC, logical qubit progress, policy deadlines, news volume and chain readiness.",
+        creator: { "@type": "Organization", name: "postquantumize", url: SITE }, isAccessibleForFree: true,
+        distribution: { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/qti` } }} />
       <style>{CSS}</style>
       <div className="eyebrow">// Quantum Threat Index · live, updated hourly</div>
       <h1>How exposed is crypto to quantum computers?</h1>

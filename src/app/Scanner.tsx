@@ -262,6 +262,12 @@ const STYLE = `
   .teaser-txt { font-size:11px; line-height:1.7; color:var(--text-dim); margin-top:4px; }
   .teaser-go { font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--green); margin-top:6px; }
 
+  .chainlinks { margin-top:28px; }
+  .chainlinks-k { font-size:9px; letter-spacing:0.22em; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px; }
+  .chainlinks-row { display:flex; flex-wrap:wrap; gap:6px; }
+  .chainlinks-row a { font-size:10px; padding:5px 10px; border:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .chainlinks-row a:hover { border-color:var(--green-dim); color:var(--green); }
+
   .scan-count { font-size:10px; color:var(--text-dim); letter-spacing:0.08em; margin-top:10px; }
 
   .footer { margin-top:48px; padding-top:18px; border-top:1px solid var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
@@ -282,6 +288,7 @@ const STYLE = `
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
 import { EVM_NETWORKS } from "@/lib/scan-networks";
+const CHAIN_LINKS: [string, string][] = [["bitcoin","Bitcoin"],["ethereum","Ethereum"],["solana","Solana"],["bnb-chain","BNB Chain"],["sui","Sui"],["aptos","Aptos"],["algorand","Algorand"],["near","NEAR"]];
 const EVM_COUNT = EVM_NETWORKS.length;
 
 const SAMPLES: Record<string, {label:string; addr:string}[]> = {
@@ -438,6 +445,12 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
   const [newsUpdated, setNewsUpdated] = useState<string>(hasInitial ? initialUpdated : "");
   // Start from the server's render time so the first paint shows real numbers, not zeros.
   const [countdown, setCountdown] = useState(() => countdownFrom(renderedAt));
+
+  // Links like /?chain=BTC (from the chain pages) preselect the network.
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get("chain")?.toUpperCase();
+    if (c === "BTC" || c === "SOL" || c === "ETH") setChain(c);
+  }, []);
 
   useEffect(() => {
     const tick = () => setCountdown(countdownFrom(Date.now()));
@@ -972,6 +985,14 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
         </div>
 
         {/* ── FOOTER ── */}
+        <div className="chainlinks">
+          <div className="chainlinks-k">// Is it quantum safe?</div>
+          <div className="chainlinks-row">
+            {CHAIN_LINKS.map(([slug, name]) => <a key={slug} href={`/quantum-safe/${slug}`}>{name}</a>)}
+            <a href="/quantum-safe">All chains →</a>
+          </div>
+        </div>
+
         <footer className="footer">
           <span className="footer-note">
             Built by{" "}

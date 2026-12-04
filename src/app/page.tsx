@@ -3,6 +3,19 @@ import { getNewsPool, toNewsItem } from "@/lib/news";
 import { getScanStats } from "@/lib/stats";
 import { getLiveQTI } from "@/lib/qti-live";
 import { TRACKER, GROUPS } from "@/lib/tracker";
+import type { Metadata } from "next";
+import { JsonLd, SITE } from "@/lib/jsonld";
+
+export const metadata: Metadata = {
+  title: "Is my crypto wallet quantum safe? Free checker | postquantumize",
+  alternates: { canonical: "/" },
+};
+
+const HOME_FAQ = [
+  ["Can a quantum computer steal my crypto?", "Not today. A large enough quantum computer running Shor's algorithm could work out a private key from its public key. No such computer exists yet, but research estimates have been falling, so wallets whose public key is already visible would be first in line."],
+  ["How do I know if my wallet's public key is exposed?", "On Bitcoin and Ethereum-style chains, the key becomes public when an address sends its first transaction. Bitcoin Taproot addresses and many early 2009 to 2011 coins show it without any spend, and every Solana address is its own public key. Paste an address into the free checker to see where yours stands."],
+  ["Which crypto is quantum safe?", "A few newer chains were built with post-quantum signatures from day one, and some established chains such as Algorand and NEAR let users opt in. Ethereum, Sui, Aptos and others have published plans. Bitcoin's main proposal, BIP-360, is still a draft."],
+];
 
 // Rebuild the page (and its news) at most once an hour.
 export const revalidate = 3600;
@@ -15,6 +28,12 @@ export default async function Page() {
     label: GROUPS[g].short, n: TRACKER.filter(r => r.group === g).length,
   }));
   return (
+    <>
+    <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "postquantumize quantum wallet checker", url: SITE,
+      applicationCategory: "SecurityApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      description: "Free checker that shows whether a crypto wallet's public key is exposed to future quantum computers. Covers 26 EVM chains, Bitcoin and Solana." }} />
+    <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage",
+      mainEntity: HOME_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />
     <Scanner
       stats={stats}
       initialNews={pool.slice(0, 6).map(toNewsItem)}
@@ -24,5 +43,6 @@ export default async function Page() {
       mapCounts={mapCounts}
       mapTotal={TRACKER.length}
     />
+    </>
   );
 }
