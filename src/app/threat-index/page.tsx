@@ -3,6 +3,8 @@ import { JsonLd, SITE } from "@/lib/jsonld";
 import Shell from "@/components/Shell";
 import LiveGauge from "@/components/LiveGauge";
 import EmbedCodes from "@/components/EmbedCodes";
+import MarketPanel from "@/components/MarketPanel";
+import { getBTCMarket } from "@/lib/market";
 import { band, MANUAL, DEADLINES } from "@/lib/qti";
 import { getLiveQTI } from "@/lib/qti-live";
 
@@ -15,6 +17,16 @@ export const metadata: Metadata = {
 };
 
 const CSS = `
+  .mkt { border:1px solid var(--border); border-top:none; background:var(--surface); }
+  .mkt-h { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--border); background:var(--surface2); font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-dim); }
+  .mkt-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:1px; background:var(--border); }
+  .mkt-c { background:var(--surface); padding:12px 16px; }
+  .mkt-k { font-size:9px; letter-spacing:0.16em; text-transform:uppercase; color:var(--text-dim); margin-bottom:5px; }
+  .mkt-v { font-family:var(--font-display); font-weight:800; font-size:20px; }
+  .mkt-s { font-size:9px; color:var(--text-dim); margin-top:3px; }
+  .mkt-f { font-size:10px; color:var(--text-dim); padding:9px 16px; border-top:1px solid var(--border); }
+  @media(max-width:760px){ .mkt-grid{grid-template-columns:repeat(2,1fr);} }
+
   .emb { display:flex; flex-direction:column; gap:1px; background:var(--border); border:1px solid var(--border); }
   .emb-theme { background:var(--surface2); padding:10px 16px; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); display:flex; gap:8px; align-items:center; }
   .emb-tg { font-family:var(--font-mono); font-size:10px; letter-spacing:0.12em; text-transform:uppercase; padding:4px 10px; border:1px solid var(--border2); background:transparent; color:var(--text-dim); cursor:pointer; }
@@ -56,7 +68,7 @@ function History({ points }: { points: { day: string; score: number }[] }) {
 }
 
 export default async function ThreatIndexPage() {
-  const { qti: q, history } = await getLiveQTI();
+  const [{ qti: q, history }, market] = await Promise.all([getLiveQTI(), getBTCMarket()]);
   const b = band(q.score);
 
   return (
@@ -86,6 +98,7 @@ export default async function ThreatIndexPage() {
           ))}
         </div>
       </div>
+      <MarketPanel initial={market} />
       <div className="note-safe">No computer today can break the keys that protect Bitcoin, Ethereum or Solana. A high score means the industry has a lot of exposure and a short runway to fix it, not that funds are at risk right now.</div>
 
       <div className="btn-row">
