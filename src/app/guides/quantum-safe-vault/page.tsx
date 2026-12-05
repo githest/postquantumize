@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 
+const META_TITLE = "Your first quantum-safe vault on Ethereum (testnet) | postquantumize.com";
+const META_DESC = "Step by step: deploy a quantum-safe vault on Sepolia with SRC Co's multisig.software, sign with a post-quantum (SLH-DSA) key plus your wallet, and release your first transfer.";
 export const metadata: Metadata = {
-  title: "Your first quantum-safe vault on Ethereum (testnet) | postquantumize.com",
-  description:
-    "Step by step: deploy a quantum-safe vault on Sepolia with SRC Co's multisig.software, sign with a post-quantum (SLH-DSA) key plus your wallet, and release your first transfer.",
+  title: META_TITLE,
+  description: META_DESC,
   alternates: { canonical: "/guides/quantum-safe-vault" },
+  openGraph: { title: META_TITLE, description: META_DESC, url: "/guides/quantum-safe-vault", images: [{ url: "/opengraph-image", width: 1200, height: 675 }] },
+  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC, images: ["/opengraph-image"] },
 };
 
 const STYLE = `

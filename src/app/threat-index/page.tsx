@@ -10,10 +10,14 @@ import { getLiveQTI } from "@/lib/qti-live";
 
 export const revalidate = 3600;
 
+const META_TITLE = "Quantum Threat Index: how exposed is crypto? | postquantumize.com";
+const META_DESC = "A daily 0 to 100 score for crypto's exposure to future quantum computers, built from five published signals: exposed BTC, hardware progress, policy deadlines, news volume and chain readiness.";
 export const metadata: Metadata = {
-  title: "Quantum Threat Index: how exposed is crypto? | postquantumize.com",
-  description: "A daily 0 to 100 score for crypto's exposure to future quantum computers, built from five published signals: exposed BTC, hardware progress, policy deadlines, news volume and chain readiness.",
+  title: META_TITLE,
+  description: META_DESC,
   alternates: { canonical: "/threat-index" },
+  openGraph: { title: META_TITLE, description: META_DESC, url: "/threat-index" },
+  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC },
 };
 
 const CSS = `
