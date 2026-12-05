@@ -606,7 +606,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
             <nav className="topbar-nav">
               <a href="/tracker">PQ Map</a>
               <a href="/threat-index">Threat Index</a>
-              <a href="/guides/quantum-safe-vault">Guide</a>
+              <a href="/guides">Guides</a>
             </nav>
             <span className="topbar-tag">
               <span className="live-dot"/>live · v1.2
