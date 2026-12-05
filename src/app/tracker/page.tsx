@@ -7,10 +7,14 @@ import { slugForTracker } from "@/lib/chain-pages";
 
 export const revalidate = 3600;
 
+const META_TITLE = "PQ Map: who is building post-quantum crypto | postquantumize.com";
+const META_DESC = "Every real post-quantum effort in crypto, sorted into live, PQ-native, roadmap and research, with sources and recent news. Algorand, NEAR, QRL, Ethereum, Sui, Bitcoin BIP-360 and more.";
 export const metadata: Metadata = {
-  title: "PQ Map: who is building post-quantum crypto | postquantumize.com",
-  description: "Every real post-quantum effort in crypto, sorted into live, PQ-native, roadmap and research, with sources and recent news. Algorand, NEAR, QRL, Ethereum, Sui, Bitcoin BIP-360 and more.",
+  title: META_TITLE,
+  description: META_DESC,
   alternates: { canonical: "/tracker" },
+  openGraph: { title: META_TITLE, description: META_DESC, url: "/tracker" },
+  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC },
 };
 
 const LIST_CSS = `
