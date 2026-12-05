@@ -45,7 +45,7 @@ export default function Shell({ active, children }: { active?: "map" | "index" |
             <a href="/tracker" className={active === "map" ? "on" : ""}>PQ Map</a>
             <a href="/threat-index" className={active === "index" ? "on" : ""}>Threat Index</a>
             <a href="/quantum-safe" className={active === "chains" ? "on" : ""}>By chain</a>
-            <a href="/guides/quantum-safe-vault" className={active === "guide" ? "on" : ""}>Guide</a>
+            <a href="/guides" className={active === "guide" ? "on" : ""}>Guides</a>
           </nav>
         </div>
         {children}
