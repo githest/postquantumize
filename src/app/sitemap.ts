@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/tracker`, lastModified: verified, changeFrequency: "weekly", priority: 0.8 },
     ...CHAIN_PROFILES.map(p => ({ url: `${SITE}/quantum-safe/${p.slug}`, lastModified: verified, changeFrequency: "weekly" as const, priority: 0.8 })),
     { url: `${SITE}/guides`, lastModified: new Date("2026-12-06T00:00:00Z"), changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE}/guides/bn254-warning`, lastModified: new Date("2026-12-06T00:00:00Z"), changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE}/guides/quantum-safe-bitcoin-today`, lastModified: new Date("2026-12-06T00:00:00Z"), changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE}/guides/satoshi-coins-quantum`, lastModified: new Date("2026-12-05T00:00:00Z"), changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE}/guides/quantum-safe-vault`, lastModified: verified, changeFrequency: "monthly", priority: 0.6 },
