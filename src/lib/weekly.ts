@@ -68,7 +68,9 @@ export async function buildWeekly(week: Week, now = new Date()): Promise<WeeklyR
   if (pts.length > 1 && movers.length === 0) summary.push("None of the five signals moved this week.");
   if (btc) summary.push(`Bitcoin ${btc.change >= 0 ? "gained" : "lost"} ${Math.abs(btc.change).toFixed(1)}% over the week. Price is shown for context only and is not part of the index.`);
 
-  const headlines = dedupe([...pts].reverse().flatMap(p => (Array.isArray(p.signals?.top) ? p.signals!.top! : []))).slice(0, 8);
+  const saved = [...pts].reverse().flatMap(p => (Array.isArray(p.signals?.top) ? p.signals!.top! : []));
+  // The current week also shows today's live headlines, in case today's snapshot predates them.
+  const headlines = dedupe([...(live?.top ?? []), ...saved]).slice(0, 8);
 
   return {
     week, inProgress,
