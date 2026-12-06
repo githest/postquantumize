@@ -1,14 +1,18 @@
-// "Is X quantum safe?" pages, one per chain on the PQ Map. Status, scheme and sources
-// come from the tracker; this file adds what each chain signs with today and what
-// holders can do. Keep it factual and update with the tracker.
-import { TRACKER, type TrackerRow } from "./tracker";
+// "Is X quantum safe?" pages, one per chain. For chains on the PQ Map, status, scheme and
+// sources come from the tracker. Chains that only appear in the stage table carry their
+// own summary (`own`) so they don't change the Threat Index. Keep it factual.
+import { TRACKER, type TrackerRow, type Group } from "./tracker";
 
-type Family = "btc" | "evm" | "ed25519-addr" | "hashed-ed25519" | "pq-native";
+type Family = "btc" | "evm" | "ed25519-addr" | "hashed-ed25519" | "hashed" | "pq-native";
 
 export interface ChainProfile {
   slug: string;
   name: string;                 // display name used in titles
-  tracker: string;              // TrackerRow.name
+  tracker?: string;             // TrackerRow.name (chains on the PQ Map)
+  own?: { group: Group; scheme: string; status: string; note: string; url: string }; // chains not on the PQ Map
+  verdictText?: string;         // overrides the generated short-answer text
+  exposureText?: string;        // overrides the family exposure sentence
+  steps?: string[];             // overrides the family holder steps
   signsWith: string;            // default account signatures today
   family: Family;
   scan: "BTC" | "ETH" | "SOL" | null; // scanner support
@@ -37,16 +41,95 @@ export const CHAIN_PROFILES: ChainProfile[] = [
   { slug: "qorechain", name: "QoreChain", tracker: "QoreChain", signsWith: "ML-DSA-87, with a classical co-signature", family: "pq-native", scan: null },
   { slug: "cellframe", name: "Cellframe", tracker: "Cellframe", signsWith: "several post-quantum schemes, including Dilithium", family: "pq-native", scan: null },
   { slug: "neptune-cash", name: "Neptune Cash", tracker: "Neptune Cash", signsWith: "hash-based zk-STARK proofs", family: "pq-native", scan: null },
+  // ── Stage-table chains (not on the PQ Map) ──
+  { slug: "xrp-ledger", name: "XRP Ledger", signsWith: "ECDSA on the secp256k1 curve or Ed25519", family: "hashed", scan: null,
+    own: { group: "roadmap", scheme: "ML-DSA-44 (hybrid, on devnet)", status: "Devnet · target 2028",
+      note: "Ripple runs ML-DSA-44 post-quantum signatures on the AlphaNet developer network and has drafted a \"Quantum\" amendment, which still needs 80% validator support to activate. Validator testing is under way with Project Eleven, and Ripple targets full post-quantum readiness by 2028. An emergency plan would stop accepting classical signatures if a quantum break arrived first.",
+      url: "https://ripple.com/insights/post-quantum-readiness-on-the-xrp-ledger/" },
+    extra: "XRP Ledger accounts can also set a separate regular key, but it uses the same curves, so it doesn't change the quantum picture." },
+  { slug: "tron", name: "TRON", signsWith: "ECDSA on the secp256k1 curve, like Ethereum", family: "hashed", scan: null,
+    own: { group: "roadmap", scheme: "NIST post-quantum signatures (testnet)", status: "Public testnet · no mainnet date",
+      note: "TRON added end-to-end post-quantum signature support on its Nile testnet in October 2026. Justin Sun has said mainnet can follow at any time, but no activation date has been set, and there is no published plan yet for block producers or for retiring old keys.",
+      url: "https://cointelegraph.com/news/justin-sun-says-trons-post-quantum-cryptography-has-gone-live-on-testnet" },
+    extra: "TRON uses the same key type as Ethereum, but its own address format, so the EVM scanner does not check TRON activity." },
+  { slug: "cardano", name: "Cardano", signsWith: "Ed25519", family: "hashed", scan: null,
+    own: { group: "research", scheme: "To be chosen", status: "Research and proposals",
+      note: "Charles Hoskinson outlined a \"verify old, sign new\" migration in December 2026: old blocks stay valid, and after a cutoff new authorizations would need post-quantum signatures. A November 2026 proposal would change the signatures stake pools use to produce blocks. Nothing is on testnet yet.",
+      url: "https://crypto.news/cardano-post-quantum-migration-roadmap/" } },
+  { slug: "avalanche", name: "Avalanche", signsWith: "ECDSA on the secp256k1 curve on all three chains (C, P and X)", family: "evm", scan: "ETH",
+    own: { group: "research", scheme: "To be chosen", status: "Working group · no dates",
+      note: "Avalanche's Post-Quantum Working Group plans post-quantum authentication for smart contract wallets on its EVM chains and post-quantum signing on the P-Chain and X-Chain. Ava Labs is also weighing a \"cryptographic recovery mode\". No dates have been published.",
+      url: "https://theblock.co/news/ecosystems/2026-12-03-solana-ethereum-major-blockchains-advance-post-quantum-roadmaps-fresh-cryptography-scares-449707" },
+    extra: "Our scanner checks the Avalanche C-Chain, where most tokens and DeFi live." },
+  { slug: "hyperliquid", name: "Hyperliquid", signsWith: "ECDSA on the secp256k1 curve, like Ethereum", family: "evm", scan: "ETH",
+    own: { group: "research", scheme: "To be chosen, EVM-compatible", status: "Proposal due Q1 2027",
+      note: "Hyperliquid called the move to post-quantum signatures a top priority in December 2026. A technical proposal is due in Q1 2027, followed by testnet and mainnet. The same scheme signs for users and validators, and HyperBFT has no BLS aggregation to replace, which keeps the change smaller.",
+      url: "https://cointelegraph.com/news/hyperliquid-post-quantum-technical-proposal-q1-2027" },
+    extra: "Hyperliquid accounts use Ethereum-style addresses. Our scanner checks HyperEVM, and a key revealed on any EVM chain is revealed for Hyperliquid too." },
+  { slug: "polygon", name: "Polygon", signsWith: "ECDSA on the secp256k1 curve, like Ethereum", family: "evm", scan: "ETH",
+    own: { group: "roadmap", scheme: "ML-DSA-65 and SLH-DSA (devnet)", status: "Devnet · Amoy testnet next",
+      note: "Polygon switched on native ML-DSA and SLH-DSA signature checks on its devnet in December 2026, with the Amoy testnet and then mainnet to follow. Validator signatures and the checkpoints Polygon posts to Ethereum move next. A roadmap with dates is due in early 2027, and Polygon says users will not need to move funds.",
+      url: "https://blockonomi.com/polygon-rolls-out-post-quantum-signatures-on-devnet-ahead-of-amoy-and-mainnet/" } },
+  { slug: "starknet", name: "Starknet", signsWith: "ECDSA on the STARK curve by default, with Falcon-512 accounts available", family: "hashed", scan: null,
+    own: { group: "live", scheme: "Falcon-512 accounts", status: "Opt-in on mainnet",
+      note: "Every Starknet account is a smart contract, so a wallet can verify a post-quantum signature without a network upgrade. The first Falcon-512 transfer ran on mainnet in July 2026. STARK proofs are hash-based, and StarkWare proposes its own quantum-resistant settlement layer for Q1 2027, subject to an STRK holder vote.",
+      url: "https://starkware.co/blog/starknets-quantum-edge-starks-and-native-account-abstraction/" },
+    exposureText: "Accounts are smart contracts that keep their public key in on-chain state, so the key is readable once the account is deployed. The upside is that an account can switch to a post-quantum signature in place, keeping the same address.",
+    steps: [
+      "For long-term holdings, use a wallet that supports a post-quantum (Falcon-512) account. Support is still early, so check your wallet's docs.",
+      "Moving to a new regular account doesn't help, since deployed accounts show their key.",
+      "Follow StarkWare's roadmap as post-quantum accounts reach mainstream wallets.",
+    ] },
+  { slug: "op-mainnet", name: "OP Mainnet", signsWith: "ECDSA on the secp256k1 curve, like Ethereum", family: "evm", scan: "ETH",
+    own: { group: "research", scheme: "To be chosen", status: "Superchain roadmap",
+      note: "Optimism's post-quantum roadmap, published in January 2026, moves accounts to smart wallets that check post-quantum signatures, and moves the sequencer and batch-submitter keys off ECDSA. Every OP Stack chain inherits the same plan. As a rollup it also depends on Ethereum's own upgrade.",
+      url: "https://optimism.io/blog/a-post-quantum-roadmap-for-the-superchain" } },
+  { slug: "polkadot", name: "Polkadot", signsWith: "Sr25519 by default, with Ed25519 and ECDSA also supported", family: "ed25519-addr", scan: null,
+    own: { group: "research", scheme: "ML-DSA and Falcon (proposed)", status: "Draft RFC and research",
+      note: "Web3 Foundation researchers published a roadmap to replace the signatures and VRFs used in Polkadot and JAM consensus with post-quantum ones, and a draft fellowship RFC proposes hybrid post-quantum accounts. Nothing is on testnet yet.",
+      url: "https://forum.polkadot.network/t/post-quantum-cryptography-roadmap-for-polkadot-and-jam/13232" } },
+  { slug: "cosmos", name: "Cosmos", signsWith: "ECDSA on the secp256k1 curve, with ML-DSA-65 available on upgraded chains", family: "hashed", scan: null,
+    own: { group: "live", scheme: "ML-DSA-65", status: "Released Oct 2026 · per chain",
+      note: "The Cosmos SDK v0.55 and CometBFT v0.40 release (October 2026) adds native ML-DSA-65 keys for accounts and validators, with in-place validator key rotation. Each Cosmos chain must upgrade and enable the key type, so protection depends on the chain you hold.",
+      url: "https://docs.cosmos.network/sdk/latest/upgrade/release" },
+    steps: [
+      "Check whether the Cosmos chain you hold has upgraded to SDK v0.55 and enabled ML-DSA keys.",
+      "If it has, create an ML-DSA account and move long-term holdings into it.",
+      "If not, keep long-term holdings in an account that has never sent a transaction, since its key is still hidden.",
+    ],
+    verdictText: "The Cosmos stack shipped post-quantum ML-DSA-65 keys in October 2026, for accounts and validators. Each chain has to upgrade and switch them on, and a chain's consensus is only covered once validators with two thirds of the stake have rotated. Accounts that don't switch keep using secp256k1." },
+  { slug: "ton", name: "TON", signsWith: "Ed25519", family: "hashed", scan: null,
+    own: { group: "research", scheme: "None announced", status: "No public plan",
+      note: "We found no published post-quantum roadmap for TON as of December 2026, and the official TON roadmap does not mention it.",
+      url: "https://ton.org/roadmap" },
+    steps: [
+      "A wallet that has never sent a transaction hasn't revealed its key yet, so keep long-term holdings in one and send from a separate wallet.",
+      "Watch for a post-quantum plan from the TON Foundation before moving large amounts long term.",
+    ],
+    verdictText: "TON has no published post-quantum plan yet. Wallets sign with Ed25519, which a large enough quantum computer could break." },
+  { slug: "x-layer", name: "X Layer", signsWith: "ECDSA on the secp256k1 curve, like Ethereum", family: "evm", scan: "ETH",
+    own: { group: "research", scheme: "None announced", status: "No public plan",
+      note: "X Layer, OKX's zk rollup on Ethereum, has no post-quantum plan of its own yet. OKX said in December 2026 that its exchange and wallet will support chains' migrations. As a rollup, it also depends on Ethereum's upgrade.",
+      url: "https://thecryptobasic.com/?p=176968" },
+    verdictText: "X Layer has no post-quantum plan of its own yet. Accounts use the same ECDSA keys as Ethereum, and as a rollup it also depends on Ethereum's upgrade.",
+    extra: "Our scanner doesn't check X Layer itself, but the same key works on every EVM chain, so a key revealed elsewhere is revealed here too." },
 ];
 
-export const rowFor = (p: ChainProfile): TrackerRow => TRACKER.find(r => r.name === p.tracker)!;
+export const rowFor = (p: ChainProfile): TrackerRow => p.tracker
+  ? TRACKER.find(r => r.name === p.tracker)!
+  : { name: p.name, chain: p.name, group: p.own!.group, scheme: p.own!.scheme, status: p.own!.status, note: p.own!.note, url: p.own!.url, existingChain: true, keywords: [] };
 export const profileBySlug = (slug: string) => CHAIN_PROFILES.find(p => p.slug === slug);
-export const slugForTracker = (trackerName: string) => CHAIN_PROFILES.find(p => p.tracker === trackerName)?.slug ?? null;
+export const slugForTracker = (trackerName: string) => CHAIN_PROFILES.find(p => p.tracker && p.tracker === trackerName)?.slug ?? null;
 
 const plain = (scheme: string) => scheme.replace(/ \([^)]*\)$/, "");
 
 export function verdict(p: ChainProfile): { short: string; color: string; text: string } {
   const r = rowFor(p);
+  const base = verdictBase(p, r);
+  return p.verdictText ? { ...base, text: p.verdictText } : base;
+}
+
+function verdictBase(p: ChainProfile, r: TrackerRow): { short: string; color: string; text: string } {
   switch (r.group) {
     case "native":
       return { short: "Yes, by design", color: "var(--blue)",
@@ -64,7 +147,9 @@ export function verdict(p: ChainProfile): { short: string; color: string; text: 
 }
 
 export function exposure(p: ChainProfile): string {
+  if (p.exposureText) return p.exposureText;
   switch (p.family) {
+    case "hashed": return "Addresses are derived from a hash of the public key, so the key stays hidden until the account signs its first transaction. After that, it is public for good.";
     case "btc": return "Most address types hide the public key behind a hash until the address spends. After that, the key is public for good.";
     case "evm": return "An address hides its public key until its first outgoing transaction. After that, the key is public for good.";
     case "ed25519-addr": return "The address is the public key itself, so every account's key is visible from the start.";
@@ -74,6 +159,7 @@ export function exposure(p: ChainProfile): string {
 }
 
 export function holderSteps(p: ChainProfile): string[] {
+  if (p.steps) return p.steps;
   const r = rowFor(p);
   switch (p.family) {
     case "btc": return [
@@ -97,6 +183,10 @@ export function holderSteps(p: ChainProfile): string[] {
     case "hashed-ed25519": return [
       "An account that has never signed still has a hidden key, so keep long-term holdings in one.",
       `Watch ${p.name}'s post-quantum rollout (${r.status}) and move to quantum-safe accounts once available.`,
+    ];
+    case "hashed": return [
+      "An account that has never sent a transaction still has a hidden key, so keep long-term holdings in one and send from a separate account.",
+      `Watch ${p.name}'s post-quantum plan (${r.status}) and move to quantum-safe accounts once they are available.`,
     ];
     case "pq-native": return [
       "Use the chain's official wallets so your keys use its post-quantum scheme.",

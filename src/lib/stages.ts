@@ -29,7 +29,7 @@ export interface Cell { stage: StageKey; note: string; url?: string }
 export interface ChainStages { name: string; slug?: string; cells: Record<MetricKey, Cell> }
 
 const EF = "https://pq.ethereum.org/";
-export const CHAIN_STAGES: ChainStages[] = [
+const RAW_STAGES: ChainStages[] = [
   { name: "Bitcoin", slug: "bitcoin", cells: {
     accounts:  { stage: "spec", note: "BIP-360 (P2MR) draft cuts public key exposure; post-quantum signature types are not specified yet.", url: "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki" },
     consensus: { stage: "na", note: "Proof-of-work: blocks are not signed by validators." },
@@ -46,7 +46,7 @@ export const CHAIN_STAGES: ChainStages[] = [
     retire:    { stage: "research", note: "Plan is to pre-register post-quantum recovery keys first; no date to retire Ed25519.", url: "https://solana.com/news/solana-is-going-post-quantum" },
   }},
   { name: "BNB Chain", slug: "bnb-chain", cells: {
-    accounts:  { stage: "devnet", note: "May 2026 migration test ran ML-DSA-44 transaction signatures with existing wallets. No activation date.", url: "https://www.bnbchain.org/en/blog/bsc-post-quantum-cryptography-migration-report" },
+    accounts:  { stage: "devnet", note: "May 2026 migration test ran ML-DSA-44 transaction signatures with existing wallets. BEP-713 (Dec 2026) targets signature verification tools on testnet around January; no mainnet date.", url: "https://theblock.co/news/ecosystems/2026-12-03-solana-ethereum-major-blockchains-advance-post-quantum-roadmaps-fresh-cryptography-scares-449707" },
     consensus: { stage: "devnet", note: "Same test replaced BLS vote signatures with pqSTARK aggregation; about 40% lower throughput.", url: "https://www.bnbchain.org/en/blog/bsc-post-quantum-cryptography-migration-report" },
     retire:    { stage: "none", note: "No published plan found." },
   }},
@@ -86,10 +86,77 @@ export const CHAIN_STAGES: ChainStages[] = [
     retire:    { stage: "none", note: "No published plan found." },
   }},
   { name: "Zcash", slug: "zcash", cells: {
-    accounts:  { stage: "research", note: "Developers target post-quantum signature opcodes for transparent payments in January 2027.", url: "https://thepaypers.com/payments/news/zcash-developers-target-january-2027-for-quantum-resistant-payments" },
+    accounts:  { stage: "research", note: "Developers target post-quantum signature opcodes for transparent payments around January 2027; the Zakura team's \"Bonsai\" hash-based proposal (Dec 2026) could come sooner.", url: "https://theblock.co/news/ecosystems/2026-12-03-solana-ethereum-major-blockchains-advance-post-quantum-roadmaps-fresh-cryptography-scares-449707" },
     consensus: { stage: "na", note: "Proof-of-work: blocks are not signed by validators." },
     retire:    { stage: "none", note: "No published plan found." },
   }},
+  { name: "XRP Ledger", slug: "xrp-ledger", cells: {
+    accounts:  { stage: "devnet", note: "ML-DSA-44 signatures running on the AlphaNet developer network; a draft \"Quantum\" amendment needs 80% validator support. Ripple targets full readiness by 2028.", url: "https://ripple.com/insights/post-quantum-readiness-on-the-xrp-ledger/" },
+    consensus: { stage: "devnet", note: "Validator-level testing with Project Eleven; AlphaNet switched entirely to post-quantum signatures.", url: "https://ripple.com/insights/post-quantum-readiness-on-the-xrp-ledger/" },
+    retire:    { stage: "research", note: "A Q-Day emergency plan would stop accepting classical signatures and move funds to quantum-safe accounts.", url: "https://ripple.com/insights/post-quantum-readiness-on-the-xrp-ledger/" },
+  }},
+  { name: "TRON", slug: "tron", cells: {
+    accounts:  { stage: "testnet", note: "End-to-end post-quantum signature support on the Nile testnet (Oct 2026); Justin Sun says mainnet can follow \"at any time\", with no date.", url: "https://cointelegraph.com/news/justin-sun-says-trons-post-quantum-cryptography-has-gone-live-on-testnet" },
+    consensus: { stage: "none", note: "No separate plan for block-producer signatures found." },
+    retire:    { stage: "none", note: "No published plan found." },
+  }},
+  { name: "Cardano", slug: "cardano", cells: {
+    accounts:  { stage: "research", note: "Hoskinson's Dec 2026 roadmap: \"verify old, sign new\", with wallets and contracts switching as post-quantum verification is added.", url: "https://crypto.news/cardano-post-quantum-migration-roadmap/" },
+    consensus: { stage: "spec", note: "A Nov 28, 2026 proposal would change the signatures stake pools use to produce blocks; Mithril checkpoints with post-quantum signatures are also planned.", url: "https://crypto.news/cardano-post-quantum-migration-roadmap/" },
+    retire:    { stage: "research", note: "After a cutoff, new authorizations would require post-quantum cryptography while old blocks stay valid.", url: "https://crypto.news/cardano-post-quantum-migration-roadmap/" },
+  }},
+  { name: "Avalanche", slug: "avalanche", cells: {
+    accounts:  { stage: "research", note: "Post-Quantum Working Group plans post-quantum smart-wallet authentication on its EVM chains and signing on the P-Chain and X-Chain; no dates.", url: "https://theblock.co/news/ecosystems/2026-12-03-solana-ethereum-major-blockchains-advance-post-quantum-roadmaps-fresh-cryptography-scares-449707" },
+    consensus: { stage: "none", note: "No published plan found for validator signatures." },
+    retire:    { stage: "research", note: "Ava Labs is weighing a \"cryptographic recovery mode\" proposal.", url: "https://cryptobriefing.com/?p=391243" },
+  }},
+  { name: "Hyperliquid", slug: "hyperliquid", cells: {
+    accounts:  { stage: "research", note: "Post-quantum migration named a top priority; technical proposal due Q1 2027, then testnet and mainnet, aiming for EVM-compatible standards.", url: "https://cointelegraph.com/news/hyperliquid-post-quantum-technical-proposal-q1-2027" },
+    consensus: { stage: "research", note: "Validators use the same secp256k1 scheme; HyperBFT has no BLS aggregation to replace, so the same proposal covers it.", url: "https://cointelegraph.com/news/hyperliquid-post-quantum-technical-proposal-q1-2027" },
+    retire:    { stage: "none", note: "No published plan found." },
+  }},
+  { name: "Polygon", slug: "polygon", cells: {
+    accounts:  { stage: "devnet", note: "Native ML-DSA and SLH-DSA verification live on devnet (Dec 2026); Amoy testnet, then mainnet. Dated roadmap due early 2027.", url: "https://blockonomi.com/polygon-rolls-out-post-quantum-signatures-on-devnet-ahead-of-amoy-and-mainnet/" },
+    consensus: { stage: "research", note: "Heimdall validator signatures and Ethereum checkpoints move to post-quantum schemes next.", url: "https://blockonomi.com/polygon-rolls-out-post-quantum-signatures-on-devnet-ahead-of-amoy-and-mainnet/" },
+    retire:    { stage: "none", note: "Polygon says users will not need to move funds; no retirement plan." },
+  }},
+  { name: "Starknet", slug: "starknet", cells: {
+    accounts:  { stage: "optin", note: "Account abstraction lets wallets verify Falcon-512 signatures today; first post-quantum mainnet transfer July 2026.", url: "https://starkware.co/blog/starknets-quantum-edge-starks-and-native-account-abstraction/" },
+    consensus: { stage: "research", note: "STARK proofs are hash-based; StarkWare proposes a quantum-resistant settlement layer targeting Q1 2027, subject to an STRK vote.", url: "https://theblock.co/news/ecosystems/2026-12-03-solana-ethereum-major-blockchains-advance-post-quantum-roadmaps-fresh-cryptography-scares-449707" },
+    retire:    { stage: "none", note: "No published plan found." },
+  }},
+  { name: "OP Mainnet", slug: "op-mainnet", cells: {
+    accounts:  { stage: "research", note: "OP Superchain roadmap: accounts migrate to smart wallets that verify post-quantum signatures.", url: "https://optimism.io/blog/a-post-quantum-roadmap-for-the-superchain" },
+    consensus: { stage: "l1", note: "Settles on Ethereum; sequencer and batch-submitter keys are planned to move to post-quantum signatures.", url: "https://optimism.io/blog/a-post-quantum-roadmap-for-the-superchain" },
+    retire:    { stage: "research", note: "Roadmap aims to phase out ECDSA accounts over about ten years.", url: "https://optimism.io/blog/a-post-quantum-roadmap-for-the-superchain" },
+  }},
+  { name: "Polkadot", slug: "polkadot", cells: {
+    accounts:  { stage: "spec", note: "Draft fellowship RFC for hybrid post-quantum accounts (elliptic curve plus post-quantum).", url: "https://polkadot-fellows.github.io/RFCs/new/0000-pq_accounts.html" },
+    consensus: { stage: "research", note: "Web3 Foundation roadmap to replace consensus signatures and VRFs for Polkadot and JAM.", url: "https://forum.polkadot.network/t/post-quantum-cryptography-roadmap-for-polkadot-and-jam/13232" },
+    retire:    { stage: "none", note: "No published plan found." },
+  }},
+  { name: "Cosmos stack", slug: "cosmos", cells: {
+    accounts:  { stage: "optin", note: "Cosmos SDK v0.55 (Oct 2026) adds native ML-DSA-65 account keys; each chain must upgrade and enable them.", url: "https://docs.cosmos.network/sdk/latest/upgrade/release" },
+    consensus: { stage: "optin", note: "CometBFT v0.40 supports ML-DSA validator keys with in-place rotation; a chain is covered once two thirds of voting power rotates.", url: "https://docs.cosmos.network/sdk/latest/upgrade/release" },
+    retire:    { stage: "none", note: "No published plan found." },
+  }},
+  { name: "TON", slug: "ton", cells: {
+    accounts:  { stage: "none", note: "No published post-quantum roadmap found." },
+    consensus: { stage: "none", note: "No published plan found." },
+    retire:    { stage: "none", note: "No published plan found." },
+  }},
+  { name: "X Layer", slug: "x-layer", cells: {
+    accounts:  { stage: "none", note: "No published plan found; OKX says its exchange and wallet will support chains' migrations.", url: "https://thecryptobasic.com/?p=176968" },
+    consensus: { stage: "l1", note: "Polygon CDK zk rollup settling on Ethereum." },
+    retire:    { stage: "none", note: "No published plan found." },
+  }},
 ];
+
+// Display order: L1s roughly by size, then L2s.
+const ORDER = ["Bitcoin", "Ethereum", "XRP Ledger", "BNB Chain", "Solana", "TRON", "Cardano", "Hyperliquid", "Stellar", "Sui",
+  "Avalanche", "TON", "Polkadot", "NEAR", "Aptos", "Algorand", "Cosmos stack", "Zcash",
+  "Polygon", "Base", "Arbitrum", "OP Mainnet", "Starknet", "X Layer"];
+const rank = (n: string) => { const i = ORDER.indexOf(n); return i < 0 ? 99 : i; };
+export const CHAIN_STAGES: ChainStages[] = [...RAW_STAGES].sort((a, b) => rank(a.name) - rank(b.name));
 
 export const stagesFor = (slug: string) => CHAIN_STAGES.find(c => c.slug === slug);
