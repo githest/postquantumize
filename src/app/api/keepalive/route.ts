@@ -29,8 +29,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 502 });
   }
 
-  const { qti, news7 } = await getLiveQTI();
-  const historyError = await saveSnapshot(qti, news7);
+  const { qti, news7, top } = await getLiveQTI();
+  const historyError = await saveSnapshot(qti, news7, top);
 
   return NextResponse.json({ ok: true, scans: count, qti: qti.score, qtiSaved: !historyError, qtiError: historyError ?? undefined, at: new Date().toISOString() });
 }

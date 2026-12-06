@@ -46,3 +46,16 @@ export async function getBTCMarket(): Promise<BTCMarket | null> {
   } catch { /* no data */ }
   return null;
 }
+
+// BTC price change between two dates (UTC days), for the weekly report.
+export async function getBTCRange(from: string, to: string): Promise<{ open: number; close: number; change: number } | null> {
+  try {
+    const f = Math.floor(Date.parse(from + "T00:00:00Z") / 1000);
+    const t = Math.min(Math.floor(Date.parse(to + "T23:59:59Z") / 1000), Math.floor(Date.now() / 1000));
+    const d = await getJSON(`https://api.coingecko.com/api/v3/coins/bitcoin/market_chart/range?vs_currency=usd&from=${f}&to=${t}`);
+    const p: [number, number][] = Array.isArray(d?.prices) ? d.prices : [];
+    if (p.length < 2) return null;
+    const open = p[0][1], close = p[p.length - 1][1];
+    return { open, close, change: ((close - open) / open) * 100 };
+  } catch { return null; }
+}
