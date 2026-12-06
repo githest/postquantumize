@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { JsonLd, SITE } from "@/lib/jsonld";
 
 export const metadata: Metadata = {
-  title: "Is my crypto wallet quantum safe? Free checker | postquantumize",
+  title: "Post-quantum wallet checker: is your crypto quantum safe? | postquantumize",
   alternates: { canonical: "/" },
 };
 
