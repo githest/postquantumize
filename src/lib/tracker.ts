@@ -17,7 +17,7 @@ export interface TrackerRow {
   keywords: string[];   // lower-case phrases used to match news headlines
 }
 
-export const TRACKER_VERIFIED = "Dec 4, 2026";
+export const TRACKER_VERIFIED = "Dec 6, 2026";
 
 export const GROUPS: Record<Group, { title: string; short: string; blurb: string }> = {
   live:     { title: "Post-quantum live (opt-in)",     short: "Live opt-in",  blurb: "Established chains where users can already switch to post-quantum keys." },
@@ -31,7 +31,7 @@ export const TRACKER: TrackerRow[] = [
   {
     name: "Algorand", chain: "Algorand", group: "live",
     scheme: "Falcon-1024 (lattice)", status: "Mainnet",
-    note: "Falcon-signed State Proofs since 2022. Falcon-authorized accounts and transactions are live on mainnet.",
+    note: "Falcon-signed State Proofs since 2022. Native Falcon-1024 accounts arrived with Algorand 5.0 in Q3 2026. Post-quantum consensus (VRF) is still in research, targeted by end of 2027.",
     url: "https://algorand.co/technology/post-quantum", x: "Algorand",
     existingChain: true, keywords: ["algorand"],
   },
@@ -43,10 +43,10 @@ export const TRACKER: TrackerRow[] = [
     existingChain: true, keywords: ["near protocol", "nearcore", "near one"],
   },
   {
-    name: "Solana", chain: "Solana", group: "live",
-    scheme: "Winternitz one-time (hash-based)", status: "Opt-in vault",
-    note: "The open-source Winternitz Vault lets users hold funds behind hash-based keys today. Protocol-wide post-quantum signatures have only been tested on a testnet with Project Eleven.",
-    url: "https://decrypt.co/352961/solana-aptos-harden-blockchains-future-quantum-attacks", x: "solana",
+    name: "Solana", chain: "Solana", group: "roadmap",
+    scheme: "PQ recovery keys · Falcon · hash-based consensus", status: "Target Mar 2027",
+    note: "Post-quantum signatures have run in a test cluster since October 2026. Core developers target March 31, 2027 for post-quantum asset security on mainnet, and end of 2027 for hash-based consensus (Quantumglow). An optional app-level Winternitz vault already exists on mainnet.",
+    url: "https://solana.com/news/solana-is-going-post-quantum", x: "solana",
     existingChain: true, keywords: ["solana", "winternitz"],
   },
 
@@ -105,21 +105,21 @@ export const TRACKER: TrackerRow[] = [
   {
     name: "Ethereum", chain: "Ethereum", group: "roadmap",
     scheme: "Hash-based consensus, PQ account keys", status: "Target Dec 2029",
-    note: "Ethereum Foundation targets base-layer quantum resistance by December 2029 across several hard forks. Weekly post-quantum devnets are running.",
+    note: "Ethereum Foundation targets base-layer quantum resistance by December 2029. Post-quantum validator devnets are live: pq-devnet-1 (Nov 27, 2026, 10,000 validators) and pq-devnet-2 (65,536 validators, leanXMSS signatures) targeted for Dec 8.",
     url: "https://pq.ethereum.org/", x: "ethereum",
     existingChain: true, keywords: ["ethereum", "vitalik"],
   },
   {
     name: "Sui", chain: "Sui", group: "roadmap",
-    scheme: "ML-DSA-65 accounts · SLH-DSA vaults", status: "Devnet · Q1 2027",
-    note: "First native post-quantum devnet transaction in October 2026. Optional quantum-safe accounts targeted for mainnet in Q1 2027, keeping existing addresses.",
+    scheme: "ML-DSA-65 accounts · SLH-DSA vaults", status: "Testnet · Q1 2027",
+    note: "ML-DSA-65 accounts reached devnet in October 2026 and testnet on November 26, 2026. Native quantum-safe accounts are targeted for mainnet in Q1 2027, keeping existing addresses.",
     url: "https://www.sui.io/blog/making-sui-quantum-ready", x: "SuiNetwork",
     existingChain: true, keywords: ["sui", "mysten"],
   },
   {
     name: "Aptos", chain: "Aptos", group: "roadmap",
-    scheme: "SLH-DSA-SHA2-128s (FIPS 205)", status: "AIP-137 accepted",
-    note: "Accepted proposal for opt-in hash-based account signatures, including hybrid classical plus post-quantum MultiKey accounts.",
+    scheme: "SLH-DSA-SHA2-128s (FIPS 205)", status: "Devnet",
+    note: "AIP-137 (opt-in hash-based account signatures) was accepted in April 2026. As of late October 2026 it is live on devnet only, not yet on testnet or mainnet.",
     url: "https://cryptobriefing.com/aptos-aip-137-post-quantum-signatures/", x: "Aptos",
     existingChain: true, keywords: ["aptos"],
   },
@@ -148,8 +148,8 @@ export const TRACKER: TrackerRow[] = [
   },
   {
     name: "BNB Chain", chain: "BNB Smart Chain", group: "research",
-    scheme: "ML-DSA-44 + pqSTARK aggregation", status: "Research report",
-    note: "May 2026 report tested a post-quantum BSC: compatible with existing wallets but about 40% lower throughput. No activation date committed.",
+    scheme: "ML-DSA-44 + pqSTARK aggregation", status: "Tested (May 2026)",
+    note: "May 2026 migration test ran ML-DSA-44 transaction signatures and pqSTARK vote aggregation, keeping existing wallets but cutting throughput about 40%. No activation date committed.",
     url: "https://www.bnbchain.org/en/blog/bsc-post-quantum-cryptography-migration-report", x: "BNBCHAIN",
     existingChain: true, keywords: ["bnb chain", "bnb smart chain", "bsc"],
   },
