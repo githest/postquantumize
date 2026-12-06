@@ -87,7 +87,7 @@ export default async function ChainPage({ params }: { params: Promise<{ slug: st
         A quantum computer running Shor&apos;s algorithm needs your public key to work out your private key. {exposure(p)} {p.extra ?? ""}
       </p>
 
-      {p.slug === "bitcoin" ? <p className="lead" style={{ color: "var(--text)" }}>Read more: <a href="/guides/satoshi-coins-quantum">Satoshi&apos;s coins and the quantum threat</a>.</p> : null}
+      {p.slug === "bitcoin" ? <p className="lead" style={{ color: "var(--text)" }}>Read more: <a href="/guides/quantum-safe-bitcoin-today">Can you make Bitcoin quantum safe today?</a> · <a href="/guides/satoshi-coins-quantum">Satoshi&apos;s coins and the quantum threat</a>.</p> : null}
 
       <h2>What {p.name} holders can do now</h2>
       <ol className="steps">{holderSteps(p).map((s, i) => <li key={i}><b>{String(i + 1).padStart(2, "0")}</b>{s}</li>)}</ol>

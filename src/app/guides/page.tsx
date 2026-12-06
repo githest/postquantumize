@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Shell from "@/components/Shell";
 
 const META_TITLE = "Post-quantum crypto guides | postquantumize";
-const META_DESC = "Plain-English guides to quantum risk in crypto: Satoshi's coins, protecting your wallet, and hands-on quantum-safe setups.";
+const META_DESC = "Plain-English guides to quantum risk in crypto: Satoshi's coins, quantum-safe Bitcoin today, protecting your wallet, and hands-on quantum-safe setups.";
 export const metadata: Metadata = {
   title: META_TITLE, description: META_DESC, alternates: { canonical: "/guides" },
   openGraph: { title: META_TITLE, description: META_DESC, url: "/guides", images: [{ url: "/opengraph-image", width: 1200, height: 675 }] },
@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 const GUIDES: { href: string; title: string; blurb: string; date: string }[] = [
+  { href: "/guides/quantum-safe-bitcoin-today", title: "Can you make Bitcoin quantum safe today?", blurb: "Espresso's PQSB put quantum-resistant spends on mainnet with no fork. How it works, what it costs, and why it isn't for your savings yet.", date: "Dec 6, 2026" },
   { href: "/guides/satoshi-coins-quantum", title: "Satoshi's coins and the quantum threat", blurb: "Why 1.1M BTC from 2009 is first in line, this week's \"Satoshi wallet\" scare, and the freeze debate.", date: "Dec 5, 2026" },
   { href: "/guides/quantum-safe-vault", title: "Your first quantum-safe vault on Ethereum (testnet)", blurb: "Hands-on: set up a post-quantum multisig vault on Sepolia and send your first transfer.", date: "Dec 2026" },
 ];

@@ -31,7 +31,7 @@ export interface ChainStages { name: string; slug?: string; cells: Record<Metric
 const EF = "https://pq.ethereum.org/";
 const RAW_STAGES: ChainStages[] = [
   { name: "Bitcoin", slug: "bitcoin", cells: {
-    accounts:  { stage: "spec", note: "BIP-360 (P2MR) draft cuts public key exposure; post-quantum signature types are not specified yet.", url: "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki" },
+    accounts:  { stage: "spec", note: "BIP-360 (P2MR) draft cuts key exposure; nine developers aim to draft post-quantum signature proposals by end of January 2027. Unaudited no-fork workarounds (Espresso PQSB, Fireblocks PQB) sent test spends on mainnet in Dec 2026.", url: "https://bitcoinmagazine.com/?p=58005" },
     consensus: { stage: "na", note: "Proof-of-work: blocks are not signed by validators." },
     retire:    { stage: "spec", note: "BIP-361 draft would block payments to vulnerable outputs, then freeze unmigrated coins. Not ready for adoption, per its authors.", url: "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki" },
   }},
