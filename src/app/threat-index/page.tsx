@@ -112,6 +112,7 @@ export default async function ThreatIndexPage() {
       </div>
 
       <h2>History</h2>
+      <p className="lead" style={{ marginBottom: 12 }}>Week by week: <a href="/threat-index/weekly">weekly reports</a>.</p>
       <div className="box" style={{ padding: "14px 16px" }}><History points={history} /></div>
 
       <h2 id="embed">Put the index on your site</h2>

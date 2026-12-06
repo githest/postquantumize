@@ -11,7 +11,10 @@ import type { QTIResult, NewsBaseline } from "./qti";
 //     created_at timestamptz default now()
 //   );
 
-export interface QTIPoint { day: string; score: number; signals?: Record<string, number> }
+export interface Headline { t: string; u: string; s: string }
+// signals holds the five signal values plus news7, and from Dec 2026 `top`: that day's
+// top headlines, used by the weekly report.
+export interface QTIPoint { day: string; score: number; signals?: Record<string, number> & { top?: Headline[] } }
 
 function db() {
   const url = process.env.SUPABASE_URL;
@@ -41,11 +44,33 @@ export function newsBaseline(points: QTIPoint[], today: string): NewsBaseline {
   return { avgWeek: weeks.length >= 7 ? weeks.reduce((a, b) => a + b, 0) / weeks.length : null, days: weeks.length };
 }
 
-export async function saveSnapshot(q: QTIResult, news7: number): Promise<string | null> {
+export async function readRange(from: string, to: string): Promise<QTIPoint[]> {
+  const client = db();
+  if (!client) return [];
+  try {
+    const { data, error } = await client.from("qti_history").select("day,score,signals").gte("day", from).lte("day", to).order("day", { ascending: true });
+    return error || !data ? [] : (data as QTIPoint[]);
+  } catch {
+    return [];
+  }
+}
+
+export async function firstDay(): Promise<string | null> {
+  const client = db();
+  if (!client) return null;
+  try {
+    const { data } = await client.from("qti_history").select("day").order("day", { ascending: true }).limit(1);
+    return data?.[0]?.day ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveSnapshot(q: QTIResult, news7: number, top: Headline[] = []): Promise<string | null> {
   const client = db();
   if (!client) return "Supabase not configured";
   const day = q.computedAt.slice(0, 10);
-  const signals = { ...Object.fromEntries(q.signals.map(s => [s.key, Math.round(s.value)])), news7 };
+  const signals = { ...Object.fromEntries(q.signals.map(s => [s.key, Math.round(s.value)])), news7, top: top.slice(0, 6) };
   const { error } = await client.from("qti_history").upsert({ day, score: q.score, signals }, { onConflict: "day" });
   return error ? error.message : null;
 }
