@@ -5,6 +5,8 @@ const OG_IMAGES = [{ url: "/opengraph-image", width: 1200, height: 675, alt: "Is
 import { CHAIN_PROFILES, profileBySlug, rowFor, verdict, exposure, holderSteps, faq } from "@/lib/chain-pages";
 import { GROUPS, TRACKER_VERIFIED } from "@/lib/tracker";
 import { JsonLd, crumbs } from "@/lib/jsonld";
+import StageTable, { STAGE_CSS } from "@/components/StageTable";
+import { stagesFor } from "@/lib/stages";
 
 export const dynamicParams = false;
 export const revalidate = 86400;
@@ -55,7 +57,7 @@ export default async function ChainPage({ params }: { params: Promise<{ slug: st
 
   return (
     <Shell active="chains">
-      <style>{CSS}</style>
+      <style>{CSS + STAGE_CSS}</style>
       <JsonLd data={crumbs([["Home", "/"], ["Quantum safety by chain", "/quantum-safe"], [p.name, `/quantum-safe/${p.slug}`]])} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage",
         mainEntity: qs.map(x => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) }} />
@@ -78,6 +80,7 @@ export default async function ChainPage({ params }: { params: Promise<{ slug: st
 
       <h2>Where things stand</h2>
       <p className="lead" style={{ color: "var(--text)" }}>{r.note}</p>
+      {stagesFor(p.slug) ? <><h2>Stage by stage</h2><StageTable rows={[stagesFor(p.slug)!]} /><p className="muted" style={{ marginTop: 8 }}>Compare with other chains on the <a href="/tracker#stages">PQ Map</a>.</p></> : null}
 
       <h2>Is your {p.name} public key exposed?</h2>
       <p className="lead" style={{ color: "var(--text)" }}>

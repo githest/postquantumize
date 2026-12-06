@@ -4,6 +4,8 @@ import PQMap, { type MapRow } from "@/components/PQMap";
 import { GROUPS, TRACKER, TRACKER_VERIFIED } from "@/lib/tracker";
 import { getNewsPool, countMentions } from "@/lib/news";
 import { slugForTracker } from "@/lib/chain-pages";
+import StageTable, { StageLegend, STAGE_CSS } from "@/components/StageTable";
+import { STAGES_VERIFIED } from "@/lib/stages";
 
 export const revalidate = 3600;
 
@@ -41,7 +43,7 @@ export default async function TrackerPage() {
 
   return (
     <Shell active="map">
-      <style>{LIST_CSS}</style>
+      <style>{LIST_CSS + STAGE_CSS}</style>
       <div className="eyebrow">// PQ Map · verified {TRACKER_VERIFIED}</div>
       <h1>Who is actually building post-quantum crypto?</h1>
       <p className="lead">
@@ -65,6 +67,11 @@ export default async function TrackerPage() {
         <a className="btn" href={`https://x.com/intent/post?text=${encodeURIComponent("Who is actually building post-quantum crypto? Live, PQ-native, roadmap and research, with sources:")}&url=${encodeURIComponent("https://postquantumize.com/tracker")}`} target="_blank" rel="noreferrer">Share on X</a>
         <span className="muted">The image includes postquantumize.com, so credit travels with it.</span>
       </div>
+
+      <h2 id="stages">Stage by stage</h2>
+      <p className="lead">The main chains, graded on the three parts that matter most to holders. &quot;Opt-in on mainnet&quot; means you can use it today if you choose to. Tap a stage for its source. Verified {STAGES_VERIFIED}.</p>
+      <StageLegend />
+      <StageTable />
 
       <h2>Full list</h2>
       <div className="pql">
