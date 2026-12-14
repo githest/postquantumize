@@ -3,7 +3,7 @@ import Shell from "@/components/Shell";
 import { JsonLd, crumbs, SITE } from "@/lib/jsonld";
 
 const PATH = "/guides/quantum-safe-bitcoin-today";
-const UPDATED = "2026-12-06";
+const UPDATED = "2026-12-14";
 const META_TITLE = "Can you make Bitcoin quantum safe today? Espresso's PQSB explained | postquantumize";
 const META_DESC = "The first quantum-resistant Bitcoin spends just landed on mainnet without a fork. What Espresso's PQSB actually does, what it costs, its real limits, and whether you should use it.";
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ const FAQ: [string, string][] = [
   ["What is the difference between PQSB-legacy and PQSB-segwit?", "PQSB-legacy is stronger (124-bit classical forgery security) and signs in about 17 seconds on a laptop, but nodes won't relay it, so it has to be sent straight to a mining pool. PQSB-segwit passes through the normal network, but its default setting is 80-bit security, well below the 128 bits normally expected, and it takes longer to sign on a laptop."],
   ["Should I move my bitcoin into PQSB now?", "Not with real savings. Espresso describes the code as unaudited research, the mainnet tests used less than 0.001 BTC each, and there are no wallets for it. No computer can break Bitcoin keys today, so there is time to wait for audited tools or a protocol upgrade."],
   ["Was this the first quantum-resistant Bitcoin transaction?", "It is one of the first. Espresso's method builds on earlier work by StarkWare and Fireblocks, and Fireblocks launched its own format, PQB, on December 1, 2026, routed directly to a miner. Espresso's SegWit version is notable for going through the normal network."],
-  ["When will Bitcoin get real post-quantum signatures?", "Nine Bitcoin developers, including Pieter Wuille and Matt Corallo, said on December 3, 2026 that post-quantum signatures are their top priority and that they aim to draft proposals by the end of January 2027. That is a date for draft text. Activation would come later, after public review and network adoption."],
+  ["When will Bitcoin get real post-quantum signatures?", "Nine Bitcoin developers, including Pieter Wuille and Matt Corallo, said on December 3, 2026 that post-quantum signatures are their top priority and that they aim to draft proposals by the end of January 2027. On December 7, ten contributors published a high-level design for it: a new output type using hash-based signatures. That is a design and a date for draft text. Activation would come later, after public review and network adoption."],
 ];
 
 const SOURCES: [string, string][] = [
@@ -30,6 +30,7 @@ const SOURCES: [string, string][] = [
   ["Espresso Systems: PQSB repository, paper and mainnet record", "https://github.com/EspressoSystems/PQSB"],
   ["Fireblocks: Post-quantum Bitcoin (PQB) launch", "https://fireblocks.com/blog/post-quantum-bitcoin-pqb-launch"],
   ["Bitcoin Magazine: Bitcoin developers make post-quantum signatures top priority, target January proposals", "https://bitcoinmagazine.com/?p=58005"],
+  ["Crypto Briefing: Bitcoin developers propose new signature type to counter quantum threats (Dec 7, 2026)", "https://cryptobriefing.com/bitcoin-developers-propose-new-signature-type-to-counter-quantum-threats/"],
 ];
 
 const CSS = `
@@ -72,7 +73,7 @@ export default function QuantumSafeBitcoinToday() {
       <div className="art">
         <div className="eyebrow">// Guide · Bitcoin</div>
         <h1>Can you make Bitcoin quantum safe today?</h1>
-        <div className="meta">Updated December 6, 2026 · about 6 minutes · sources at the end</div>
+        <div className="meta">Updated December 14, 2026 · about 6 minutes · sources at the end</div>
 
         <div className="tldr">
           <div className="tldr-k">Short version</div>
@@ -110,7 +111,7 @@ export default function QuantumSafeBitcoinToday() {
         <p>It is also not alone. Espresso&apos;s work builds on earlier research by StarkWare and Fireblocks, and Fireblocks launched its own format, PQB, on December 1, sending it directly to a miner. Calling this week&apos;s transactions &quot;the first&quot; is fair only loosely. What stands out is that Espresso&apos;s SegWit spend needed no special deal with a miner.</p>
 
         <h2>Where Bitcoin&apos;s real upgrade stands</h2>
-        <p>On December 3, nine Bitcoin developers, including Pieter Wuille and Matt Corallo, said post-quantum signatures are now their top priority. They aim to draft proposals by the <strong>end of January 2027</strong>: a post-quantum signature scheme, a way to use it in Bitcoin Script, and at least one new output type. That date is for draft text. A soft fork would still need public review and network adoption, and no activation date exists.</p>
+        <p>On December 3, nine Bitcoin developers, including Pieter Wuille and Matt Corallo, said post-quantum signatures are now their top priority. They aim to draft proposals by the <strong>end of January 2027</strong>: a post-quantum signature scheme, a way to use it in Bitcoin Script, and at least one new output type. On December 7, Antoine Poinsot and nine other contributors published the first high-level design for that soft fork, a new output type using hash-based signatures. The January date is for draft text with code. A soft fork would still need public review and network adoption, and no activation date exists.</p>
         <p>Espresso itself says it still favors adding quantum-resistant signatures to Bitcoin directly. PQSB is best read as a bridge and a proof that protection is possible today, not a replacement for the upgrade. You can follow every stage on our <a href="/tracker#stages">PQ Map</a>.</p>
 
         <h2>So what should you do?</h2>

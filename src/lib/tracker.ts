@@ -17,7 +17,7 @@ export interface TrackerRow {
   keywords: string[];   // lower-case phrases used to match news headlines
 }
 
-export const TRACKER_VERIFIED = "Dec 6, 2026";
+export const TRACKER_VERIFIED = "Dec 14, 2026";
 
 export const GROUPS: Record<Group, { title: string; short: string; blurb: string }> = {
   live:     { title: "Post-quantum live (opt-in)",     short: "Live opt-in",  blurb: "Established chains where users can already switch to post-quantum keys." },
@@ -104,9 +104,9 @@ export const TRACKER: TrackerRow[] = [
   // ── Active migration roadmaps ────────────────────────────────────────────
   {
     name: "Ethereum", chain: "Ethereum", group: "roadmap",
-    scheme: "Hash-based consensus, PQ account keys", status: "Target Dec 2029",
-    note: "Ethereum Foundation targets base-layer quantum resistance by December 2029. Post-quantum validator devnets are live: pq-devnet-1 (Nov 27, 2026, 10,000 validators) and pq-devnet-2 (65,536 validators, leanXMSS signatures) targeted for Dec 8.",
-    url: "https://pq.ethereum.org/", x: "ethereum",
+    scheme: "Hash-based consensus, PQ account keys", status: "Target Q1 2027 (Hegotá)",
+    note: "The Ethereum Foundation put every team on post-quantum and post-AI security (\"PQAI #2: Cryptographic War Mode\", Dec 8, 2026). Core developers cut non-critical EIPs from the Hegotá upgrade to target native post-quantum security in Q1 2027, and are reviewing PQ-Orbit, a spec to replace BLS validator signatures with hash-based leanXMSS. Not yet approved for mainnet.",
+    url: "https://www.cryptotimes.io/2026/12/10/ethereum-devs-cut-upgrade-scope-to-fast-track-quantum-security/",
     existingChain: true, keywords: ["ethereum", "vitalik"],
   },
   {
@@ -132,9 +132,9 @@ export const TRACKER: TrackerRow[] = [
   },
   {
     name: "Zcash", chain: "Zcash", group: "roadmap",
-    scheme: "PQ signature opcodes (transparent pool)", status: "Target Jan 2027",
-    note: "Developers target post-quantum signature opcodes for transparent payments in January 2027, with full post-quantum status planned for 2027.",
-    url: "https://thepaypers.com/payments/news/zcash-developers-target-january-2027-for-quantum-resistant-payments", x: "Zcash",
+    scheme: "Bonsai hash-based signatures (transparent)", status: "Testnet · mainnet set for Dec 17",
+    note: "NU8 went live on Zcash's public testnet on Dec 11, 2026, adding post-quantum Bonsai signatures for transparent addresses. Mainnet activation is set for block 3,685,000, expected around Dec 17. Existing addresses keep working but are not protected until funds move to Bonsai addresses. Bonsai's external audit is still underway.",
+    url: "https://news.bitcoin.com/technology/zcash-activates-nu8-on-testnet-with-post-quantum-signature-scheme/",
     existingChain: true, keywords: ["zcash", "zec"],
   },
 
@@ -142,8 +142,8 @@ export const TRACKER: TrackerRow[] = [
   {
     name: "Bitcoin (BIP-360)", chain: "Bitcoin", group: "research",
     scheme: "P2MR output (removes Taproot key path)", status: "Draft BIP",
-    note: "Draft BIP merged in February 2026 to cut public key exposure. Not activated, and it does not add post-quantum signatures by itself.",
-    url: "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki", x: "Bitcoin",
+    note: "Draft BIP merged in February 2026 to cut public key exposure. On Dec 7, 2026, ten Bitcoin contributors published a high-level design for a soft fork adding a new output type with hash-based signatures; draft BIPs with code are targeted by end of January 2027. Nothing is activated.",
+    url: "https://cryptobriefing.com/bitcoin-developers-propose-new-signature-type-to-counter-quantum-threats/",
     existingChain: true, keywords: ["bitcoin", "bip-360", "bip 360", "p2mr"],
   },
   {
