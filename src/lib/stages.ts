@@ -1,7 +1,7 @@
 // Stage-by-stage view of the main chains: how far each part of the protocol has moved
 // toward post-quantum signatures. Researched against primary sources; update together
 // with the tracker and bump STAGES_VERIFIED.
-export const STAGES_VERIFIED = "Dec 6, 2026";
+export const STAGES_VERIFIED = "Dec 14, 2026";
 
 export const STAGES = [
   { key: "none",    label: "No public plan", short: "None",    color: "#3a4a3f" },
@@ -31,13 +31,13 @@ export interface ChainStages { name: string; slug?: string; cells: Record<Metric
 const EF = "https://pq.ethereum.org/";
 const RAW_STAGES: ChainStages[] = [
   { name: "Bitcoin", slug: "bitcoin", cells: {
-    accounts:  { stage: "spec", note: "BIP-360 (P2MR) draft cuts key exposure; nine developers aim to draft post-quantum signature proposals by end of January 2027. Unaudited no-fork workarounds (Espresso PQSB, Fireblocks PQB) sent test spends on mainnet in Dec 2026.", url: "https://bitcoinmagazine.com/?p=58005" },
+    accounts:  { stage: "spec", note: "A Dec 7, 2026 design from ten Bitcoin contributors adds a new output type with hash-based signatures; draft BIPs with code targeted by end of January 2027. Unaudited no-fork workarounds (Espresso PQSB, Fireblocks PQB) sent test spends on mainnet in Dec 2026.", url: "https://cryptobriefing.com/bitcoin-developers-propose-new-signature-type-to-counter-quantum-threats/" },
     consensus: { stage: "na", note: "Proof-of-work: blocks are not signed by validators." },
     retire:    { stage: "spec", note: "BIP-361 draft would block payments to vulnerable outputs, then freeze unmigrated coins. Not ready for adoption, per its authors.", url: "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki" },
   }},
   { name: "Ethereum", slug: "ethereum", cells: {
-    accounts:  { stage: "spec", note: "EIP-8141 (Frame Transactions) would let accounts use a post-quantum verifier without changing address; drafted for consideration in a 2026 fork.", url: EF },
-    consensus: { stage: "devnet", note: "pq-devnet-1 live since Nov 27, 2026; pq-devnet-2 with 65,536 validators on leanXMSS targeted for Dec 8.", url: "https://cointelegraph.com/news/ethereums-next-post-quantum-test-validators-clock" },
+    accounts:  { stage: "spec", note: "Hegotá upgrade now targeted for Q1 2027 with native post-quantum security on the execution layer; non-critical EIPs were cut to make room (Dec 10, 2026). EIP-8141 lets accounts use a post-quantum verifier without changing address.", url: "https://www.cryptotimes.io/2026/12/10/ethereum-devs-cut-upgrade-scope-to-fast-track-quantum-security/" },
+    consensus: { stage: "devnet", note: "Post-quantum validator devnets running (pq-devnet-1 since Nov 27, 2026). PQ-Orbit spec proposes replacing BLS with hash-based leanXMSS for Q1 2027; under review, not approved.", url: "https://www.cryptotimes.io/2026/12/10/ethereum-devs-cut-upgrade-scope-to-fast-track-quantum-security/" },
     retire:    { stage: "research", note: "A quantum-recovery hard fork (prove seed ownership with a STARK, freeze the rest) has been sketched, not specified.", url: EF },
   }},
   { name: "Solana", slug: "solana", cells: {
@@ -86,7 +86,7 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "none", note: "No published plan found." },
   }},
   { name: "Zcash", slug: "zcash", cells: {
-    accounts:  { stage: "research", note: "Developers target post-quantum signature opcodes for transparent payments around January 2027; the Zakura team's \"Bonsai\" hash-based proposal (Dec 2026) could come sooner.", url: "https://theblock.co/news/ecosystems/2026-12-03-solana-ethereum-major-blockchains-advance-post-quantum-roadmaps-fresh-cryptography-scares-449707" },
+    accounts:  { stage: "testnet", note: "NU8 live on public testnet since Dec 11, 2026 with post-quantum Bonsai signatures for transparent addresses. Mainnet set for block 3,685,000, around Dec 17. Bonsai's external audit is still underway.", url: "https://news.bitcoin.com/technology/zcash-activates-nu8-on-testnet-with-post-quantum-signature-scheme/" },
     consensus: { stage: "na", note: "Proof-of-work: blocks are not signed by validators." },
     retire:    { stage: "none", note: "No published plan found." },
   }},
