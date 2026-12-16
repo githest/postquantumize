@@ -21,12 +21,12 @@ const CSS = `
 .dr-k b { color:var(--accent); font-weight:500; }
 .dr-title { font-family:var(--font-display); font-weight:600; font-size:clamp(20px,2.6vw,30px); color:var(--ink); margin:10px 0 4px; letter-spacing:-0.01em; }
 .dr-title em { color:var(--accent); }
-.dr-digits { display:flex; align-items:flex-end; gap:clamp(10px,2.4vw,34px); margin:6px 0 6px; flex-wrap:wrap; }
+.dr-digits { display:flex; align-items:flex-start; gap:clamp(4px,1.4vw,22px); margin:10px 0 6px; flex-wrap:nowrap; }
 .dr-u { display:flex; flex-direction:column; }
-.dr-n { font-family:var(--font-display); font-weight:700; font-size:clamp(64px,12vw,150px); line-height:0.92; color:var(--ink); letter-spacing:-0.04em; font-variant-numeric:tabular-nums lining-nums; }
+.dr-n { font-family:var(--font-display); font-weight:700; font-size:clamp(38px,11.5vw,150px); line-height:0.92; color:var(--ink); letter-spacing:-0.04em; font-variant-numeric:tabular-nums lining-nums; }
 .dr-u.sec .dr-n { color:var(--accent); }
-.dr-l { font-size:10px; letter-spacing:0.24em; text-transform:uppercase; color:var(--text-dim); margin-top:8px; }
-.dr-sep { font-family:var(--font-display); font-size:clamp(40px,7vw,90px); color:var(--border2); line-height:1; padding-bottom:clamp(18px,3vw,36px); }
+.dr-l { font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-dim); margin-top:8px; }
+.dr-sep { font-family:var(--font-display); font-weight:700; font-size:clamp(30px,9vw,120px); color:var(--border2); line-height:0.92; }
 .dr-when { font-size:11px; color:var(--text-dim); margin-bottom:26px; }
 .dr-when .est { color:var(--amber); border:1px solid currentColor; padding:1px 6px; margin-left:8px; font-size:9px; letter-spacing:0.18em; text-transform:uppercase; }
 .dr-rail { position:relative; display:grid; grid-template-columns:repeat(5,1fr); margin:0 0 0; }
@@ -60,9 +60,7 @@ const CSS = `
 @media(max-width:760px) {
   .dr-card { grid-template-columns:minmax(0,1fr); }
   .dr-what { border-right:none; border-bottom:1px solid var(--border); }
-  .dr-sep { display:none; }
-  .dr-digits { gap:16px; }
-  .dr-n { font-size:clamp(48px,15vw,72px); }
+  .dr-l { font-size:8.5px; letter-spacing:0.12em; }
   .dr-sn { font-size:9px; letter-spacing:0.04em; }
   .dr-sd { font-size:9px; }
 }
@@ -97,15 +95,15 @@ export default function DeadlineRail({ renderedAt, grid }: { renderedAt: number;
       <div className="dr-k"><span className="live-dot" />Live countdown · <b>pick a deadline below</b></div>
       <div className="dr-title">Time left until <em>{m.title}</em></div>
       <div className="dr-digits" suppressHydrationWarning>
-        <div className="dr-u"><div className="dr-n" suppressHydrationWarning>{c.d.toLocaleString("en-US")}</div><div className="dr-l">Days</div></div>
+        <div className="dr-u"><div className="dr-n" suppressHydrationWarning>{c.d}</div><div className="dr-l">DD · Days</div></div>
         <div className="dr-sep">:</div>
-        <div className="dr-u"><div className="dr-n" suppressHydrationWarning>{pad(c.h)}</div><div className="dr-l">Hours</div></div>
+        <div className="dr-u"><div className="dr-n" suppressHydrationWarning>{pad(c.h)}</div><div className="dr-l">HR · Hours</div></div>
         <div className="dr-sep">:</div>
-        <div className="dr-u"><div className="dr-n" suppressHydrationWarning>{pad(c.m)}</div><div className="dr-l">Minutes</div></div>
+        <div className="dr-u"><div className="dr-n" suppressHydrationWarning>{pad(c.m)}</div><div className="dr-l">MN · Min</div></div>
         <div className="dr-sep">:</div>
-        <div className="dr-u sec"><div className="dr-n" suppressHydrationWarning>{pad(c.s)}</div><div className="dr-l">Seconds</div></div>
+        <div className="dr-u sec"><div className="dr-n" suppressHydrationWarning>{pad(c.s)}</div><div className="dr-l">SE · Sec</div></div>
       </div>
-      <div className="dr-when">Counting to {m.when}{m.estimate && <span className="est">Target date</span>}</div>
+      <div className="dr-when">About {Math.round(c.d/365.25*10)/10} years · counting to {m.when}{m.estimate && <span className="est">Target date</span>}</div>
 
       <div className="dr-rail" role="tablist">
         <div className="dr-fill" style={{ width: `${fillPct}%` }} />

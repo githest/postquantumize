@@ -90,7 +90,7 @@ export default function LogoLab() {
       <style>{CSS}</style>
       <div style={{ fontSize: 10, letterSpacing: "0.24em", textTransform: "uppercase", color: "var(--text-dim)" }}>// Private review page · not indexed</div>
       <h1>Logo lab</h1>
-      <p style={{ maxWidth: 640, lineHeight: 1.8, fontSize: 12.5 }}>Four directions for the postquantumize logo, each shown large, in the header, at favicon sizes and on a dark background (X banner, share images). Option 1 is in the site header on this preview.</p>
+      <p style={{ maxWidth: 640, lineHeight: 1.8, fontSize: 12.5 }}>Four directions for the postquantumize logo, each shown large, in the header, at favicon sizes and on a dark background (X banner, share images). Option 1 (the mark alone) is in the site header on this preview.</p>
       <div className="ll-grid">
         <Card n={1} name="Ket mark |pq⟩" pick
           big={<div style={{ display: "flex", alignItems: "center", gap: 18 }}><KetMark size={54} /><Wordmark size={38} /></div>}
