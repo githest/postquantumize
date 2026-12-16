@@ -1,3 +1,4 @@
+// Lab Report style (v2): new file content gives the preview a new URL, so X and others fetch it fresh.
 import { threatImage, SHARE_SIZE } from "@/lib/share-images";
 import { getLiveQTI } from "@/lib/qti-live";
 
