@@ -3,7 +3,7 @@ import { getLiveQTI } from "@/lib/qti-live";
 
 export const size = SHARE_SIZE;
 export const contentType = "image/png";
-export const alt = "Is your wallet exposed to quantum computers? Free check at postquantumize.com, plus today's Quantum Threat Index";
+export const alt = "Live countdown to Google's post-quantum deadline and today's Quantum Threat Index. Is your crypto wallet quantum safe? postquantumize.com";
 export const revalidate = 3600;
 
 export default async function Image() {

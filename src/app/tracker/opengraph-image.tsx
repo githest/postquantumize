@@ -1,3 +1,4 @@
+// Lab Report style (v2): new file content gives the preview a new URL, so X and others fetch it fresh.
 import { trackerImage, SHARE_SIZE } from "@/lib/share-images";
 
 export const size = SHARE_SIZE;
