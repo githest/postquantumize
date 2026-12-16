@@ -20,10 +20,11 @@ export function Wordmark({ size = 21 }: { size?: number }) {
 }
 
 export default function Logo({ size = 21, href = "/" }: { size?: number; href?: string }) {
-  // The ket mark alone is the logo. The name lives in the page title and alt text, not next to the mark.
+  // The ket mark is the logo. The name sits underneath as a quiet caption, not part of the mark.
   return (
-    <a href={href} aria-label="postquantumize home" title="postquantumize" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
+    <a href={href} aria-label="postquantumize home" style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-start", gap: Math.round(size * 0.22), textDecoration: "none" }}>
       <KetMark size={Math.round(size * 1.6)} />
+      <span style={{ fontFamily: "var(--font-mono, 'IBM Plex Mono', monospace)", fontSize: Math.max(8.5, size * 0.44), letterSpacing: "0.16em", color: "var(--text-dim, #6e685c)", lineHeight: 1, paddingLeft: 1 }}>postquantumize</span>
     </a>
   );
 }
