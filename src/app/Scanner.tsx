@@ -10,18 +10,7 @@ import { GUIDES } from "@/lib/guides";
 import LiveGauge from "@/components/LiveGauge";
 import { stageOf, type StageKey } from "@/lib/stages";
 
-const LEGEND: StageKey[] = ["none", "research", "spec", "devnet", "testnet", "optin", "default"];
-const pad2 = (n: number) => String(n).padStart(2, "0");
 
-function countdownFrom(now: number) {
-  const diff = Math.max(0, new Date("2029-01-01T00:00:00Z").getTime() - now);
-  return {
-    days:  Math.floor(diff / 86400000),
-    hours: Math.floor((diff % 86400000) / 3600000),
-    mins:  Math.floor((diff % 3600000) / 60000),
-    secs:  Math.floor((diff % 60000) / 1000),
-  };
-}
 
 const STYLE = `
   @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;500;600;700;800&display=swap');
@@ -394,7 +383,6 @@ const STYLE = `
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
 import { EVM_NETWORKS } from "@/lib/scan-networks";
-const CHAIN_LINKS: [string, string][] = [["bitcoin","Bitcoin"],["ethereum","Ethereum"],["solana","Solana"],["bnb-chain","BNB Chain"],["sui","Sui"],["aptos","Aptos"],["algorand","Algorand"],["near","NEAR"]];
 const EVM_COUNT = EVM_NETWORKS.length;
 
 const SAMPLES: Record<string, {label:string; addr:string}[]> = {
@@ -551,8 +539,6 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
   const [copied, setCopied] = useState(false);
   const [news,    setNews]    = useState<any[]>(hasInitial ? initialNews : FALLBACK_RESOURCES);
   const [newsUpdated, setNewsUpdated] = useState<string>(hasInitial ? initialUpdated : "");
-  // Start from the server's render time so the first paint shows real numbers, not zeros.
-  const [countdown, setCountdown] = useState(() => countdownFrom(renderedAt));
 
   // Links like /?chain=BTC (from the chain pages) preselect the network.
   // Tell the floating Check button a scan has happened, so it can step aside.
@@ -561,13 +547,6 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
   useEffect(() => {
     const c = new URLSearchParams(window.location.search).get("chain")?.toUpperCase();
     if (c === "BTC" || c === "SOL" || c === "ETH") setChain(c);
-  }, []);
-
-  useEffect(() => {
-    const tick = () => setCountdown(countdownFrom(Date.now()));
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
   }, []);
 
   useEffect(() => {
@@ -713,6 +692,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
             <nav className="topbar-nav">
               <a href="/tracker">PQ Map</a>
               <a href="/threat-index">Threat Index</a>
+              <a href="/quantum-safe">Chains</a>
               <a href="/guides">Guides</a>
               <a href="/acquire" className="nav-sale">For sale</a>
             </nav>

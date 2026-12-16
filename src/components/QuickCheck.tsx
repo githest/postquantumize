@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 // Floating "Check your wallet" button. Bottom bar on phones, small pill on desktop.
 // Shows only when the wallet checker is not on screen, hides while typing and after a scan.
 // On chain pages it carries the chain along (taken from the page's own "check a wallet" link).
-const HIDE_ON = ["/embed", "/acquire", "/logo-lab"];
+const HIDE_ON = ["/embed", "/acquire"];
 
 export default function QuickCheck() {
   const path = usePathname() || "/";
