@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import SiteAnalytics from "@/components/SiteAnalytics";
+import QuickCheck from "@/components/QuickCheck";
 
 export const metadata: Metadata = {
   title: "postquantumize.com | Quantum Vulnerability Checker",
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body style={{ margin: 0, padding: 0, background: "#f3efe6" }}>
         {children}
+        <QuickCheck />
         <SiteAnalytics />
       </body>
     </html>

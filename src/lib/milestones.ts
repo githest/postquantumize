@@ -6,6 +6,8 @@ export type Milestone = {
   date: string;          // ISO date the counter counts to (midnight UTC)
   when: string;          // how the date is shown
   short: string;         // label on the rail
+  rail: string;          // short date on the rail
+  line: string;          // one-line summary under the counter
   title: string;         // label above the counter
   estimate?: boolean;    // date is a target, not fixed
   what: string;          // what happens on that date
@@ -15,6 +17,8 @@ export type Milestone = {
 export const MILESTONES: Milestone[] = [
   {
     key: "cnsa",
+    rail: "Jan 2027",
+    line: "New equipment bought for US national security systems is expected to support CNSA 2.0 post-quantum algorithms.",
     date: "2027-01-01",
     when: "Jan 1, 2027",
     short: "CNSA 2.0",
@@ -24,6 +28,8 @@ export const MILESTONES: Milestone[] = [
   },
   {
     key: "hegota",
+    rail: "Q1 2027",
+    line: "Ethereum's next upgrade is planned to let accounts switch to post-quantum keys and keep the same address. The date is not final.",
     date: "2027-03-31",
     when: "Q1 2027",
     short: "Hegotá",
@@ -37,6 +43,8 @@ export const MILESTONES: Milestone[] = [
   },
   {
     key: "google",
+    rail: "Dec 2029",
+    line: "Google aims to finish moving its own systems to post-quantum cryptography, the same target Ethereum's roadmap sets for its base layer.",
     date: "2029-12-31",
     when: "Dec 31, 2029",
     short: "Google 2029",
@@ -49,6 +57,8 @@ export const MILESTONES: Milestone[] = [
   },
   {
     key: "nist",
+    rail: "Dec 2030",
+    line: "NIST plans to deprecate RSA and the elliptic-curve signatures most wallets use, and disallow them after 2035.",
     date: "2030-12-31",
     when: "Dec 31, 2030",
     short: "NIST 2030",

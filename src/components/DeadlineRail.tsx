@@ -1,8 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { MILESTONES, DEFAULT_MILESTONE } from "@/lib/milestones";
-
-type Tile = { name: string; slug: string | null; a: string };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 function left(target: number, now: number) {
@@ -15,58 +13,50 @@ function left(target: number, now: number) {
   };
 }
 
+// The homepage hero: a dark "instrument" panel with the live countdown, the deadline rail,
+// and (as children) the wallet checker. The panel re-maps the colour variables so anything
+// inside it, including the scanner form, switches to the dark palette on its own.
 const CSS = `
-.dr { margin:-6px 0 50px; }
-.dr-k { font-size:10px; letter-spacing:0.26em; text-transform:uppercase; color:var(--text-dim); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.dr-k b { color:var(--accent); font-weight:500; }
-.dr-title { font-family:var(--font-display); font-weight:600; font-size:clamp(20px,2.6vw,30px); color:var(--ink); margin:10px 0 4px; letter-spacing:-0.01em; }
-.dr-title em { color:var(--accent); }
-.dr-digits { display:flex; align-items:flex-start; gap:clamp(4px,1.4vw,22px); margin:10px 0 6px; flex-wrap:nowrap; }
-.dr-u { display:flex; flex-direction:column; }
-.dr-n { font-family:var(--font-display); font-weight:700; font-size:clamp(38px,11.5vw,150px); line-height:0.92; color:var(--ink); letter-spacing:-0.04em; font-variant-numeric:tabular-nums lining-nums; }
-.dr-u.sec .dr-n { color:var(--accent); }
-.dr-l { font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-dim); margin-top:8px; }
-.dr-sep { font-family:var(--font-display); font-weight:700; font-size:clamp(30px,9vw,120px); color:var(--border2); line-height:0.92; }
-.dr-when { font-size:11px; color:var(--text-dim); margin-bottom:26px; }
-.dr-when .est { color:var(--amber); border:1px solid currentColor; padding:1px 6px; margin-left:8px; font-size:9px; letter-spacing:0.18em; text-transform:uppercase; }
-.dr-rail { position:relative; display:grid; grid-template-columns:repeat(5,1fr); margin:0 0 0; }
-.dr-rail::before { content:''; position:absolute; left:10%; right:10%; top:9px; height:2px; background:var(--border2); }
-.dr-fill { position:absolute; left:10%; top:9px; height:2px; background:var(--ink); transition:width .35s ease; }
-.dr-stop { position:relative; background:none; border:none; padding:0 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:10px; font-family:var(--font-mono); color:var(--text-dim); text-align:center; }
-.dr-stop:disabled { cursor:default; }
-.dr-dot { width:20px; height:20px; border-radius:50%; background:var(--bg); border:2px solid var(--border2); transition:all .2s; }
-.dr-stop:hover:not(:disabled) .dr-dot { border-color:var(--ink); }
-.dr-stop.on .dr-dot { background:var(--accent); border-color:var(--accent); box-shadow:0 0 0 5px rgba(194,65,12,0.14); }
-.dr-stop.past .dr-dot { background:var(--ink); border-color:var(--ink); }
-.dr-sn { font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text); }
-.dr-stop.on .dr-sn { color:var(--accent); font-weight:600; }
-.dr-sd { font-size:10px; color:var(--text-dim); }
-.dr-card { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:0; margin-top:24px; border:1px solid var(--border); background:var(--surface); }
-.dr-what { padding:20px 22px; border-right:1px solid var(--border); }
-.dr-ck { font-size:9px; letter-spacing:0.24em; text-transform:uppercase; color:var(--text-dim); margin-bottom:8px; }
-.dr-wt { font-family:var(--font-display); font-size:17px; line-height:1.55; color:var(--ink); }
-.dr-side { padding:20px 22px; display:flex; flex-direction:column; gap:14px; }
-.dr-ready b { font-family:var(--font-display); font-size:26px; color:var(--ink); font-weight:700; }
-.dr-ready span { font-size:11px; color:var(--text-dim); margin-left:6px; }
-.dr-bar { height:6px; background:var(--surface2); margin-top:8px; }
-.dr-bar i { display:block; height:100%; background:var(--green); }
-.dr-names { font-size:10.5px; color:var(--text-dim); margin-top:6px; line-height:1.6; }
-.dr-names a { color:var(--text); text-decoration:underline; text-underline-offset:2px; }
-.dr-links { display:flex; flex-direction:column; gap:6px; }
-.dr-links a { font-size:11px; letter-spacing:0.06em; color:var(--ink); text-decoration:none; border-bottom:1px solid var(--border); padding-bottom:6px; }
-.dr-links a:hover { color:var(--accent); }
-.dr-cta { display:inline-flex; align-items:center; gap:10px; margin-top:22px; padding:13px 20px; background:var(--ink); color:#fbf9f3; border:none; font-family:var(--font-mono); font-size:11px; letter-spacing:0.18em; text-transform:uppercase; cursor:pointer; }
-.dr-cta:hover { background:var(--accent); }
-@media(max-width:760px) {
-  .dr-card { grid-template-columns:minmax(0,1fr); }
-  .dr-what { border-right:none; border-bottom:1px solid var(--border); }
-  .dr-l { font-size:8.5px; letter-spacing:0.12em; }
-  .dr-sn { font-size:9px; letter-spacing:0.04em; }
-  .dr-sd { font-size:9px; }
+.hp { --bg:#141310; --surface:#1c1a16; --surface2:#26231e; --border:#34302a; --border2:#4d473d;
+      --text:#d8d2c4; --text-dim:#9a9384; --ink:#f6f2e8; --green:#5cc08d; --green-dim:#4aa679; --green-muted:#1b2a21;
+      --amber:#e3a63f; --red:#f0614f; --hot:#ff7a45;
+      position:relative; background:var(--bg); color:var(--text); border-top:3px solid var(--accent);
+      padding:clamp(22px,4vw,44px) clamp(18px,4vw,48px) clamp(24px,4vw,40px); margin:0 0 64px; }
+.hp-k { font-size:10px; letter-spacing:0.24em; text-transform:uppercase; color:var(--text-dim); display:flex; align-items:center; gap:8px; }
+.hp-title { font-family:var(--font-display); font-weight:500; font-style:italic; font-size:clamp(20px,2.4vw,28px); color:var(--hot); margin:10px 0 0; letter-spacing:-0.01em; line-height:1.2; }
+.hp-digits { display:flex; align-items:flex-start; gap:clamp(6px,1.6vw,26px); margin:clamp(14px,2vw,22px) 0 0; }
+.hp-u { display:flex; flex-direction:column; align-items:center; }
+.hp-n { font-family:var(--font-display); font-weight:600; font-size:clamp(46px,11vw,136px); line-height:0.9; color:var(--ink); letter-spacing:-0.035em; font-variant-numeric:tabular-nums lining-nums; }
+.hp-u.sec .hp-n { color:var(--hot); }
+.hp-l { font-size:10px; letter-spacing:0.28em; text-transform:uppercase; color:var(--text-dim); margin-top:12px; padding-left:0.28em; }
+.hp-sep { font-family:var(--font-display); font-weight:400; font-size:clamp(34px,8vw,100px); line-height:0.9; color:var(--border2); }
+.hp-sub { font-size:11px; color:var(--text-dim); margin-top:14px; }
+.hp-sub .est { color:var(--amber); border:1px solid currentColor; padding:1px 6px; margin-left:8px; font-size:9px; letter-spacing:0.16em; text-transform:uppercase; }
+.hp-rail { position:relative; display:grid; grid-template-columns:repeat(5,1fr); margin:30px 0 0; }
+.hp-rail::before { content:''; position:absolute; left:10%; right:10%; top:7px; height:1px; background:var(--border2); }
+.hp-fill { position:absolute; left:10%; top:6.5px; height:2px; background:var(--ink); transition:width .35s ease; }
+.hp-stop { position:relative; background:none; border:none; padding:0 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:9px; font-family:var(--font-mono); color:var(--text-dim); }
+.hp-stop:disabled { cursor:default; }
+.hp-dot { width:15px; height:15px; border-radius:50%; background:var(--bg); border:1.5px solid var(--border2); transition:all .2s; }
+.hp-stop:hover:not(:disabled) .hp-dot { border-color:var(--ink); }
+.hp-stop.today .hp-dot { background:var(--ink); border-color:var(--ink); }
+.hp-stop.on .hp-dot { background:var(--hot); border-color:var(--hot); box-shadow:0 0 0 5px rgba(255,122,69,0.18); }
+.hp-sn { font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; color:var(--text); white-space:nowrap; }
+.hp-stop.on .hp-sn { color:var(--hot); }
+.hp-sd { font-size:10px; color:var(--text-dim); white-space:nowrap; }
+.hp-note { margin:22px 0 0; padding:16px 0 0; border-top:1px solid var(--border); font-family:var(--font-display); font-size:clamp(15px,1.6vw,18px); line-height:1.55; color:var(--text); max-width:820px; }
+.hp-note a { font-family:var(--font-mono); font-size:11px; letter-spacing:0.06em; color:var(--ink); text-decoration:none; border-bottom:1px solid var(--border2); margin-left:8px; white-space:nowrap; }
+.hp-note a:hover { color:var(--hot); border-color:var(--hot); }
+.hp-check { margin-top:30px; padding-top:28px; border-top:1px solid var(--border); }
+@media(max-width:600px) {
+  .hp-l { font-size:8.5px; letter-spacing:0.18em; margin-top:8px; }
+  .hp-sn { font-size:8.5px; letter-spacing:0.04em; }
+  .hp-sd { font-size:8.5px; }
+  .hp-rail { margin-top:24px; }
 }
 `;
 
-export default function DeadlineRail({ renderedAt, grid }: { renderedAt: number; grid: Tile[] }) {
+export default function DeadlineRail({ renderedAt, children }: { renderedAt: number; children?: ReactNode }) {
   const [sel, setSel] = useState(DEFAULT_MILESTONE);
   const [now, setNow] = useState(renderedAt);
   useEffect(() => {
@@ -79,67 +69,42 @@ export default function DeadlineRail({ renderedAt, grid }: { renderedAt: number;
   const idx = MILESTONES.findIndex(m => m.key === sel);
   const m = MILESTONES[idx];
   const c = left(Date.parse(m.date), now);
-  const ready = grid.filter(g => g.a === "optin" || g.a === "default");
-  // Rail has 5 slots: Today + 4 milestones. Fill runs from Today's dot to the selected one.
-  const fillPct = (idx + 1) * 20;
-
-  const goScan = () => {
-    const el = document.getElementById("wallet");
-    el?.scrollIntoView({ behavior: "smooth", block: "center" });
-    setTimeout(() => (el as HTMLInputElement | null)?.focus({ preventScroll: true }), 450);
-  };
+  const years = Math.round((c.d / 365.25) * 10) / 10;
 
   return (
-    <section className="dr" aria-label="Post-quantum deadline countdown">
+    <section className="hp" aria-label="Post-quantum deadline countdown and wallet checker">
       <style>{CSS}</style>
-      <div className="dr-k"><span className="live-dot" />Live countdown · <b>pick a deadline below</b></div>
-      <div className="dr-title">Time left until <em>{m.title}</em></div>
-      <div className="dr-digits" suppressHydrationWarning>
-        <div className="dr-u"><div className="dr-n" suppressHydrationWarning>{c.d}</div><div className="dr-l">DD · Days</div></div>
-        <div className="dr-sep">:</div>
-        <div className="dr-u"><div className="dr-n" suppressHydrationWarning>{pad(c.h)}</div><div className="dr-l">HR · Hours</div></div>
-        <div className="dr-sep">:</div>
-        <div className="dr-u"><div className="dr-n" suppressHydrationWarning>{pad(c.m)}</div><div className="dr-l">MN · Min</div></div>
-        <div className="dr-sep">:</div>
-        <div className="dr-u sec"><div className="dr-n" suppressHydrationWarning>{pad(c.s)}</div><div className="dr-l">SE · Sec</div></div>
-      </div>
-      <div className="dr-when">About {Math.round(c.d/365.25*10)/10} years · counting to {m.when}{m.estimate && <span className="est">Target date</span>}</div>
+      <div className="hp-k"><span className="live-dot" />Live · time left until</div>
+      <div className="hp-title">{m.title.charAt(0).toUpperCase() + m.title.slice(1)}</div>
 
-      <div className="dr-rail" role="tablist">
-        <div className="dr-fill" style={{ width: `${fillPct}%` }} />
-        <button className="dr-stop past" disabled><span className="dr-dot" /><span className="dr-sn">Today</span><span className="dr-sd">Scan now</span></button>
+      <div className="hp-digits" role="timer" aria-live="off">
+        <div className="hp-u"><div className="hp-n" suppressHydrationWarning>{c.d}</div><div className="hp-l">Days</div></div>
+        <div className="hp-sep">:</div>
+        <div className="hp-u"><div className="hp-n" suppressHydrationWarning>{pad(c.h)}</div><div className="hp-l">Hours</div></div>
+        <div className="hp-sep">:</div>
+        <div className="hp-u"><div className="hp-n" suppressHydrationWarning>{pad(c.m)}</div><div className="hp-l">Min</div></div>
+        <div className="hp-sep">:</div>
+        <div className="hp-u sec"><div className="hp-n" suppressHydrationWarning>{pad(c.s)}</div><div className="hp-l">Sec</div></div>
+      </div>
+      <div className="hp-sub" suppressHydrationWarning>
+        {years >= 1 ? `About ${years} years · ` : ""}{m.when}{m.estimate && <span className="est">Target date</span>}
+      </div>
+
+      <div className="hp-rail" role="tablist" aria-label="Pick a deadline">
+        <div className="hp-fill" style={{ width: `${(idx + 1) * 20}%` }} />
+        <button className="hp-stop today" disabled><span className="hp-dot" /><span className="hp-sn">Today</span><span className="hp-sd">Now</span></button>
         {MILESTONES.map(x => (
-          <button key={x.key} role="tab" aria-selected={x.key === sel} className={`dr-stop ${x.key === sel ? "on" : ""}`} onClick={() => setSel(x.key)}>
-            <span className="dr-dot" />
-            <span className="dr-sn">{x.short}</span>
-            <span className="dr-sd">{x.when}</span>
+          <button key={x.key} role="tab" aria-selected={x.key === sel} className={`hp-stop ${x.key === sel ? "on" : ""}`} onClick={() => setSel(x.key)}>
+            <span className="hp-dot" />
+            <span className="hp-sn">{x.short}</span>
+            <span className="hp-sd">{x.rail}</span>
           </button>
         ))}
       </div>
 
-      <div className="dr-card">
-        <div className="dr-what">
-          <div className="dr-ck">What happens {m.estimate ? "then" : `on ${m.when}`}</div>
-          <div className="dr-wt">{m.what}</div>
-        </div>
-        <div className="dr-side">
-          <div>
-            <div className="dr-ck">Ready today</div>
-            <div className="dr-ready"><b>{ready.length} of {grid.length}</b><span>chains let holders use post-quantum keys on mainnet</span></div>
-            <div className="dr-bar"><i style={{ width: `${Math.round(ready.length / Math.max(1, grid.length) * 100)}%` }} /></div>
-            <div className="dr-names">
-              {ready.map((r, i) => (
-                <span key={r.name}>{i > 0 && ", "}{r.slug ? <a href={`/quantum-safe/${r.slug}`}>{r.name}</a> : r.name}</span>
-              ))}
-            </div>
-          </div>
-          <div className="dr-links">
-            {m.links.map(l => <a key={l.href} href={l.href}>{l.label} →</a>)}
-          </div>
-        </div>
-      </div>
+      <p className="hp-note">{m.line}<a href={m.links[0].href}>{m.links[0].label} →</a></p>
 
-      <button className="dr-cta" onClick={goScan}>Check if your wallet is exposed ↓</button>
+      {children && <div className="hp-check">{children}</div>}
     </section>
   );
 }

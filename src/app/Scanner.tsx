@@ -6,6 +6,7 @@ import { fixSteps } from "@/lib/fix-steps";
 import { coreScore } from "@/lib/wallet-score";
 import Logo from "@/components/Logo";
 import DeadlineRail from "@/components/DeadlineRail";
+import { GUIDES } from "@/lib/guides";
 import LiveGauge from "@/components/LiveGauge";
 import { stageOf, type StageKey } from "@/lib/stages";
 
@@ -240,10 +241,10 @@ const STYLE = `
   .share-note { font-size:10px; color:var(--text-dim); line-height:1.7; margin-top:10px; }
 
   /* ── METHODOLOGY ── */
-  .method { border:1px solid var(--border); background:var(--surface); margin-top:28px; }
+  .method { border:1px solid var(--border); background:var(--surface); margin-top:64px; scroll-margin-top:24px; }
   .method summary { cursor:pointer; padding:12px 18px; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); list-style:none; }
   .method summary::-webkit-details-marker { display:none; }
-  .method summary::before { content:'+ '; color:var(--green-dim); }
+  .method summary::before { content:'+ '; color:var(--accent); }
   .method[open] summary::before { content:'- '; }
   .method summary:hover { color:var(--green); }
   .method-body { padding:4px 18px 18px; font-size:11px; line-height:1.8; color:var(--text); }
@@ -317,13 +318,13 @@ const STYLE = `
   .dial-go:hover { background:#e7e0d2; }
 
   /* ── PQ GRID ── */
-  .pqgrid { margin-top:64px; }
+  .pqgrid { margin-top:0; }
   .pqgrid-head { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
   .pqgrid-k { font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:var(--text-dim); margin-bottom:8px; }
-  .pqgrid-t { font-family:var(--font-display); font-weight:800; font-size:clamp(22px,3vw,32px); color:#141310; letter-spacing:-0.01em; line-height:1.1; }
-  .pqgrid-head a { font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--green); text-decoration:none; white-space:nowrap; }
+  .pqgrid-t { font-family:var(--font-display); font-weight:700; font-size:clamp(22px,3vw,32px); color:#141310; letter-spacing:-0.01em; line-height:1.1; }
+  .pqgrid-head a { font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--accent); text-decoration:none; white-space:nowrap; }
   .pqgrid-tiles { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
-  .tile { position:relative; display:flex; flex-direction:column; justify-content:space-between; min-height:96px; padding:12px 12px 10px; border:1px solid var(--border); border-top-width:3px; text-decoration:none; transition:transform .15s, border-color .15s; }
+  .tile { position:relative; display:flex; flex-direction:column; justify-content:space-between; min-height:76px; padding:12px 12px 10px; border:1px solid var(--border); border-top-width:3px; text-decoration:none; transition:transform .15s, border-color .15s; }
   a.tile:hover { transform:translateY(-2px); }
   .tile-n { font-family:var(--font-display); font-weight:800; font-size:14px; color:#141310; line-height:1.15; }
   .tile-s { font-size:9px; letter-spacing:0.14em; text-transform:uppercase; margin-top:6px; }
@@ -334,7 +335,61 @@ const STYLE = `
   .pqgrid-note { font-size:9.5px; color:var(--text-dim); margin-top:8px; }
   .hero-main, .hero-side { min-width:0; }
   @media(max-width:960px) { .res-grid{grid-template-columns:1fr 1fr;} .hero{grid-template-columns:minmax(0,1fr); gap:28px;} .hero-side{position:static;} .pqgrid-tiles{grid-template-columns:repeat(4,1fr);} }
-  @media(max-width:520px) { .res-grid{grid-template-columns:1fr;} .tile{min-height:74px;} .pqgrid-tiles{grid-template-columns:repeat(2,1fr);} .facts{grid-template-columns:1fr 1fr;} .acq-t{display:none;} }
+  @media(max-width:520px) { .res-grid{grid-template-columns:1fr;} .tile{min-height:64px;} .pqgrid-tiles{grid-template-columns:repeat(3,1fr);} .facts{grid-template-columns:1fr 1fr;} .acq-t{display:none;} }
+  /* ── v2 homepage ── */
+  .wrapper { padding-top:8px; }
+  .topbar-nav a.nav-sale { color:var(--accent); }
+  .ck-h { font-family:var(--font-display); font-weight:600; font-size:clamp(24px,3vw,34px); color:var(--ink); letter-spacing:-0.015em; line-height:1.15; }
+  .ck-sub { font-size:12px; line-height:1.7; color:var(--text-dim); margin:8px 0 18px; max-width:620px; }
+  .ck-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; }
+  .hp .input-row { background:var(--surface); border-color:var(--border2); }
+  .hp .input-row:focus-within { border-color:var(--hot); }
+  .hp .addr-input { color:var(--ink); font-size:13px; padding:15px 14px; caret-color:var(--hot); }
+  .hp .chain-sel { background:var(--surface); color:var(--text); border-left-color:var(--border2); }
+  .hp .chain-sel option { background:#1c1a16; color:#d8d2c4; }
+  .hp .check-btn { margin:0; width:auto; padding:0 28px; background:var(--hot); border:1px solid var(--hot); color:#141310; font-weight:600; letter-spacing:0.16em; }
+  .hp .check-btn:hover:not(:disabled) { background:var(--ink); border-color:var(--ink); }
+  .hp .check-btn:disabled { opacity:1; background:var(--surface2); border-color:var(--border2); color:var(--text-dim); }
+  .hp .check-btn.run:disabled { background:var(--hot); color:#141310; }
+  .ck-meta { display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; margin-top:12px; }
+  .ck-meta .samples { margin:0; }
+  .ck-meta .scan-count { margin:0; }
+  .hp .sample-pill:hover { border-color:var(--hot); color:var(--ink); }
+  .ck-how { margin-left:auto; font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); text-decoration:none; border-bottom:1px solid var(--border2); }
+  .ck-how:hover { color:var(--ink); }
+  .scan-panel, .err-box, .result { margin-top:-40px; margin-bottom:64px; }
+  .sec-k { font-size:10px; letter-spacing:0.24em; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px; }
+  .stand { margin-bottom:72px; }
+  .stand-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); }
+  .stand-c { background:var(--surface); padding:24px 24px 20px; text-decoration:none; display:flex; flex-direction:column; gap:10px; transition:background .2s; }
+  .stand-c:hover { background:#fff; }
+  .stand-g { width:190px; max-width:100%; margin:-6px 0 -4px; }
+  .stand-g svg { width:100%; height:auto; display:block; }
+  .stand-n { font-family:var(--font-display); font-weight:600; font-size:clamp(40px,4.4vw,56px); line-height:1; color:var(--ink); letter-spacing:-0.03em; }
+  .stand-l { font-size:12px; line-height:1.65; color:var(--text); flex:1; }
+  .stand-l b { font-family:var(--font-display); font-size:16px; }
+  .stand-go { font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); }
+  .next { margin-top:72px; }
+  .next-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+  .next-c { border-top:2px solid var(--ink); padding-top:14px; text-decoration:none; display:flex; flex-direction:column; gap:8px; }
+  .next-c:hover .next-t { color:var(--accent); }
+  .next-d { font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); }
+  .next-t { font-family:var(--font-display); font-weight:600; font-size:20px; line-height:1.25; color:var(--ink); transition:color .2s; }
+  .next-b { font-size:11.5px; line-height:1.7; color:var(--text); flex:1; }
+  .footer-sale { font-size:10px; letter-spacing:0.1em; color:var(--accent); text-decoration:none; }
+  @media(max-width:860px) {
+    .stand-row, .next-row { grid-template-columns:minmax(0,1fr); }
+    .stand-c { padding:20px; }
+  }
+  @media(max-width:600px) {
+    .ck-row { grid-template-columns:minmax(0,1fr); }
+    .hp .check-btn { padding:15px; width:100%; }
+    .ck-how { margin-left:0; }
+    .scan-panel, .err-box, .result { margin-top:-48px; }
+    .tile { padding:10px 9px 8px; }
+    .tile-n { font-size:13px; }
+    .tile-s { font-size:7.5px; letter-spacing:0.08em; }
+  }
 `;
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
@@ -500,6 +555,9 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
   const [countdown, setCountdown] = useState(() => countdownFrom(renderedAt));
 
   // Links like /?chain=BTC (from the chain pages) preselect the network.
+  // Tell the floating Check button a scan has happened, so it can step aside.
+  useEffect(() => { if (result) window.dispatchEvent(new Event("pq:scanned")); }, [result]);
+
   useEffect(() => {
     const c = new URLSearchParams(window.location.search).get("chain")?.toUpperCase();
     if (c === "BTC" || c === "SOL" || c === "ETH") setChain(c);
@@ -648,13 +706,6 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
       <div className="scanline"/><div className="noise"/>
       <div className="wrapper">
 
-        {/* ── ACQUISITION BAR ── */}
-        <a className="acq-bar" href="/acquire">
-          <span className="acq-k">For acquisition</span>
-          <span className="acq-t">postquantumize.com is for sale: domain, live product, codebase, data and brand.</span>
-          <span className="acq-go">Enquire →</span>
-        </a>
-
         {/* ── TOPBAR ── */}
         <div className="topbar">
           <Logo size={22} />
@@ -663,31 +714,17 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
               <a href="/tracker">PQ Map</a>
               <a href="/threat-index">Threat Index</a>
               <a href="/guides">Guides</a>
+              <a href="/acquire" className="nav-sale">For sale</a>
             </nav>
-            <span className="topbar-tag">
-              <span className="live-dot"/>live · v1.2
-            </span>
           </div>
         </div>
 
-        {/* ── DEADLINE COUNTDOWN HERO ── */}
-        <DeadlineRail renderedAt={renderedAt} grid={grid} />
-
-        <div className="hero">
-        <div className="hero-main">
-        {/* ── HEADER ── */}
-        <header style={{marginBottom:"28px"}}>
-          <h1 className="site-title">Quantum<br/><span>Vulnerability</span><br/>Checker</h1>
-          <p className="site-sub">
-            Paste any Ethereum, Bitcoin or Solana wallet. We pull live on-chain data server-side to determine if your public key is exposed and calculate a real quantum risk score.
-          </p>
-        </header>
-
-        {/* ── INPUT ── */}
-        <div>
-          <label className="input-label">Wallet Address</label>
-          <div className="input-row">
-            <span className="addr-prefix">ADDR://</span>
+        {/* ── HERO: COUNTDOWN + CHECKER ── */}
+        <DeadlineRail renderedAt={renderedAt}>
+          <h1 className="ck-h">Is your crypto wallet quantum safe?</h1>
+          <p className="ck-sub">Paste an Ethereum, Bitcoin or Solana address. We check whether its public key is already visible on-chain. Free, nothing stored.</p>
+          <div className="ck-row">
+            <div className="input-row">
             <input
               id="wallet"
               className="addr-input"
@@ -707,7 +744,12 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
               <option value="BTC">BTC</option>
               <option value="SOL">SOL</option>
             </select>
+            </div>
+            <button className={`check-btn ${isRunning?"run":""}`} onClick={scan} disabled={isRunning || !address.trim()}>
+              {isRunning ? "Scanning..." : "Check wallet"}
+            </button>
           </div>
+          <div className="ck-meta">
           <div className="samples">
             <span className="sample-label">Try:</span>
             {(SAMPLES[chain] || SAMPLES["ETH"]).map(s => (
@@ -717,27 +759,12 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
               </button>
             ))}
           </div>
-        </div>
-
-        {stats && (
-          <div className="scan-count">
-            <span className="live-dot"/>{formatCount(stats.total)} wallets checked
-            {stats.exposedPct !== null && <> · {stats.exposedPct}% had an exposed public key</>}
+            {stats && (
+              <span className="scan-count"><span className="live-dot"/>{formatCount(stats.total)} wallets checked</span>
+            )}
+            <a className="ck-how" href="#how" onClick={() => { const d = document.getElementById("how") as HTMLDetailsElement | null; if (d) d.open = true; }}>How scoring works</a>
           </div>
-        )}
-
-        <button className={`check-btn ${isRunning?"run":""}`} onClick={scan} disabled={isRunning || !address.trim()}>
-          {isRunning ? "Scanning Blockchain..." : "Run Quantum Risk Analysis"}
-        </button>
-
-        {/* ── ALERT ── */}
-        <div className="alert" style={{marginTop:"18px",marginBottom:"0"}}>
-          <span style={{flexShrink:0}}>⚡</span>
-          <span>
-            <strong>March 31, 2026:</strong> New research shows ECDLP-256 may break with under 500,000 physical qubits, a 20x reduction from prior estimates. Most crypto wallets use this exact curve.{" "}
-            <a href="https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/" target="_blank" rel="noreferrer">Read the paper →</a>
-          </span>
-        </div>
+        </DeadlineRail>
 
         {/* ── SCAN PANEL ── */}
         {showPanel && (
@@ -944,8 +971,76 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
           </div>
         )}
 
+        {/* ── WHERE THINGS STAND ── */}
+        <section className="stand">
+          <div className="sec-k">Where things stand · updated daily</div>
+          <div className="stand-row">
+            <a className="stand-c" href="/threat-index">
+              <div className="stand-g"><LiveGauge initialScore={qti.score}/></div>
+              <div className="stand-l"><b style={{color:qti.color}}>{qti.label}</b> on the Quantum Threat Index, our daily score of how exposed crypto is.</div>
+              <span className="stand-go">How the index works →</span>
+            </a>
+            {[facts[0], facts[1]].filter(Boolean).map((f, i) => (
+              <a className="stand-c" key={f.small} href={i === 0 ? "/guides/satoshi-coins-quantum" : "/threat-index"}>
+                <div className="stand-n">{f.big}</div>
+                <div className="stand-l">{f.small}</div>
+                <span className="stand-go">{i === 0 ? "Why Bitcoin is exposed →" : "Track the hardware →"}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* ── PQ MAP GRID ── */}
+        <section className="pqgrid">
+          <div className="pqgrid-head">
+            <div>
+              <div className="sec-k">The PQ Map · {grid.length} chains</div>
+              <h2 className="pqgrid-t">{grid.filter(g => g.a === "optin" || g.a === "default").length} of {grid.length} chains let you use post-quantum keys today</h2>
+            </div>
+            <a href="/tracker#stages">Open the PQ Map →</a>
+          </div>
+          <div className="pqgrid-tiles">
+            {grid.map(g => {
+              const s = stageOf(g.a);
+              const body = (
+                <>
+                  <div>
+                    <div className="tile-n">{g.name}</div>
+                    <div className="tile-s" style={{color: s.key === "none" ? "var(--text-dim)" : s.color}}>{s.label}</div>
+                  </div>
+                </>
+              );
+              const style = { borderTopColor: s.color, background: `${s.color}14` };
+              return g.slug
+                ? <a key={g.name} className="tile" href={`/quantum-safe/${g.slug}`} style={style}>{body}</a>
+                : <div key={g.name} className="tile" style={style}>{body}</div>;
+            })}
+          </div>
+        </section>
+
+        {/* ── READ NEXT ── */}
+        <section className="next">
+          <div className="pqgrid-head">
+            <div>
+              <div className="sec-k">Guides</div>
+              <h2 className="pqgrid-t">Read next</h2>
+            </div>
+            <a href="/guides">All guides →</a>
+          </div>
+          <div className="next-row">
+            {GUIDES.slice(0, 3).map(g => (
+              <a key={g.href} className="next-c" href={g.href}>
+                <div className="next-d">{g.date}</div>
+                <div className="next-t">{g.title}</div>
+                <div className="next-b">{g.blurb}</div>
+                <span className="stand-go">Read →</span>
+              </a>
+            ))}
+          </div>
+        </section>
+
         {/* ── METHODOLOGY ── */}
-        <details className="method">
+        <details className="method" id="how">
           <summary>How the score works · Privacy</summary>
           <div className="method-body">
             <p><strong>The core question is simple:</strong> can anyone see your public key on-chain? A quantum computer running Shor&apos;s algorithm needs the public key to work out the private key. If the key has never been published, there is nothing to attack yet.</p>
@@ -960,90 +1055,6 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
             <p className="method-privacy"><strong>Privacy:</strong> we don&apos;t store the addresses you check. We keep only anonymous counts (chain and risk level) to see how many scans run. Lookups go to public explorers (Etherscan, mempool.space, Helius) and, for names, to ENS or SNS resolvers.</p>
           </div>
         </details>
-        </div>
-
-        {/* ── LIVE SIDE PANEL ── */}
-        <aside className="hero-side">
-          <a className="dial-card" href="/threat-index">
-            <div className="dial-k"><span className="live-dot"/>Quantum Threat Index · live</div>
-            <div className="dial-g"><LiveGauge initialScore={qti.score}/></div>
-            <div className="dial-band" style={{color:qti.color}}>{qti.label}</div>
-            <div className="dial-txt">How exposed crypto is to future quantum computers, scored daily from five public signals.</div>
-          </a>
-          <div className="facts">
-            {facts.map(f => (
-              <div className="fact" key={f.small}><div className="fact-big">{f.big}</div><div className="fact-small">{f.small}</div></div>
-            ))}
-          </div>
-          <a className="dial-go" href="/threat-index">How the index works →</a>
-        </aside>
-        </div>
-
-        {/* ── PQ MAP GRID ── */}
-        <section className="pqgrid">
-          <div className="pqgrid-head">
-            <div>
-              <div className="pqgrid-k">// The PQ Map · {grid.length} chains</div>
-              <h2 className="pqgrid-t">Where every chain stands on post-quantum</h2>
-            </div>
-            <a href="/tracker#stages">Open the full map →</a>
-          </div>
-          <div className="pqgrid-tiles">
-            {grid.map(g => {
-              const s = stageOf(g.a);
-              const body = (
-                <>
-                  <div>
-                    <div className="tile-n">{g.name}</div>
-                    <div className="tile-s" style={{color: s.key === "none" ? "var(--text-dim)" : s.color}}>{s.label}</div>
-                  </div>
-                  <div className="tile-bars" title="Accounts · Consensus · Retiring old keys">
-                    {[g.a, g.c, g.r].map((k, i) => <i key={i} style={{background: stageOf(k).color}}/>)}
-                  </div>
-                </>
-              );
-              const style = { borderTopColor: s.color, background: `${s.color}14` };
-              return g.slug
-                ? <a key={g.name} className="tile" href={`/quantum-safe/${g.slug}`} style={style}>{body}</a>
-                : <div key={g.name} className="tile" style={style}>{body}</div>;
-            })}
-          </div>
-          <div className="pqgrid-legend">
-            {LEGEND.map(k => <span key={k}><i style={{background: stageOf(k).color}}/>{stageOf(k).label}</span>)}
-          </div>
-          <div className="pqgrid-note">Colour shows how far user accounts have moved. The three bars show accounts, consensus and retiring old keys.</div>
-        </section>
-
-        {/* ── RESOURCES ── */}
-        <div className="res-section">
-          <div className="res-eyebrow" style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:"8px"}}>
-            <span>// Post-Quantum Intelligence Hub</span>
-            {newsUpdated && (
-              <span suppressHydrationWarning style={{fontSize:"9px",color:"var(--text-dim)",letterSpacing:"0.1em"}}>
-                Updated {new Date(newsUpdated).toLocaleTimeString("en-US", {hour:"2-digit",minute:"2-digit"})}
-              </span>
-            )}
-          </div>
-          <div className="res-grid">
-            {news.map((r,i) => (
-              <a key={i} href={r.url} target="_blank" rel="noreferrer" className="res-card">
-                <span className={`res-tag ${r.tc}`}>{r.tag}</span>
-                <div className="res-title">{r.title}</div>
-                <div className="res-source">{r.src}</div>
-                <div className="res-arrow">Read →</div>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {/* ── FOOTER ── */}
-        <div className="chainlinks">
-          <div className="chainlinks-k">// Is it quantum safe?</div>
-          <div className="chainlinks-row">
-            {CHAIN_LINKS.map(([slug, name]) => <a key={slug} href={`/quantum-safe/${slug}`}>{name}</a>)}
-            <a href="/quantum-safe">All chains →</a>
-          </div>
-        </div>
 
         <footer className="footer">
           <span className="footer-note">
@@ -1053,9 +1064,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
             <a href="https://twitter.com/postquantumize" target="_blank" rel="noreferrer" style={{color:"var(--green-dim)"}}>@postquantumize</a>
             {" · "}Educational only. Not financial advice.
           </span>
-          <a href="/acquire" style={{fontSize:"10px",color:"var(--text-dim)",textDecoration:"none",letterSpacing:"0.1em",fontFamily:"var(--font-mono)",transition:"color 0.2s"}}>
-            Acquisition Enquiries →
-          </a>
+          <a href="/acquire" className="footer-sale">postquantumize.com is for sale · Enquire →</a>
         </footer>
       </div>
     </>
