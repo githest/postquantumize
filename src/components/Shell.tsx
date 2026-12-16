@@ -1,4 +1,5 @@
 import Logo from "@/components/Logo";
+import SiteNav, { type NavKey } from "@/components/SiteNav";
 import type { ReactNode } from "react";
 
 // Shared frame for the inner pages (PQ Map, Threat Index): fonts, colors, header, footer.
@@ -39,20 +40,14 @@ export const SHELL_CSS = `
   @media(max-width:600px) { .nav { gap:4px; flex-wrap:nowrap; } .nav a { padding:5px 5px; font-size:9.5px; letter-spacing:0.08em; white-space:nowrap; } .nav a + a::before { left:-3px; } }
 `;
 
-export default function Shell({ active, children }: { active?: "map" | "index" | "guide" | "chains"; children: ReactNode }) {
+export default function Shell({ active, children }: { active?: NavKey; children: ReactNode }) {
   return (
     <>
       <style>{SHELL_CSS}</style>
       <div className="wrap">
         <div className="top">
           <Logo size={20} />
-          <nav className="nav">
-            <a href="/tracker" className={active === "map" ? "on" : ""}>PQ Map</a>
-            <a href="/threat-index" className={active === "index" ? "on" : ""}>Threat Index</a>
-            <a href="/quantum-safe" className={active === "chains" ? "on" : ""}>Chains</a>
-            <a href="/guides" className={active === "guide" ? "on" : ""}>Guides</a>
-            <a href="/acquire" className="sale">For sale</a>
-          </nav>
+          <SiteNav active={active} />
         </div>
         {children}
         <div className="foot">

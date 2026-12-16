@@ -5,6 +5,7 @@ import { formatCount, type ScanStats } from "@/lib/stats-shared";
 import { fixSteps } from "@/lib/fix-steps";
 import { coreScore } from "@/lib/wallet-score";
 import Logo from "@/components/Logo";
+import SiteNav from "@/components/SiteNav";
 import DeadlineRail from "@/components/DeadlineRail";
 import { GUIDES } from "@/lib/guides";
 import LiveGauge from "@/components/LiveGauge";
@@ -694,13 +695,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
         <div className="topbar">
           <Logo size={22} />
           <div className="topbar-right">
-            <nav className="topbar-nav">
-              <a href="/tracker">PQ Map</a>
-              <a href="/threat-index">Threat Index</a>
-              <a href="/quantum-safe">Chains</a>
-              <a href="/guides">Guides</a>
-              <a href="/acquire" className="nav-sale">For sale</a>
-            </nav>
+            <SiteNav />
           </div>
         </div>
 

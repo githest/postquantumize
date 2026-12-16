@@ -1,3 +1,5 @@
+import Logo from "@/components/Logo";
+import SiteNav from "@/components/SiteNav";
 import type { Metadata } from "next";
 
 const META_TITLE = "Your first quantum-safe vault on Ethereum (testnet) | postquantumize.com";
@@ -21,7 +23,7 @@ const STYLE = `
   }
   body { background:var(--bg); color:var(--text); font-family:var(--font-mono); }
   .wrap { max-width:720px; margin:0 auto; padding:48px 24px 80px; }
-  .top { display:flex; justify-content:space-between; align-items:center; padding-bottom:20px; border-bottom:1px solid var(--border); margin-bottom:36px; }
+  .top { display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; align-items:center; padding-bottom:20px; border-bottom:1px solid var(--border); margin-bottom:36px; }
   .wm { font-family:var(--font-display); font-weight:700; font-size:18px; text-decoration:none; }
   .wm-post{color:var(--text-dim);} .wm-q{color:var(--green);} .wm-ize{color:#141310;}
   .back { font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); text-decoration:none; }
@@ -133,8 +135,8 @@ export default function Guide() {
       <style>{STYLE}</style>
       <div className="wrap">
         <div className="top">
-          <a href="/" className="wm"><span className="wm-post">post</span><span className="wm-q">quantum</span><span className="wm-ize">ize</span></a>
-          <a href="/" className="back">← Check a wallet</a>
+          <Logo size={20} />
+          <SiteNav active="guide" />
         </div>
 
         <div className="eyebrow">// Guide · Ethereum · Testnet</div>

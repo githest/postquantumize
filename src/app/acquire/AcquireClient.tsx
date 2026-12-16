@@ -1,5 +1,6 @@
 "use client";
 import Logo from "@/components/Logo";
+import SiteNav from "@/components/SiteNav";
 import LiveGauge from "@/components/LiveGauge";
 import { useEffect, useState } from "react";
 import { formatCount, type ScanStats } from "@/lib/stats-shared";
@@ -44,12 +45,7 @@ const CSS = `
 body { background:var(--bg); color:var(--text); font-family:var(--font-mono); }
 a { color:inherit; }
 .aq { max-width:1140px; margin:0 auto; padding:8px 24px 80px; }
-.aq-top { display:flex; justify-content:space-between; align-items:center; padding:18px 0 22px; border-bottom:1px solid var(--border); margin-bottom:32px; }
-.aq-top nav { display:flex; gap:22px; }
-.aq-top nav a { position:relative; }
-.aq-top nav a + a::before { content:''; position:absolute; left:-11px; top:50%; width:1px; height:11px; margin-top:-5.5px; background:#cfc7b6; }
-.aq-top nav a { font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); text-decoration:none; }
-.aq-top nav a:hover { color:var(--ink); }
+.aq-top { display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; align-items:center; padding:18px 0 22px; border-bottom:1px solid var(--border); margin-bottom:32px; }
 .k { font-size:10px; letter-spacing:0.24em; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px; }
 .h2 { font-family:var(--font-display); font-weight:600; font-size:clamp(26px,3.2vw,38px); color:var(--ink); letter-spacing:-0.015em; line-height:1.1; margin-bottom:22px; }
 .sec { margin-top:80px; }
@@ -134,8 +130,7 @@ textarea.form-input { min-height:96px; resize:vertical; }
   .stats { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
   .st { padding:18px 16px; }
   .assets, .live { grid-template-columns:minmax(0,1fr); }
-  .aq-top nav a:not(:last-child) { display:none; }
-}
+  }
 `;
 
 export default function AcquireClient({ stats, atRisk, btcPrice, qti, counts, renderedAt }: Props) {
@@ -159,11 +154,7 @@ export default function AcquireClient({ stats, atRisk, btcPrice, qti, counts, re
       <div className="aq">
         <div className="aq-top">
           <Logo size={20} />
-          <nav>
-            <a href="/tracker">PQ Map</a>
-            <a href="/threat-index">Threat Index</a>
-            <a href="/">Back to site</a>
-          </nav>
+          <SiteNav active="sale" />
         </div>
 
         {/* ── HERO ── */}
