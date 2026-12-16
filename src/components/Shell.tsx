@@ -17,7 +17,10 @@ export const SHELL_CSS = `
   .top { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; padding-bottom:18px; border-bottom:1px solid var(--border); margin-bottom:36px; }
   .wm { font-family:var(--font-display); font-weight:700; font-size:18px; text-decoration:none; letter-spacing:-0.02em; }
   .wm-post{color:var(--text-dim);} .wm-q{color:var(--accent);} .wm-ize{color:#141310;}
-  .nav { display:flex; gap:4px; flex-wrap:wrap; }
+  .nav { display:flex; gap:6px; flex-wrap:wrap; }
+  .nav a { position:relative; }
+  .nav a + a::before { content:''; position:absolute; left:-3px; top:50%; width:1px; height:11px; margin-top:-5.5px; background:#cfc7b6; pointer-events:none; }
+
   .nav a { font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); text-decoration:none; padding:5px 10px; border:1px solid transparent; }
   .nav a:hover, .nav a.on { color:var(--ink); border-color:var(--border); }
   .nav a.sale { color:var(--accent); }
@@ -33,6 +36,7 @@ export const SHELL_CSS = `
   .muted { font-size:10px; color:var(--text-dim); line-height:1.7; }
   .foot { margin-top:56px; padding-top:18px; border-top:1px solid var(--border); font-size:10px; color:var(--text-dim); line-height:1.8; }
   @media(max-width:640px){ .wrap{padding:24px 16px 60px;} }
+  @media(max-width:600px) { .nav { gap:4px; flex-wrap:nowrap; } .nav a { padding:5px 5px; font-size:9.5px; letter-spacing:0.08em; white-space:nowrap; } .nav a + a::before { left:-3px; } }
 `;
 
 export default function Shell({ active, children }: { active?: "map" | "index" | "guide" | "chains"; children: ReactNode }) {
