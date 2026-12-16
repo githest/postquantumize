@@ -4,6 +4,11 @@ import type { NewsItem } from "@/lib/news";
 import { formatCount, type ScanStats } from "@/lib/stats-shared";
 import { fixSteps } from "@/lib/fix-steps";
 import { coreScore } from "@/lib/wallet-score";
+import LiveGauge from "@/components/LiveGauge";
+import { stageOf, type StageKey } from "@/lib/stages";
+
+const LEGEND: StageKey[] = ["none", "research", "spec", "devnet", "testnet", "optin", "default"];
+const pad2 = (n: number) => String(n).padStart(2, "0");
 
 function countdownFrom(now: number) {
   const diff = Math.max(0, new Date("2029-01-01T00:00:00Z").getTime() - now);
@@ -34,7 +39,7 @@ const STYLE = `
   .scanline { pointer-events:none; position:fixed; inset:0; z-index:999; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,106,0.012) 2px,rgba(0,255,106,0.012) 4px); }
   .noise { pointer-events:none; position:fixed; inset:0; opacity:0.025; z-index:998; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-  .wrapper { max-width:720px; margin:0 auto; padding:48px 24px 80px; }
+  .wrapper { max-width:1140px; margin:0 auto; padding:20px 24px 80px; }
 
   /* ── WORDMARK NAV ── */
   .topbar {
@@ -54,7 +59,7 @@ const STYLE = `
   .topbar-nav a { font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); text-decoration:none; padding:5px 10px; border:1px solid transparent; transition:all 0.2s; }
   .topbar-nav a:hover { color:var(--green); border-color:var(--border); }
 
-  .site-title { font-family:var(--font-display); font-size:clamp(28px,5.5vw,50px); font-weight:800; color:#fff; line-height:1.05; letter-spacing:-0.02em; margin-bottom:14px; }
+  .site-title { font-family:var(--font-display); font-size:clamp(34px,5.2vw,62px); font-weight:800; color:#fff; line-height:1.05; letter-spacing:-0.02em; margin-bottom:14px; }
   .site-title span { color:var(--green); }
   .site-sub { font-size:12px; color:var(--text-dim); line-height:1.8; max-width:520px; margin-bottom:32px; }
 
@@ -195,7 +200,7 @@ const STYLE = `
   .res-section { border-top:1px solid var(--border); margin-top:56px; padding-top:40px; }
   .res-eyebrow { font-size:10px; letter-spacing:0.22em; text-transform:uppercase; color:var(--text-dim); margin-bottom:16px; display:flex; align-items:center; gap:10px; }
   .res-eyebrow::after { content:''; flex:1; height:1px; background:var(--border); }
-  .res-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); margin-bottom:16px; }
+  .res-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:1px solid var(--border); margin-bottom:16px; }
   .res-card { background:var(--surface); padding:16px 18px; display:flex; flex-direction:column; gap:7px; text-decoration:none; transition:background 0.2s; }
   .res-card:hover { background:var(--surface2); }
   .res-tag { font-size:9px; letter-spacing:0.12em; text-transform:uppercase; padding:2px 7px; border:1px solid; display:inline-block; width:fit-content; }
@@ -284,6 +289,50 @@ const STYLE = `
     .topbar-tag{display:none;}
     .topbar-nav a{padding:5px 6px;}
   }
+  /* ── ACQUISITION BAR ── */
+  .acq-bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:9px 14px; margin-bottom:22px; border:1px solid rgba(0,255,106,0.18); background:rgba(0,255,106,0.035); text-decoration:none; font-size:10.5px; color:var(--text-dim); transition:border-color .2s; }
+  .acq-bar:hover { border-color:var(--green-dim); }
+  .acq-k { font-size:9px; letter-spacing:0.25em; text-transform:uppercase; color:var(--green); }
+  .acq-t { flex:1; min-width:200px; }
+  .acq-go { color:var(--green); letter-spacing:0.12em; text-transform:uppercase; font-size:9.5px; white-space:nowrap; }
+
+  /* ── HERO ── */
+  .hero { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:44px; align-items:start; }
+  .hero-side { position:sticky; top:24px; display:flex; flex-direction:column; gap:1px; background:var(--border); border:1px solid var(--border); }
+  .dial-card { display:block; background:var(--surface); padding:20px 20px 16px; text-decoration:none; text-align:center; transition:background .2s; }
+  .dial-card:hover { background:#0c1a10; }
+  .dial-k { font-size:9px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); text-align:left; margin-bottom:8px; }
+  .dial-g svg { width:100%; height:auto; max-width:300px; }
+  .dial-band { font-family:var(--font-display); font-weight:800; font-size:20px; margin-top:6px; }
+  .dial-txt { font-size:10.5px; color:var(--text-dim); line-height:1.7; margin-top:8px; }
+  .facts { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); }
+  .fact { background:var(--surface); padding:14px 16px; }
+  .fact-big { font-family:var(--font-display); font-weight:800; font-size:20px; color:#fff; line-height:1.1; }
+  .fact-small { font-size:9.5px; color:var(--text-dim); line-height:1.55; margin-top:5px; }
+  .cd-strip { background:var(--surface); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:9.5px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); }
+  .cd-strip b { font-family:var(--font-display); font-size:15px; letter-spacing:0; text-transform:none; color:var(--green); font-weight:800; }
+  .dial-go { background:var(--surface); padding:12px 16px; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--green); text-decoration:none; }
+  .dial-go:hover { background:#0c1a10; }
+
+  /* ── PQ GRID ── */
+  .pqgrid { margin-top:64px; }
+  .pqgrid-head { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+  .pqgrid-k { font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:var(--text-dim); margin-bottom:8px; }
+  .pqgrid-t { font-family:var(--font-display); font-weight:800; font-size:clamp(22px,3vw,32px); color:#fff; letter-spacing:-0.01em; line-height:1.1; }
+  .pqgrid-head a { font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--green); text-decoration:none; white-space:nowrap; }
+  .pqgrid-tiles { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+  .tile { position:relative; display:flex; flex-direction:column; justify-content:space-between; min-height:96px; padding:12px 12px 10px; border:1px solid var(--border); border-top-width:3px; text-decoration:none; transition:transform .15s, border-color .15s; }
+  a.tile:hover { transform:translateY(-2px); }
+  .tile-n { font-family:var(--font-display); font-weight:800; font-size:14px; color:#fff; line-height:1.15; }
+  .tile-s { font-size:9px; letter-spacing:0.14em; text-transform:uppercase; margin-top:6px; }
+  .tile-bars { display:flex; gap:3px; margin-top:10px; }
+  .tile-bars i { flex:1; height:4px; display:block; }
+  .pqgrid-legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:14px; font-size:9.5px; color:var(--text-dim); }
+  .pqgrid-legend i { display:inline-block; width:9px; height:9px; margin-right:6px; vertical-align:-1px; }
+  .pqgrid-note { font-size:9.5px; color:var(--text-dim); margin-top:8px; }
+  .hero-main, .hero-side { min-width:0; }
+  @media(max-width:960px) { .res-grid{grid-template-columns:1fr 1fr;} .hero{grid-template-columns:minmax(0,1fr); gap:28px;} .hero-side{position:static;} .pqgrid-tiles{grid-template-columns:repeat(4,1fr);} }
+  @media(max-width:520px) { .res-grid{grid-template-columns:1fr;} .tile{min-height:74px;} .pqgrid-tiles{grid-template-columns:repeat(2,1fr);} .facts{grid-template-columns:1fr 1fr;} .acq-t{display:none;} }
 `;
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
@@ -426,10 +475,12 @@ function timeAgo(ts: number) {
 const delay = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 // ── COMPONENT ─────────────────────────────────────────────────────────────────
-export default function Scanner({ initialNews, initialUpdated, renderedAt, stats, qti, mapCounts, mapTotal }: {
+export default function Scanner({ initialNews, initialUpdated, renderedAt, stats, qti, mapCounts, mapTotal, facts, grid }: {
   initialNews: NewsItem[]; initialUpdated: string; renderedAt: number; stats: ScanStats | null;
   qti: { score: number; label: string; color: string };
   mapCounts: { label: string; n: number }[]; mapTotal: number;
+  facts: { big: string; small: string }[];
+  grid: { name: string; slug: string | null; a: StageKey; c: StageKey; r: StageKey }[];
 }) {
   const [address, setAddress] = useState("");
   const [chain,   setChain]   = useState("ETH");
@@ -595,6 +646,13 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
       <div className="scanline"/><div className="noise"/>
       <div className="wrapper">
 
+        {/* ── ACQUISITION BAR ── */}
+        <a className="acq-bar" href="/acquire">
+          <span className="acq-k">For acquisition</span>
+          <span className="acq-t">postquantumize.com is for sale: domain, live product, codebase, data and brand.</span>
+          <span className="acq-go">Enquire →</span>
+        </a>
+
         {/* ── TOPBAR ── */}
         <div className="topbar">
           <div className="wordmark">
@@ -614,51 +672,8 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
           </div>
         </div>
 
-        {/* ── ACQUISITION BANNER ── */}
-        <div style={{border:"1px solid rgba(0,255,106,0.2)",background:"rgba(0,255,106,0.04)",padding:"14px 20px",marginBottom:"28px",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:"12px"}}>
-          <div style={{display:"flex",alignItems:"center",gap:"10px"}}>
-            <span style={{fontSize:"9px",letterSpacing:"0.25em",textTransform:"uppercase",color:"var(--green)",fontFamily:"var(--font-mono)"}}>For Acquisition</span>
-            <span style={{width:"1px",height:"12px",background:"var(--border)",display:"inline-block"}}/>
-            <span style={{fontSize:"11px",color:"var(--text-dim)",fontFamily:"var(--font-mono)"}}>postquantumize.com is available for acquisition: domain, codebase, analytics and brand included.</span>
-          </div>
-          <a href="/acquire" style={{fontFamily:"var(--font-mono)",fontSize:"10px",letterSpacing:"0.15em",textTransform:"uppercase",color:"var(--green)",textDecoration:"none",border:"1px solid var(--green-dim)",padding:"6px 14px",whiteSpace:"nowrap",transition:"all 0.2s",background:"var(--green-muted)"}}>
-            Enquire →
-          </a>
-        </div>
-
-        {/* ── COUNTDOWN ── */}
-        <div className="countdown">
-          <div className="countdown-head">
-            <span className="countdown-label">// Google PQC Deadline</span>
-            <span className="countdown-source">google.com · 2029 target</span>
-          </div>
-          <div className="countdown-body">
-            <div className="cd-unit">
-              <div className="cd-num">{String(countdown.days).padStart(3,"0")}</div>
-              <div className="cd-lbl">Days</div>
-            </div>
-            <div className="cd-sep">:</div>
-            <div className="cd-unit">
-              <div className="cd-num">{String(countdown.hours).padStart(2,"0")}</div>
-              <div className="cd-lbl">Hours</div>
-            </div>
-            <div className="cd-sep">:</div>
-            <div className="cd-unit">
-              <div className="cd-num">{String(countdown.mins).padStart(2,"0")}</div>
-              <div className="cd-lbl">Mins</div>
-            </div>
-            <div className="cd-sep">:</div>
-            <div className="cd-unit">
-              <div className="cd-num">{String(countdown.secs).padStart(2,"0")}</div>
-              <div className="cd-lbl">Secs</div>
-            </div>
-          </div>
-          <div className="countdown-foot">
-            <span>Google set a 2029 deadline to migrate its own infrastructure to Post-Quantum cryptography.</span>
-            <a href="https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/" target="_blank" rel="noreferrer">Read →</a>
-          </div>
-        </div>
-
+        <div className="hero">
+        <div className="hero-main">
         {/* ── HEADER ── */}
         <header style={{marginBottom:"28px"}}>
           <h1 className="site-title">Quantum<br/><span>Vulnerability</span><br/>Checker</h1>
@@ -666,15 +681,6 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
             Paste any Ethereum, Bitcoin or Solana wallet. We pull live on-chain data server-side to determine if your public key is exposed and calculate a real quantum risk score.
           </p>
         </header>
-
-        {/* ── ALERT ── */}
-        <div className="alert">
-          <span style={{flexShrink:0}}>⚡</span>
-          <span>
-            <strong>March 31, 2026:</strong> New research shows ECDLP-256 may break with under 500,000 physical qubits, a 20x reduction from prior estimates. Most crypto wallets use this exact curve.{" "}
-            <a href="https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/" target="_blank" rel="noreferrer">Read the paper →</a>
-          </span>
-        </div>
 
         {/* ── INPUT ── */}
         <div>
@@ -721,6 +727,15 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
         <button className={`check-btn ${isRunning?"run":""}`} onClick={scan} disabled={isRunning || !address.trim()}>
           {isRunning ? "Scanning Blockchain..." : "Run Quantum Risk Analysis"}
         </button>
+
+        {/* ── ALERT ── */}
+        <div className="alert" style={{marginTop:"18px",marginBottom:"0"}}>
+          <span style={{flexShrink:0}}>⚡</span>
+          <span>
+            <strong>March 31, 2026:</strong> New research shows ECDLP-256 may break with under 500,000 physical qubits, a 20x reduction from prior estimates. Most crypto wallets use this exact curve.{" "}
+            <a href="https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/" target="_blank" rel="noreferrer">Read the paper →</a>
+          </span>
+        </div>
 
         {/* ── SCAN PANEL ── */}
         {showPanel && (
@@ -943,6 +958,63 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
             <p className="method-privacy"><strong>Privacy:</strong> we don&apos;t store the addresses you check. We keep only anonymous counts (chain and risk level) to see how many scans run. Lookups go to public explorers (Etherscan, mempool.space, Helius) and, for names, to ENS or SNS resolvers.</p>
           </div>
         </details>
+        </div>
+
+        {/* ── LIVE SIDE PANEL ── */}
+        <aside className="hero-side">
+          <a className="dial-card" href="/threat-index">
+            <div className="dial-k"><span className="live-dot"/>Quantum Threat Index · live</div>
+            <div className="dial-g"><LiveGauge initialScore={qti.score}/></div>
+            <div className="dial-band" style={{color:qti.color}}>{qti.label}</div>
+            <div className="dial-txt">How exposed crypto is to future quantum computers, scored daily from five public signals.</div>
+          </a>
+          <div className="facts">
+            {facts.map(f => (
+              <div className="fact" key={f.small}><div className="fact-big">{f.big}</div><div className="fact-small">{f.small}</div></div>
+            ))}
+          </div>
+          <div className="cd-strip">
+            <span>Google PQC deadline</span>
+            <b suppressHydrationWarning>{countdown.days}d {pad2(countdown.hours)}h {pad2(countdown.mins)}m {pad2(countdown.secs)}s</b>
+          </div>
+          <a className="dial-go" href="/threat-index">How the index works →</a>
+        </aside>
+        </div>
+
+        {/* ── PQ MAP GRID ── */}
+        <section className="pqgrid">
+          <div className="pqgrid-head">
+            <div>
+              <div className="pqgrid-k">// The PQ Map · {grid.length} chains</div>
+              <h2 className="pqgrid-t">Where every chain stands on post-quantum</h2>
+            </div>
+            <a href="/tracker#stages">Open the full map →</a>
+          </div>
+          <div className="pqgrid-tiles">
+            {grid.map(g => {
+              const s = stageOf(g.a);
+              const body = (
+                <>
+                  <div>
+                    <div className="tile-n">{g.name}</div>
+                    <div className="tile-s" style={{color: s.key === "none" ? "var(--text-dim)" : s.color}}>{s.label}</div>
+                  </div>
+                  <div className="tile-bars" title="Accounts · Consensus · Retiring old keys">
+                    {[g.a, g.c, g.r].map((k, i) => <i key={i} style={{background: stageOf(k).color}}/>)}
+                  </div>
+                </>
+              );
+              const style = { borderTopColor: s.color, background: `${s.color}14` };
+              return g.slug
+                ? <a key={g.name} className="tile" href={`/quantum-safe/${g.slug}`} style={style}>{body}</a>
+                : <div key={g.name} className="tile" style={style}>{body}</div>;
+            })}
+          </div>
+          <div className="pqgrid-legend">
+            {LEGEND.map(k => <span key={k}><i style={{background: stageOf(k).color}}/>{stageOf(k).label}</span>)}
+          </div>
+          <div className="pqgrid-note">Colour shows how far user accounts have moved. The three bars show accounts, consensus and retiring old keys.</div>
+        </section>
 
         {/* ── RESOURCES ── */}
         <div className="res-section">
@@ -964,24 +1036,6 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
               </a>
             ))}
           </div>
-        </div>
-
-        {/* ── PQ MAP + THREAT INDEX TEASERS ── */}
-        <div className="teasers">
-          <a className="teaser" href="/threat-index">
-            <div className="teaser-k"><span className="live-dot"/>// Quantum Threat Index · live</div>
-            <div className="teaser-big" style={{color:qti.color}}>{qti.score}<span className="teaser-of">/100</span></div>
-            <div className="teaser-lbl" style={{color:qti.color}}>{qti.label}</div>
-            <div className="teaser-txt">How exposed crypto is to future quantum computers, from five public signals. Updated hourly.</div>
-            <div className="teaser-go">See the index →</div>
-          </a>
-          <a className="teaser" href="/tracker">
-            <div className="teaser-k">// PQ Map</div>
-            <div className="teaser-big">{mapTotal}<span className="teaser-of"> projects</span></div>
-            <div className="teaser-counts">{mapCounts.map(c => <span key={c.label}><b>{c.n}</b> {c.label}</span>)}</div>
-            <div className="teaser-txt">Who is actually building post-quantum crypto, from Algorand and NEAR to Ethereum and Bitcoin, with sources.</div>
-            <div className="teaser-go">Open the map →</div>
-          </a>
         </div>
 
         {/* ── FOOTER ── */}
