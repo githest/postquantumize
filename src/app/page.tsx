@@ -5,6 +5,8 @@ import { getLiveQTI } from "@/lib/qti-live";
 import { TRACKER, GROUPS } from "@/lib/tracker";
 import type { Metadata } from "next";
 import { JsonLd, SITE } from "@/lib/jsonld";
+import { MANUAL, DEADLINES } from "@/lib/qti";
+import { CHAIN_STAGES } from "@/lib/stages";
 
 export const metadata: Metadata = {
   title: "Post-quantum wallet checker: is your crypto quantum safe? | postquantumize",
@@ -27,6 +29,17 @@ export default async function Page() {
   const mapCounts = (["live", "native", "roadmap", "research"] as const).map(g => ({
     label: GROUPS[g].short, n: TRACKER.filter(r => r.group === g).length,
   }));
+  const now = Date.now();
+  const next = DEADLINES.map(d => ({ ...d, days: Math.ceil((Date.parse(d.date) - now) / 864e5) }))
+    .filter(d => d.days > 0).sort((a, b) => a.days - b.days)[0];
+  const optin = CHAIN_STAGES.filter(c => c.cells.accounts.stage === "optin" || c.cells.accounts.stage === "default").length;
+  const facts = [
+    { big: `${MANUAL.btcExposedPct.value}%`, small: "of all BTC sits behind a public key that is already visible" },
+    { big: `${MANUAL.logicalQubitsBest.value} of ~${MANUAL.logicalQubitsNeeded.value.toLocaleString("en-US")}`, small: "logical qubits shown so far, versus the estimate needed to break wallet keys" },
+    { big: `${optin} of ${CHAIN_STAGES.length}`, small: "major chains let holders use post-quantum keys on mainnet today" },
+    ...(next ? [{ big: `${next.days} days`, small: `until the next deadline: ${next.label}` }] : []),
+  ];
+  const grid = CHAIN_STAGES.map(c => ({ name: c.name, slug: c.slug ?? null, a: c.cells.accounts.stage, c: c.cells.consensus.stage, r: c.cells.retire.stage }));
   return (
     <>
     <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "postquantumize quantum wallet checker", url: SITE,
@@ -39,9 +52,11 @@ export default async function Page() {
       initialNews={pool.slice(0, 6).map(toNewsItem)}
       initialUpdated={pool.length ? new Date().toISOString() : ""}
       renderedAt={Date.now()}
-      qti={{ score: qti.score, label: qti.band.label, color: qti.band.color }}
+      qti={{ score: qti.score, label: qti.band.label, color: qti.band.ink }}
       mapCounts={mapCounts}
       mapTotal={TRACKER.length}
+      facts={facts}
+      grid={grid}
     />
     </>
   );

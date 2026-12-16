@@ -1,0 +1,40 @@
+// One menu for every page. The page you're on is shown in ink with a short accent underline.
+export type NavKey = "map" | "index" | "chains" | "guide" | "sale";
+
+const LINKS: [NavKey, string, string][] = [
+  ["map", "/tracker", "PQ Map"],
+  ["index", "/threat-index", "Threat Index"],
+  ["chains", "/quantum-safe", "Chains"],
+  ["guide", "/guides", "Guides"],
+  ["sale", "/acquire", "For sale"],
+];
+
+const CSS = `
+.sn { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.sn a { position:relative; font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:#6e685c; text-decoration:none; padding:6px 10px; transition:color .15s; }
+.sn a:hover { color:#141310; }
+.sn a + a::before { content:''; position:absolute; left:-3px; top:50%; width:1px; height:11px; margin-top:-5.5px; background:#cfc7b6; pointer-events:none; }
+.sn a.sale { color:#c2410c; }
+.sn a.on { color:#141310; font-weight:600; }
+.sn a.on::after { content:''; position:absolute; left:10px; right:10px; bottom:-2px; height:2px; background:#c2410c; }
+.sn a.sale.on { color:#c2410c; }
+@media(max-width:600px) {
+  .sn { gap:2px; flex-wrap:nowrap; }
+  .sn a { padding:6px 4px; font-size:9px; letter-spacing:0.06em; white-space:nowrap; }
+  .sn a + a::before { left:-2px; }
+  .sn a.on::after { left:4px; right:4px; }
+}
+`;
+
+export default function SiteNav({ active }: { active?: NavKey }) {
+  return (
+    <>
+      <style>{CSS}</style>
+      <nav className="sn" aria-label="Main">
+        {LINKS.map(([k, href, label]) => (
+          <a key={k} href={href} className={[k === "sale" ? "sale" : "", k === active ? "on" : ""].join(" ").trim() || undefined} aria-current={k === active ? "page" : undefined}>{label}</a>
+        ))}
+      </nav>
+    </>
+  );
+}

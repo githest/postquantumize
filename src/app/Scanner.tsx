@@ -4,37 +4,35 @@ import type { NewsItem } from "@/lib/news";
 import { formatCount, type ScanStats } from "@/lib/stats-shared";
 import { fixSteps } from "@/lib/fix-steps";
 import { coreScore } from "@/lib/wallet-score";
+import Logo from "@/components/Logo";
+import SiteNav from "@/components/SiteNav";
+import DeadlineRail from "@/components/DeadlineRail";
+import { GUIDES } from "@/lib/guides";
+import LiveGauge from "@/components/LiveGauge";
+import { stageOf, type StageKey } from "@/lib/stages";
 
-function countdownFrom(now: number) {
-  const diff = Math.max(0, new Date("2029-01-01T00:00:00Z").getTime() - now);
-  return {
-    days:  Math.floor(diff / 86400000),
-    hours: Math.floor((diff % 86400000) / 3600000),
-    mins:  Math.floor((diff % 3600000) / 60000),
-    secs:  Math.floor((diff % 60000) / 1000),
-  };
-}
+
 
 const STYLE = `
-  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;500;600;700;800&display=swap');
   *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
   :root {
-    --bg:#020a06; --surface:#050f08; --surface2:#071209;
-    --border:#0d2b16; --border2:#133520;
-    --green:#00ff6a; --green-dim:#00c44f; --green-muted:#0a4020;
-    --red:#ff3b3b; --red-muted:#200808;
-    --amber:#ffb800; --amber-muted:#1a1200;
-    --blue:#4fc3f7; --purple:#ce93d8;
-    --text:#b8d4be; --text-dim:#4a6b52;
-    --font-mono:'Share Tech Mono',monospace;
-    --font-display:'Syne',sans-serif;
+    --bg:#f3efe6; --surface:#fbf9f3; --surface2:#ece6da;
+    --border:#d8d0c0; --border2:#c4baa6;
+    --green:#17694a; --green-dim:#1f7a55; --green-muted:#e1ece4;
+    --red:#c8201b; --red-muted:#f7e3df;
+    --amber:#b26a00; --amber-muted:#f6ecd5;
+    --blue:#1f6fa8; --purple:#7d4a9e;
+    --text:#2b2925; --text-dim:#6e685c;
+    --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+    --font-display:'Newsreader',Georgia,serif; --accent:#c2410c; --ink:#141310;
   }
   body { background:var(--bg); color:var(--text); font-family:var(--font-mono); min-height:100vh; overflow-x:hidden; }
 
-  .scanline { pointer-events:none; position:fixed; inset:0; z-index:999; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,106,0.012) 2px,rgba(0,255,106,0.012) 4px); }
+  .scanline { display:none; pointer-events:none; position:fixed; inset:0; z-index:999; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(23,105,74,0.012) 2px,rgba(23,105,74,0.012) 4px); }
   .noise { pointer-events:none; position:fixed; inset:0; opacity:0.025; z-index:998; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-  .wrapper { max-width:720px; margin:0 auto; padding:48px 24px 80px; }
+  .wrapper { max-width:1140px; margin:0 auto; padding:20px 24px 80px; }
 
   /* ── WORDMARK NAV ── */
   .topbar {
@@ -44,22 +42,27 @@ const STYLE = `
   }
   .wordmark { font-family:var(--font-display); font-weight:700; font-size:18px; letter-spacing:-0.02em; line-height:1; }
   .wm-post  { color:var(--text-dim); }
-  .wm-q     { color:var(--green); }
-  .wm-ize   { color:#fff; }
+  .wm-q     { color:var(--accent); }
+  .wm-ize   { color:#141310; }
   .topbar-right { display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:flex-end; }
   .topbar-nav { display:flex; gap:2px; flex-wrap:wrap; }
   .topbar-tag { font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-dim); }
   .live-dot { display:inline-block; width:5px; height:5px; border-radius:50%; background:var(--green); animation:pulse 2s ease-in-out infinite; margin-right:6px; vertical-align:middle; }
-  @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,106,0.4)} 50%{opacity:.6;box-shadow:0 0 0 5px rgba(0,255,106,0)} }
+  @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(23,105,74,0.4)} 50%{opacity:.6;box-shadow:0 0 0 5px rgba(23,105,74,0)} }
   .topbar-nav a { font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); text-decoration:none; padding:5px 10px; border:1px solid transparent; transition:all 0.2s; }
-  .topbar-nav a:hover { color:var(--green); border-color:var(--border); }
+  .topbar-nav a:hover { color:var(--ink); border-color:var(--border); }
+  .topbar-nav { gap:6px; }
+  .topbar-nav a { position:relative; }
+  .topbar-nav a + a::before { content:''; position:absolute; left:-3px; top:50%; width:1px; height:11px; margin-top:-5.5px; background:#cfc7b6; pointer-events:none; }
+  @media(max-width:600px) { .topbar-nav { gap:4px; flex-wrap:nowrap; } .topbar-nav a { padding:5px 5px; font-size:9.5px; letter-spacing:0.08em; white-space:nowrap; } .topbar-nav a + a::before { left:-3px; } }
 
-  .site-title { font-family:var(--font-display); font-size:clamp(28px,5.5vw,50px); font-weight:800; color:#fff; line-height:1.05; letter-spacing:-0.02em; margin-bottom:14px; }
-  .site-title span { color:var(--green); }
+
+  .site-title { font-family:var(--font-display); font-size:clamp(30px,3.6vw,46px); font-weight:800; color:#141310; line-height:1.05; letter-spacing:-0.02em; margin-bottom:14px; }
+  .site-title span { color:var(--accent); font-style:italic; }
   .site-sub { font-size:12px; color:var(--text-dim); line-height:1.8; max-width:520px; margin-bottom:32px; }
 
   /* ── ALERT ── */
-  .alert { border:1px solid rgba(255,184,0,0.25); background:rgba(255,184,0,0.04); padding:12px 16px; margin-bottom:28px; font-size:11px; color:var(--amber); display:flex; gap:10px; align-items:flex-start; line-height:1.65; }
+  .alert { border:1px solid rgba(178,106,0,0.25); background:rgba(178,106,0,0.04); padding:12px 16px; margin-bottom:28px; font-size:11px; color:var(--amber); display:flex; gap:10px; align-items:flex-start; line-height:1.65; }
   .alert a { color:var(--amber); text-decoration:underline; }
 
   /* ── INPUT ── */
@@ -70,17 +73,17 @@ const STYLE = `
   .addr-input { flex:1; background:transparent; border:none; outline:none; color:var(--green); font-family:var(--font-mono); font-size:12px; padding:13px 12px; caret-color:var(--green); min-width:0; }
   .addr-input::placeholder { color:var(--text-dim); }
   .chain-sel { background:var(--surface); border:none; border-left:1px solid var(--border); color:var(--text); font-family:var(--font-mono); font-size:11px; padding:0 10px; cursor:pointer; outline:none; }
-  .chain-sel option { background:#050f08; }
+  .chain-sel option { background:#fbf9f3; }
 
   .samples { margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
   .sample-label { font-size:10px; color:var(--text-dim); }
   .sample-pill { font-size:10px; padding:3px 9px; border:1px solid var(--border); color:var(--text-dim); cursor:pointer; transition:all 0.15s; background:transparent; font-family:var(--font-mono); }
   .sample-pill:hover { border-color:var(--green-dim); color:var(--green); }
 
-  .check-btn { display:block; width:100%; margin-top:10px; padding:13px; background:transparent; border:1px solid var(--green-dim); color:var(--green); font-family:var(--font-mono); font-size:12px; letter-spacing:0.2em; text-transform:uppercase; cursor:pointer; transition:all 0.2s; position:relative; overflow:hidden; }
-  .check-btn:hover:not(:disabled) { background:var(--green-muted); box-shadow:0 0 20px rgba(0,255,106,0.08); }
-  .check-btn:disabled { opacity:0.35; cursor:not-allowed; }
-  .check-btn.run::after { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg,transparent,rgba(0,255,106,0.1),transparent); animation:sweep 1s linear infinite; }
+  .check-btn { display:block; width:100%; margin-top:10px; padding:14px; background:var(--ink); border:1px solid var(--ink); color:#fbf9f3; font-family:var(--font-mono); font-size:12px; letter-spacing:0.2em; text-transform:uppercase; cursor:pointer; transition:all 0.2s; position:relative; overflow:hidden; }
+  .check-btn:hover:not(:disabled) { background:var(--accent); border-color:var(--accent); }
+  .check-btn:disabled { opacity:0.55; cursor:not-allowed; }
+  .check-btn.run::after { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg,transparent,rgba(23,105,74,0.1),transparent); animation:sweep 1s linear infinite; }
   @keyframes sweep { to{left:100%;} }
 
   /* ── SCAN PANEL ── */
@@ -92,7 +95,7 @@ const STYLE = `
   .dot-ok  { background:var(--green); }
   .dot-err { background:var(--red); }
   .scan-steps { padding:12px 16px; }
-  .step { display:flex; align-items:flex-start; gap:10px; padding:7px 0; border-bottom:1px solid rgba(13,43,22,0.5); font-size:11px; line-height:1.5; }
+  .step { display:flex; align-items:flex-start; gap:10px; padding:7px 0; border-bottom:1px solid rgba(216,208,192,0.5); font-size:11px; line-height:1.5; }
   .step:last-child { border-bottom:none; padding-bottom:0; }
   .step-ic { width:14px; flex-shrink:0; text-align:center; margin-top:1px; }
   .ic-pending{color:var(--text-dim);} .ic-active{color:var(--amber);animation:blink 0.7s step-end infinite;} .ic-done{color:var(--green);} .ic-error{color:var(--red);}
@@ -101,7 +104,7 @@ const STYLE = `
   .step-lbl { transition:color 0.2s; }
   .lbl-pending{color:var(--text-dim);} .lbl-active{color:var(--amber);} .lbl-done{color:var(--text);} .lbl-error{color:var(--red);}
   .step-det { font-size:10px; color:var(--text-dim); margin-top:2px; }
-  .step-det.warn-det { color:#e07700; }
+  .step-det.warn-det { color:#b45309; }
   .step-src { font-size:9px; color:var(--text-dim); white-space:nowrap; }
 
   /* ── RESULT ── */
@@ -112,7 +115,7 @@ const STYLE = `
   .banner-low{border-color:var(--green-dim);background:var(--green-muted);}
   .status-tag { font-size:9px; letter-spacing:0.25em; text-transform:uppercase; margin-bottom:5px; }
   .tag-high{color:var(--red);} .tag-medium{color:var(--amber);} .tag-low{color:var(--green);}
-  .status-hl { font-family:var(--font-display); font-size:clamp(22px,4vw,36px); font-weight:800; color:#fff; line-height:1.1; }
+  .status-hl { font-family:var(--font-display); font-size:clamp(22px,4vw,36px); font-weight:800; color:#141310; line-height:1.1; }
   .status-sub-t { font-size:11px; color:var(--text-dim); margin-top:5px; }
   .score-block { text-align:right; }
   .score-num { font-family:var(--font-display); font-size:52px; font-weight:800; line-height:1; }
@@ -150,12 +153,12 @@ const STYLE = `
   .exp-row:last-child{margin-bottom:0;}
   .exp-ico{flex-shrink:0;width:18px;}
   .exp-txt{color:var(--text);}
-  .exp-txt strong{color:#fff;} .exp-danger{color:var(--red);} .exp-ok{color:var(--green);} .exp-hl{color:var(--amber);}
+  .exp-txt strong{color:#141310;} .exp-danger{color:var(--red);} .exp-ok{color:var(--green);} .exp-hl{color:var(--amber);}
 
   .human-box { border:1px solid var(--border2); border-top:none; background:var(--surface2); padding:18px 22px; }
   .human-title { font-size:9px; letter-spacing:0.22em; text-transform:uppercase; color:var(--text-dim); margin-bottom:11px; }
   .human-body { font-size:12px; color:var(--text); line-height:1.85; }
-  .human-body strong{color:#fff;}
+  .human-body strong{color:#141310;}
   .human-src { font-size:9px; color:var(--green-dim); display:block; margin-top:10px; }
 
   .findings-box { border:1px solid var(--border); border-top:none; padding:16px 22px; background:var(--surface); }
@@ -163,19 +166,19 @@ const STYLE = `
   .finding { display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); font-size:11px; line-height:1.6; }
   .finding:last-child{border-bottom:none;padding-bottom:0;}
   .f-ico{flex-shrink:0;width:18px;text-align:center;}
-  .f-txt{color:var(--text);} .f-txt strong{color:#fff;}
+  .f-txt{color:var(--text);} .f-txt strong{color:#141310;}
 
   .cred-bar { border:1px solid var(--border); border-top:none; padding:9px 18px; background:var(--surface); display:flex; gap:18px; flex-wrap:wrap; font-size:9px; color:var(--text-dim); }
   .cred-item { display:flex; align-items:center; gap:5px; }
   .cred-dot { width:4px; height:4px; border-radius:50%; background:var(--green-dim); flex-shrink:0; }
 
   .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
-  .btn-p { flex:1; min-width:140px; padding:12px 16px; background:rgba(0,255,106,0.07); border:1px solid var(--green-dim); color:var(--green); font-family:var(--font-mono); font-size:10px; letter-spacing:0.18em; text-transform:uppercase; cursor:pointer; transition:all 0.2s; }
+  .btn-p { flex:1; min-width:140px; padding:12px 16px; background:rgba(23,105,74,0.07); border:1px solid var(--green-dim); color:var(--green); font-family:var(--font-mono); font-size:10px; letter-spacing:0.18em; text-transform:uppercase; cursor:pointer; transition:all 0.2s; }
   .btn-p:hover{background:var(--green-muted);}
   .btn-g { flex:1; min-width:140px; padding:12px 16px; background:transparent; border:1px solid var(--border); color:var(--text-dim); font-family:var(--font-mono); font-size:10px; letter-spacing:0.18em; text-transform:uppercase; cursor:pointer; transition:all 0.2s; }
   .btn-g:hover{border-color:var(--text-dim);color:var(--text);}
 
-  .err-box { border:1px solid rgba(255,59,59,0.3); background:var(--red-muted); padding:14px 18px; font-size:12px; color:var(--red); margin-top:16px; animation:fadeUp 0.3s ease; }
+  .err-box { border:1px solid rgba(200,32,27,0.3); background:var(--red-muted); padding:14px 18px; font-size:12px; color:var(--red); margin-top:16px; animation:fadeUp 0.3s ease; }
 
   /* ── COUNTDOWN ── */
   .countdown { border:1px solid var(--border); background:var(--surface); margin-bottom:28px; }
@@ -195,14 +198,14 @@ const STYLE = `
   .res-section { border-top:1px solid var(--border); margin-top:56px; padding-top:40px; }
   .res-eyebrow { font-size:10px; letter-spacing:0.22em; text-transform:uppercase; color:var(--text-dim); margin-bottom:16px; display:flex; align-items:center; gap:10px; }
   .res-eyebrow::after { content:''; flex:1; height:1px; background:var(--border); }
-  .res-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); margin-bottom:16px; }
+  .res-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:1px solid var(--border); margin-bottom:16px; }
   .res-card { background:var(--surface); padding:16px 18px; display:flex; flex-direction:column; gap:7px; text-decoration:none; transition:background 0.2s; }
   .res-card:hover { background:var(--surface2); }
   .res-tag { font-size:9px; letter-spacing:0.12em; text-transform:uppercase; padding:2px 7px; border:1px solid; display:inline-block; width:fit-content; }
-  .res-tag-r{color:var(--purple);border-color:rgba(206,147,216,0.3);}
-  .res-tag-a{color:var(--blue);border-color:rgba(79,195,247,0.3);}
-  .res-tag-b{color:var(--amber);border-color:rgba(255,184,0,0.3);}
-  .res-title { font-family:var(--font-display); font-size:12px; font-weight:700; color:#fff; line-height:1.35; }
+  .res-tag-r{color:var(--purple);border-color:rgba(125,74,158,0.3);}
+  .res-tag-a{color:var(--blue);border-color:rgba(31,111,168,0.3);}
+  .res-tag-b{color:var(--amber);border-color:rgba(178,106,0,0.3);}
+  .res-title { font-family:var(--font-display); font-size:12px; font-weight:700; color:#141310; line-height:1.35; }
   .res-source { font-size:10px; color:var(--text-dim); }
   .res-arrow { font-size:10px; color:var(--green-dim); margin-top:auto; padding-top:6px; }
   .res-viewall { font-family:var(--font-mono); font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); text-decoration:none; border:1px solid var(--border); padding:8px 14px; display:inline-block; transition:all 0.2s; }
@@ -216,11 +219,11 @@ const STYLE = `
   .fix-row:last-child { border-bottom:none; padding-bottom:0; }
   .fix-lvl { flex-shrink:0; width:92px; font-size:9px; letter-spacing:0.15em; text-transform:uppercase; padding:3px 6px; border:1px solid; height:fit-content; text-align:center; }
   .fix-lvl-simple { color:var(--green); border-color:var(--green-dim); }
-  .fix-lvl-stronger, .fix-lvl-check { color:var(--blue); border-color:rgba(79,195,247,0.35); }
-  .fix-lvl-experimental { color:var(--purple); border-color:rgba(206,147,216,0.35); }
-  .fix-lvl-watch, .fix-lvl-know-this { color:var(--amber); border-color:rgba(255,184,0,0.35); }
+  .fix-lvl-stronger, .fix-lvl-check { color:var(--blue); border-color:rgba(31,111,168,0.35); }
+  .fix-lvl-experimental { color:var(--purple); border-color:rgba(125,74,158,0.35); }
+  .fix-lvl-watch, .fix-lvl-know-this { color:var(--amber); border-color:rgba(178,106,0,0.35); }
   .fix-body { flex:1; min-width:0; }
-  .fix-head { font-family:var(--font-display); font-size:13px; font-weight:700; color:#fff; margin-bottom:4px; }
+  .fix-head { font-family:var(--font-display); font-size:13px; font-weight:700; color:#141310; margin-bottom:4px; }
   .fix-txt { font-size:11px; color:var(--text); line-height:1.7; }
   .fix-link { display:inline-block; margin-top:6px; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--green-dim); text-decoration:none; }
   .fix-link:hover { color:var(--green); }
@@ -229,19 +232,19 @@ const STYLE = `
   .share-box { border:1px solid var(--green-dim); border-top:none; background:var(--surface); padding:16px 22px; }
   .share-btns { display:flex; gap:8px; flex-wrap:wrap; }
   .share-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:0.16em; text-transform:uppercase; padding:9px 14px; border:1px solid var(--green-dim); color:var(--green); background:transparent; text-decoration:none; cursor:pointer; }
-  .share-btn:hover { background:rgba(0,255,106,0.08); }
+  .share-btn:hover { background:rgba(23,105,74,0.08); }
   .share-note { font-size:10px; color:var(--text-dim); line-height:1.7; margin-top:10px; }
 
   /* ── METHODOLOGY ── */
-  .method { border:1px solid var(--border); background:var(--surface); margin-top:28px; }
+  .method { border:1px solid var(--border); background:var(--surface); margin-top:64px; scroll-margin-top:24px; }
   .method summary { cursor:pointer; padding:12px 18px; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); list-style:none; }
   .method summary::-webkit-details-marker { display:none; }
-  .method summary::before { content:'+ '; color:var(--green-dim); }
+  .method summary::before { content:'+ '; color:var(--accent); }
   .method[open] summary::before { content:'- '; }
   .method summary:hover { color:var(--green); }
   .method-body { padding:4px 18px 18px; font-size:11px; line-height:1.8; color:var(--text); }
   .method-body p { margin-top:10px; }
-  .method-body strong { color:#fff; }
+  .method-body strong { color:#141310; }
   .method-body ul { margin:10px 0 0 16px; }
   .method-body li { margin-bottom:4px; }
   .method-privacy { border-top:1px solid var(--border); padding-top:10px; }
@@ -254,11 +257,11 @@ const STYLE = `
   .teaser:first-child .teaser-big { animation:qtiPulse 3.2s ease-in-out infinite; }
   @keyframes qtiPulse { 0%,100%{opacity:1; text-shadow:0 0 0 transparent;} 50%{opacity:0.88; text-shadow:0 0 18px currentColor;} }
   @media (prefers-reduced-motion: reduce){ .teaser:first-child .teaser-big{animation:none;} }
-  .teaser-big { font-family:var(--font-display); font-size:44px; font-weight:800; color:#fff; line-height:1; margin-top:6px; }
+  .teaser-big { font-family:var(--font-display); font-size:44px; font-weight:800; color:#141310; line-height:1; margin-top:6px; }
   .teaser-of { font-size:14px; color:var(--text-dim); font-weight:400; }
   .teaser-lbl { font-family:var(--font-display); font-size:16px; font-weight:700; }
   .teaser-counts { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:10px; color:var(--text-dim); }
-  .teaser-counts b { color:#fff; font-weight:400; }
+  .teaser-counts b { color:#141310; font-weight:400; }
   .teaser-txt { font-size:11px; line-height:1.7; color:var(--text-dim); margin-top:4px; }
   .teaser-go { font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--green); margin-top:6px; }
 
@@ -284,11 +287,108 @@ const STYLE = `
     .topbar-tag{display:none;}
     .topbar-nav a{padding:5px 6px;}
   }
+  /* ── ACQUISITION BAR ── */
+  .acq-bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:9px 14px; margin-bottom:22px; border:1px solid var(--border); background:var(--surface); text-decoration:none; font-size:10.5px; color:var(--text-dim); transition:border-color .2s; }
+  .acq-bar:hover { border-color:var(--accent); }
+  .acq-k { font-size:9px; letter-spacing:0.25em; text-transform:uppercase; color:var(--accent); }
+  .acq-t { flex:1; min-width:200px; }
+  .acq-go { color:var(--green); letter-spacing:0.12em; text-transform:uppercase; font-size:9.5px; white-space:nowrap; }
+
+  /* ── HERO ── */
+  .hero { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:44px; align-items:start; }
+  .hero-side { position:sticky; top:24px; display:flex; flex-direction:column; gap:1px; background:var(--border); border:1px solid var(--border); }
+  .dial-card { display:block; background:var(--surface); padding:20px 20px 16px; text-decoration:none; text-align:center; transition:background .2s; }
+  .dial-card:hover { background:#e7e0d2; }
+  .dial-k { font-size:9px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); text-align:left; margin-bottom:8px; }
+  .dial-g svg { width:100%; height:auto; max-width:300px; }
+  .dial-band { font-family:var(--font-display); font-weight:800; font-size:20px; margin-top:6px; }
+  .dial-txt { font-size:10.5px; color:var(--text-dim); line-height:1.7; margin-top:8px; }
+  .facts { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); }
+  .fact { background:var(--surface); padding:14px 16px; }
+  .fact-big { font-family:var(--font-display); font-weight:800; font-size:20px; color:#141310; line-height:1.1; }
+  .fact-small { font-size:9.5px; color:var(--text-dim); line-height:1.55; margin-top:5px; }
+  .cd-strip { background:var(--surface); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:9.5px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); }
+  .cd-strip b { font-family:var(--font-display); font-size:15px; letter-spacing:0; text-transform:none; color:var(--green); font-weight:800; }
+  .dial-go { background:var(--surface); padding:12px 16px; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--green); text-decoration:none; }
+  .dial-go:hover { background:#e7e0d2; }
+
+  /* ── PQ GRID ── */
+  .pqgrid { margin-top:0; }
+  .pqgrid-head { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+  .pqgrid-k { font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:var(--text-dim); margin-bottom:8px; }
+  .pqgrid-t { font-family:var(--font-display); font-weight:700; font-size:clamp(22px,3vw,32px); color:#141310; letter-spacing:-0.01em; line-height:1.1; }
+  .pqgrid-head a { font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--accent); text-decoration:none; white-space:nowrap; }
+  .pqgrid-tiles { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+  .tile { position:relative; display:flex; flex-direction:column; justify-content:space-between; min-height:76px; padding:12px 12px 10px; border:1px solid var(--border); border-top-width:3px; text-decoration:none; transition:transform .15s, border-color .15s; }
+  a.tile:hover { transform:translateY(-2px); }
+  .tile-n { font-family:var(--font-display); font-weight:800; font-size:14px; color:#141310; line-height:1.15; }
+  .tile-s { font-size:9px; letter-spacing:0.14em; text-transform:uppercase; margin-top:6px; }
+  .tile-bars { display:flex; gap:3px; margin-top:10px; }
+  .tile-bars i { flex:1; height:4px; display:block; }
+  .pqgrid-legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:14px; font-size:9.5px; color:var(--text-dim); }
+  .pqgrid-legend i { display:inline-block; width:9px; height:9px; margin-right:6px; vertical-align:-1px; }
+  .pqgrid-note { font-size:9.5px; color:var(--text-dim); margin-top:8px; }
+  .hero-main, .hero-side { min-width:0; }
+  @media(max-width:960px) { .res-grid{grid-template-columns:1fr 1fr;} .hero{grid-template-columns:minmax(0,1fr); gap:28px;} .hero-side{position:static;} .pqgrid-tiles{grid-template-columns:repeat(4,1fr);} }
+  @media(max-width:520px) { .res-grid{grid-template-columns:1fr;} .tile{min-height:64px;} .pqgrid-tiles{grid-template-columns:repeat(3,1fr);} .facts{grid-template-columns:1fr 1fr;} .acq-t{display:none;} }
+  /* ── v2 homepage ── */
+  .wrapper { padding-top:8px; }
+  .topbar-nav a.nav-sale { color:var(--accent); }
+  .ck-h { font-family:var(--font-display); font-weight:600; font-size:clamp(24px,3vw,34px); color:var(--ink); letter-spacing:-0.015em; line-height:1.15; }
+  .ck-sub { font-size:12px; line-height:1.7; color:var(--text-dim); margin:8px 0 18px; max-width:620px; }
+  .ck-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; }
+  .hp .input-row { background:var(--surface); border-color:var(--border2); }
+  .hp .input-row:focus-within { border-color:var(--hot); }
+  .hp .addr-input { color:var(--ink); font-size:13px; padding:15px 14px; caret-color:var(--hot); }
+  .hp .chain-sel { background:var(--surface); color:var(--text); border-left-color:var(--border2); }
+  .hp .chain-sel option { background:#1c1a16; color:#d8d2c4; }
+  .hp .check-btn { margin:0; width:auto; padding:0 28px; background:var(--hot); border:1px solid var(--hot); color:#141310; font-weight:600; letter-spacing:0.16em; }
+  .hp .check-btn:hover:not(:disabled) { background:var(--ink); border-color:var(--ink); }
+  .hp .check-btn:disabled { opacity:1; background:var(--surface2); border-color:var(--border2); color:var(--text-dim); }
+  .hp .check-btn.run:disabled { background:var(--hot); color:#141310; }
+  .ck-meta { display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; margin-top:12px; }
+  .ck-meta .samples { margin:0; }
+  .ck-meta .scan-count { margin:0; }
+  .hp .sample-pill:hover { border-color:var(--hot); color:var(--ink); }
+  .ck-how { margin-left:auto; font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); text-decoration:none; border-bottom:1px solid var(--border2); }
+  .ck-how:hover { color:var(--ink); }
+  .scan-panel, .err-box, .result { margin-top:-40px; margin-bottom:64px; }
+  .sec-k { font-size:10px; letter-spacing:0.24em; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px; }
+  .stand { margin-bottom:72px; }
+  .stand-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); }
+  .stand-c { background:var(--surface); padding:24px 24px 20px; text-decoration:none; display:flex; flex-direction:column; gap:10px; transition:background .2s; }
+  .stand-c:hover { background:#fff; }
+  .stand-g { width:190px; max-width:100%; margin:-6px 0 -4px; }
+  .stand-g svg { width:100%; height:auto; display:block; }
+  .stand-n { font-family:var(--font-display); font-weight:600; font-size:clamp(40px,4.4vw,56px); line-height:1; color:var(--ink); letter-spacing:-0.03em; }
+  .stand-l { font-size:12px; line-height:1.65; color:var(--text); flex:1; }
+  .stand-l b { font-family:var(--font-display); font-size:16px; }
+  .stand-go { font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); }
+  .next { margin-top:72px; }
+  .next-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+  .next-c { border-top:2px solid var(--ink); padding-top:14px; text-decoration:none; display:flex; flex-direction:column; gap:8px; }
+  .next-c:hover .next-t { color:var(--accent); }
+  .next-d { font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); }
+  .next-t { font-family:var(--font-display); font-weight:600; font-size:20px; line-height:1.25; color:var(--ink); transition:color .2s; }
+  .next-b { font-size:11.5px; line-height:1.7; color:var(--text); flex:1; }
+  .footer-sale { font-size:10px; letter-spacing:0.1em; color:var(--accent); text-decoration:none; }
+  @media(max-width:860px) {
+    .stand-row, .next-row { grid-template-columns:minmax(0,1fr); }
+    .stand-c { padding:20px; }
+  }
+  @media(max-width:600px) {
+    .ck-row { grid-template-columns:minmax(0,1fr); }
+    .hp .check-btn { padding:15px; width:100%; }
+    .ck-how { margin-left:0; }
+    .scan-panel, .err-box, .result { margin-top:-48px; }
+    .tile { padding:10px 9px 8px; }
+    .tile-n { font-size:13px; }
+    .tile-s { font-size:7.5px; letter-spacing:0.08em; }
+  }
 `;
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
 import { EVM_NETWORKS } from "@/lib/scan-networks";
-const CHAIN_LINKS: [string, string][] = [["bitcoin","Bitcoin"],["ethereum","Ethereum"],["solana","Solana"],["bnb-chain","BNB Chain"],["sui","Sui"],["aptos","Aptos"],["algorand","Algorand"],["near","NEAR"]];
 const EVM_COUNT = EVM_NETWORKS.length;
 
 const SAMPLES: Record<string, {label:string; addr:string}[]> = {
@@ -426,10 +526,12 @@ function timeAgo(ts: number) {
 const delay = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 // ── COMPONENT ─────────────────────────────────────────────────────────────────
-export default function Scanner({ initialNews, initialUpdated, renderedAt, stats, qti, mapCounts, mapTotal }: {
+export default function Scanner({ initialNews, initialUpdated, renderedAt, stats, qti, mapCounts, mapTotal, facts, grid }: {
   initialNews: NewsItem[]; initialUpdated: string; renderedAt: number; stats: ScanStats | null;
   qti: { score: number; label: string; color: string };
   mapCounts: { label: string; n: number }[]; mapTotal: number;
+  facts: { big: string; small: string }[];
+  grid: { name: string; slug: string | null; a: StageKey; c: StageKey; r: StageKey }[];
 }) {
   const [address, setAddress] = useState("");
   const [chain,   setChain]   = useState("ETH");
@@ -443,20 +545,14 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
   const [copied, setCopied] = useState(false);
   const [news,    setNews]    = useState<any[]>(hasInitial ? initialNews : FALLBACK_RESOURCES);
   const [newsUpdated, setNewsUpdated] = useState<string>(hasInitial ? initialUpdated : "");
-  // Start from the server's render time so the first paint shows real numbers, not zeros.
-  const [countdown, setCountdown] = useState(() => countdownFrom(renderedAt));
 
   // Links like /?chain=BTC (from the chain pages) preselect the network.
+  // Tell the floating Check button a scan has happened, so it can step aside.
+  useEffect(() => { if (result) window.dispatchEvent(new Event("pq:scanned")); }, [result]);
+
   useEffect(() => {
     const c = new URLSearchParams(window.location.search).get("chain")?.toUpperCase();
     if (c === "BTC" || c === "SOL" || c === "ETH") setChain(c);
-  }, []);
-
-  useEffect(() => {
-    const tick = () => setCountdown(countdownFrom(Date.now()));
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
   }, []);
 
   useEffect(() => {
@@ -597,91 +693,20 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
 
         {/* ── TOPBAR ── */}
         <div className="topbar">
-          <div className="wordmark">
-            <span className="wm-post">post</span>
-            <span className="wm-q">quantum</span>
-            <span className="wm-ize">ize</span>
-          </div>
+          <Logo size={22} />
           <div className="topbar-right">
-            <nav className="topbar-nav">
-              <a href="/tracker">PQ Map</a>
-              <a href="/threat-index">Threat Index</a>
-              <a href="/guides">Guides</a>
-            </nav>
-            <span className="topbar-tag">
-              <span className="live-dot"/>live · v1.2
-            </span>
+            <SiteNav />
           </div>
         </div>
 
-        {/* ── ACQUISITION BANNER ── */}
-        <div style={{border:"1px solid rgba(0,255,106,0.2)",background:"rgba(0,255,106,0.04)",padding:"14px 20px",marginBottom:"28px",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:"12px"}}>
-          <div style={{display:"flex",alignItems:"center",gap:"10px"}}>
-            <span style={{fontSize:"9px",letterSpacing:"0.25em",textTransform:"uppercase",color:"var(--green)",fontFamily:"var(--font-mono)"}}>For Acquisition</span>
-            <span style={{width:"1px",height:"12px",background:"var(--border)",display:"inline-block"}}/>
-            <span style={{fontSize:"11px",color:"var(--text-dim)",fontFamily:"var(--font-mono)"}}>postquantumize.com is available for acquisition: domain, codebase, analytics and brand included.</span>
-          </div>
-          <a href="/acquire" style={{fontFamily:"var(--font-mono)",fontSize:"10px",letterSpacing:"0.15em",textTransform:"uppercase",color:"var(--green)",textDecoration:"none",border:"1px solid var(--green-dim)",padding:"6px 14px",whiteSpace:"nowrap",transition:"all 0.2s",background:"var(--green-muted)"}}>
-            Enquire →
-          </a>
-        </div>
-
-        {/* ── COUNTDOWN ── */}
-        <div className="countdown">
-          <div className="countdown-head">
-            <span className="countdown-label">// Google PQC Deadline</span>
-            <span className="countdown-source">google.com · 2029 target</span>
-          </div>
-          <div className="countdown-body">
-            <div className="cd-unit">
-              <div className="cd-num">{String(countdown.days).padStart(3,"0")}</div>
-              <div className="cd-lbl">Days</div>
-            </div>
-            <div className="cd-sep">:</div>
-            <div className="cd-unit">
-              <div className="cd-num">{String(countdown.hours).padStart(2,"0")}</div>
-              <div className="cd-lbl">Hours</div>
-            </div>
-            <div className="cd-sep">:</div>
-            <div className="cd-unit">
-              <div className="cd-num">{String(countdown.mins).padStart(2,"0")}</div>
-              <div className="cd-lbl">Mins</div>
-            </div>
-            <div className="cd-sep">:</div>
-            <div className="cd-unit">
-              <div className="cd-num">{String(countdown.secs).padStart(2,"0")}</div>
-              <div className="cd-lbl">Secs</div>
-            </div>
-          </div>
-          <div className="countdown-foot">
-            <span>Google set a 2029 deadline to migrate its own infrastructure to Post-Quantum cryptography.</span>
-            <a href="https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/" target="_blank" rel="noreferrer">Read →</a>
-          </div>
-        </div>
-
-        {/* ── HEADER ── */}
-        <header style={{marginBottom:"28px"}}>
-          <h1 className="site-title">Quantum<br/><span>Vulnerability</span><br/>Checker</h1>
-          <p className="site-sub">
-            Paste any Ethereum, Bitcoin or Solana wallet. We pull live on-chain data server-side to determine if your public key is exposed and calculate a real quantum risk score.
-          </p>
-        </header>
-
-        {/* ── ALERT ── */}
-        <div className="alert">
-          <span style={{flexShrink:0}}>⚡</span>
-          <span>
-            <strong>March 31, 2026:</strong> New research shows ECDLP-256 may break with under 500,000 physical qubits, a 20x reduction from prior estimates. Most crypto wallets use this exact curve.{" "}
-            <a href="https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/" target="_blank" rel="noreferrer">Read the paper →</a>
-          </span>
-        </div>
-
-        {/* ── INPUT ── */}
-        <div>
-          <label className="input-label">Wallet Address</label>
-          <div className="input-row">
-            <span className="addr-prefix">ADDR://</span>
+        {/* ── HERO: COUNTDOWN + CHECKER ── */}
+        <DeadlineRail renderedAt={renderedAt}>
+          <h1 className="ck-h">Is your crypto wallet quantum safe?</h1>
+          <p className="ck-sub">Paste an Ethereum, Bitcoin or Solana address. We check whether its public key is already visible on-chain. Free, nothing stored.</p>
+          <div className="ck-row">
+            <div className="input-row">
             <input
+              id="wallet"
               className="addr-input"
               value={address}
               placeholder={
@@ -699,7 +724,12 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
               <option value="BTC">BTC</option>
               <option value="SOL">SOL</option>
             </select>
+            </div>
+            <button className={`check-btn ${isRunning?"run":""}`} onClick={scan} disabled={isRunning || !address.trim()}>
+              {isRunning ? "Scanning..." : "Check wallet"}
+            </button>
           </div>
+          <div className="ck-meta">
           <div className="samples">
             <span className="sample-label">Try:</span>
             {(SAMPLES[chain] || SAMPLES["ETH"]).map(s => (
@@ -709,18 +739,12 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
               </button>
             ))}
           </div>
-        </div>
-
-        {stats && (
-          <div className="scan-count">
-            <span className="live-dot"/>{formatCount(stats.total)} wallets checked
-            {stats.exposedPct !== null && <> · {stats.exposedPct}% had an exposed public key</>}
+            {stats && (
+              <span className="scan-count"><span className="live-dot"/>{formatCount(stats.total)} wallets checked</span>
+            )}
+            <a className="ck-how" href="#how" onClick={() => { const d = document.getElementById("how") as HTMLDetailsElement | null; if (d) d.open = true; }}>How scoring works</a>
           </div>
-        )}
-
-        <button className={`check-btn ${isRunning?"run":""}`} onClick={scan} disabled={isRunning || !address.trim()}>
-          {isRunning ? "Scanning Blockchain..." : "Run Quantum Risk Analysis"}
-        </button>
+        </DeadlineRail>
 
         {/* ── SCAN PANEL ── */}
         {showPanel && (
@@ -927,8 +951,76 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
           </div>
         )}
 
+        {/* ── WHERE THINGS STAND ── */}
+        <section className="stand">
+          <div className="sec-k">Where things stand · updated daily</div>
+          <div className="stand-row">
+            <a className="stand-c" href="/threat-index">
+              <div className="stand-g"><LiveGauge initialScore={qti.score}/></div>
+              <div className="stand-l"><b style={{color:qti.color}}>{qti.label}</b> on the Quantum Threat Index, our daily score of how exposed crypto is.</div>
+              <span className="stand-go">How the index works →</span>
+            </a>
+            {[facts[0], facts[1]].filter(Boolean).map((f, i) => (
+              <a className="stand-c" key={f.small} href={i === 0 ? "/guides/satoshi-coins-quantum" : "/threat-index"}>
+                <div className="stand-n">{f.big}</div>
+                <div className="stand-l">{f.small}</div>
+                <span className="stand-go">{i === 0 ? "Why Bitcoin is exposed →" : "Track the hardware →"}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* ── PQ MAP GRID ── */}
+        <section className="pqgrid">
+          <div className="pqgrid-head">
+            <div>
+              <div className="sec-k">The PQ Map · {grid.length} chains</div>
+              <h2 className="pqgrid-t">{grid.filter(g => g.a === "optin" || g.a === "default").length} of {grid.length} chains let you use post-quantum keys today</h2>
+            </div>
+            <a href="/tracker#stages">Open the PQ Map →</a>
+          </div>
+          <div className="pqgrid-tiles">
+            {grid.map(g => {
+              const s = stageOf(g.a);
+              const body = (
+                <>
+                  <div>
+                    <div className="tile-n">{g.name}</div>
+                    <div className="tile-s" style={{color: s.key === "none" ? "var(--text-dim)" : s.color}}>{s.label}</div>
+                  </div>
+                </>
+              );
+              const style = { borderTopColor: s.color, background: `${s.color}14` };
+              return g.slug
+                ? <a key={g.name} className="tile" href={`/quantum-safe/${g.slug}`} style={style}>{body}</a>
+                : <div key={g.name} className="tile" style={style}>{body}</div>;
+            })}
+          </div>
+        </section>
+
+        {/* ── READ NEXT ── */}
+        <section className="next">
+          <div className="pqgrid-head">
+            <div>
+              <div className="sec-k">Guides</div>
+              <h2 className="pqgrid-t">Read next</h2>
+            </div>
+            <a href="/guides">All guides →</a>
+          </div>
+          <div className="next-row">
+            {GUIDES.slice(0, 3).map(g => (
+              <a key={g.href} className="next-c" href={g.href}>
+                <div className="next-d">{g.date}</div>
+                <div className="next-t">{g.title}</div>
+                <div className="next-b">{g.blurb}</div>
+                <span className="stand-go">Read →</span>
+              </a>
+            ))}
+          </div>
+        </section>
+
         {/* ── METHODOLOGY ── */}
-        <details className="method">
+        <details className="method" id="how">
           <summary>How the score works · Privacy</summary>
           <div className="method-body">
             <p><strong>The core question is simple:</strong> can anyone see your public key on-chain? A quantum computer running Shor&apos;s algorithm needs the public key to work out the private key. If the key has never been published, there is nothing to attack yet.</p>
@@ -944,55 +1036,6 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
           </div>
         </details>
 
-        {/* ── RESOURCES ── */}
-        <div className="res-section">
-          <div className="res-eyebrow" style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:"8px"}}>
-            <span>// Post-Quantum Intelligence Hub</span>
-            {newsUpdated && (
-              <span suppressHydrationWarning style={{fontSize:"9px",color:"var(--text-dim)",letterSpacing:"0.1em"}}>
-                Updated {new Date(newsUpdated).toLocaleTimeString("en-US", {hour:"2-digit",minute:"2-digit"})}
-              </span>
-            )}
-          </div>
-          <div className="res-grid">
-            {news.map((r,i) => (
-              <a key={i} href={r.url} target="_blank" rel="noreferrer" className="res-card">
-                <span className={`res-tag ${r.tc}`}>{r.tag}</span>
-                <div className="res-title">{r.title}</div>
-                <div className="res-source">{r.src}</div>
-                <div className="res-arrow">Read →</div>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {/* ── PQ MAP + THREAT INDEX TEASERS ── */}
-        <div className="teasers">
-          <a className="teaser" href="/threat-index">
-            <div className="teaser-k"><span className="live-dot"/>// Quantum Threat Index · live</div>
-            <div className="teaser-big" style={{color:qti.color}}>{qti.score}<span className="teaser-of">/100</span></div>
-            <div className="teaser-lbl" style={{color:qti.color}}>{qti.label}</div>
-            <div className="teaser-txt">How exposed crypto is to future quantum computers, from five public signals. Updated hourly.</div>
-            <div className="teaser-go">See the index →</div>
-          </a>
-          <a className="teaser" href="/tracker">
-            <div className="teaser-k">// PQ Map</div>
-            <div className="teaser-big">{mapTotal}<span className="teaser-of"> projects</span></div>
-            <div className="teaser-counts">{mapCounts.map(c => <span key={c.label}><b>{c.n}</b> {c.label}</span>)}</div>
-            <div className="teaser-txt">Who is actually building post-quantum crypto, from Algorand and NEAR to Ethereum and Bitcoin, with sources.</div>
-            <div className="teaser-go">Open the map →</div>
-          </a>
-        </div>
-
-        {/* ── FOOTER ── */}
-        <div className="chainlinks">
-          <div className="chainlinks-k">// Is it quantum safe?</div>
-          <div className="chainlinks-row">
-            {CHAIN_LINKS.map(([slug, name]) => <a key={slug} href={`/quantum-safe/${slug}`}>{name}</a>)}
-            <a href="/quantum-safe">All chains →</a>
-          </div>
-        </div>
-
         <footer className="footer">
           <span className="footer-note">
             Built by{" "}
@@ -1001,9 +1044,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
             <a href="https://twitter.com/postquantumize" target="_blank" rel="noreferrer" style={{color:"var(--green-dim)"}}>@postquantumize</a>
             {" · "}Educational only. Not financial advice.
           </span>
-          <a href="/acquire" style={{fontSize:"10px",color:"var(--text-dim)",textDecoration:"none",letterSpacing:"0.1em",fontFamily:"var(--font-mono)",transition:"color 0.2s"}}>
-            Acquisition Enquiries →
-          </a>
+          <a href="/acquire" className="footer-sale">postquantumize.com is for sale · Enquire →</a>
         </footer>
       </div>
     </>

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const CSS = `
   .wl a { display:flex; justify-content:space-between; gap:12px; border:1px solid var(--border); background:var(--surface); padding:14px 18px; margin-bottom:8px; text-decoration:none; color:var(--text); }
   .wl a:hover { border-color:var(--green-dim); background:var(--surface2); }
-  .wl b { font-family:var(--font-display); font-weight:800; color:#fff; font-size:15px; }
+  .wl b { font-family:var(--font-display); font-weight:800; color:#141310; font-size:15px; }
 `;
 
 export default async function WeeklyIndex() {

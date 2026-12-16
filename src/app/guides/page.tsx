@@ -1,3 +1,4 @@
+import { GUIDES } from "@/lib/guides";
 import type { Metadata } from "next";
 import Shell from "@/components/Shell";
 
@@ -9,17 +10,12 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC, images: ["/opengraph-image"] },
 };
 
-const GUIDES: { href: string; title: string; blurb: string; date: string }[] = [
-  { href: "/guides/bn254-warning", title: "The BN254 warning: is your crypto affected?", blurb: "The Ethereum Foundation says BN254 is no longer safe. Normal wallets are fine; Tornado Cash users should withdraw calmly. Who's affected and the scams to avoid.", date: "Dec 6, 2026" },
-  { href: "/guides/quantum-safe-bitcoin-today", title: "Can you make Bitcoin quantum safe today?", blurb: "Espresso's PQSB put quantum-resistant spends on mainnet with no fork. How it works, what it costs, and why it isn't for your savings yet.", date: "Dec 6, 2026" },
-  { href: "/guides/satoshi-coins-quantum", title: "Satoshi's coins and the quantum threat", blurb: "Why 1.1M BTC from 2009 is first in line, this week's \"Satoshi wallet\" scare, and the freeze debate.", date: "Dec 5, 2026" },
-  { href: "/guides/quantum-safe-vault", title: "Your first quantum-safe vault on Ethereum (testnet)", blurb: "Hands-on: set up a post-quantum multisig vault on Sepolia and send your first transfer.", date: "Dec 2026" },
-];
+
 
 const CSS = `
   .gl a { display:block; border:1px solid var(--border); background:var(--surface); padding:16px 18px; margin-bottom:10px; text-decoration:none; }
   .gl a:hover { background:var(--surface2); border-color:var(--green-dim); }
-  .gl-t { font-family:var(--font-display); font-weight:800; font-size:17px; color:#fff; margin-bottom:6px; }
+  .gl-t { font-family:var(--font-display); font-weight:800; font-size:17px; color:#141310; margin-bottom:6px; }
   .gl-b { font-size:12px; color:var(--text); line-height:1.7; }
   .gl-d { font-size:10px; color:var(--text-dim); margin-top:6px; }
 `;

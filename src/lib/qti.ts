@@ -55,17 +55,17 @@ export interface Signal {
 
 export interface QTIResult {
   score: number;
-  band: { label: string; color: string };
+  band: { label: string; color: string; ink: string };
   signals: Signal[];
   computedAt: string;
 }
 
 export function band(score: number) {
-  if (score <= 20) return { label: "Low", color: "#00ff6a" };
-  if (score <= 40) return { label: "Guarded", color: "#4fc3f7" };
-  if (score <= 60) return { label: "Elevated", color: "#ffb800" };
-  if (score <= 80) return { label: "High", color: "#ff8a3b" };
-  return { label: "Severe", color: "#ff3b3b" };
+  if (score <= 20) return { label: "Low", color: "#00ff6a", ink: "#17694a" };
+  if (score <= 40) return { label: "Guarded", color: "#4fc3f7", ink: "#1f6fa8" };
+  if (score <= 60) return { label: "Elevated", color: "#ffb800", ink: "#b26a00" };
+  if (score <= 80) return { label: "High", color: "#ff8a3b", ink: "#d4580f" };
+  return { label: "Severe", color: "#ff3b3b", ink: "#c8201b" };
 }
 
 export interface NewsBaseline { avgWeek: number | null; days: number }

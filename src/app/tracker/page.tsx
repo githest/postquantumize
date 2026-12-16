@@ -20,12 +20,18 @@ export const metadata: Metadata = {
 };
 
 const LIST_CSS = `
+  .pql-wrap { margin-top:44px; }
+  .pql-wrap summary { cursor:pointer; list-style:none; margin-bottom:14px; }
+  .pql-wrap summary::-webkit-details-marker { display:none; }
+  .pql-wrap summary h2 { margin:0; }
+  .pql-wrap summary::before { content:'+ '; color:var(--accent); font-family:var(--font-display); font-size:22px; }
+  .pql-wrap[open] summary::before { content:'- '; }
   .pql { border:1px solid var(--border); }
   .pql-row { display:grid; grid-template-columns:1.6fr 1fr 1.4fr 0.9fr; gap:12px; padding:12px 16px; border-bottom:1px solid var(--border); font-size:11px; align-items:start; }
   .pql-row:last-child { border-bottom:none; }
   .pql-head { font-size:9px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); background:var(--surface2); }
-  .pql-name { font-family:var(--font-display); font-weight:700; font-size:12px; color:#fff; }
-  .pql-name a { color:#fff; text-decoration:none; }
+  .pql-name { font-family:var(--font-display); font-weight:700; font-size:12px; color:#141310; }
+  .pql-name a { color:#141310; text-decoration:none; }
   .pql-name a:hover { color:var(--green); }
   .pql-st { font-size:9px; letter-spacing:0.12em; text-transform:uppercase; }
   .counts { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border:1px solid var(--border); margin-bottom:22px; }
@@ -73,13 +79,14 @@ export default async function TrackerPage() {
       <StageLegend />
       <StageTable />
 
-      <h2>Full list</h2>
+      <details className="pql-wrap">
+      <summary><h2 style={{ display: "inline" }}>Every project, with sources</h2> <span className="muted">({rows.length} · tap to open)</span></summary>
       <div className="pql">
         <div className="pql-row pql-head"><span>Project</span><span>Chain</span><span>Signature scheme</span><span>Status</span></div>
         {rows.map(r => (
           <div key={r.name} className="pql-row">
             <span className="pql-name"><a href={r.url} {...(r.url.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{r.name}</a>
-              <div className="muted" style={{ fontFamily: "var(--font-mono)", fontWeight: 400, marginTop: 4 }}>{r.note}{slugForTracker(r.name) ? <> <a href={`/quantum-safe/${slugForTracker(r.name)}`} style={{ color: "var(--green-dim)" }}>Is {r.chain.replace(/ \(own L1\)$/, "")} quantum safe? →</a></> : null}</div>
+              <div className="muted" style={{ fontFamily: "var(--font-mono)", fontWeight: 400, marginTop: 4 }}>{r.note}{slugForTracker(r.name) ? <> <a href={`/quantum-safe/${slugForTracker(r.name)}`} >Is {r.chain.replace(/ \(own L1\)$/, "")} quantum safe? →</a></> : null}</div>
             </span>
             <span>{r.chain}</span>
             <span>{r.scheme}</span>
@@ -87,6 +94,7 @@ export default async function TrackerPage() {
           </div>
         ))}
       </div>
+      </details>
 
       <p className="muted" style={{ marginTop: 14 }}>
         Status changes fast. Found an error or building something post-quantum? Tag <a href="https://x.com/postquantumize" target="_blank" rel="noreferrer">@postquantumize</a>.

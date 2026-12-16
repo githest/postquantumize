@@ -14,14 +14,17 @@ const CSS = `
   .pqm-t { font-family:var(--font-display); font-size:14px; font-weight:700; margin-bottom:4px; }
   .pqm-b { font-size:10px; color:var(--text-dim); line-height:1.6; margin-bottom:14px; }
   .pqm-chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .pqm-chip { font-family:var(--font-mono); font-size:11px; padding:7px 10px; background:var(--surface2); color:#fff; border:1px solid var(--border2); cursor:pointer; display:flex; align-items:center; gap:7px; }
+  .pqm-chip { font-family:var(--font-mono); font-size:11px; padding:7px 10px; background:var(--surface2); color:#141310; border:1px solid var(--border2); cursor:pointer; display:flex; align-items:center; gap:7px; }
   .pqm-chip:hover, .pqm-chip.sel { border-color:currentColor; }
   .pqm-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
   .pqm-n { font-size:9px; color:var(--text-dim); }
-  .pqm-axis { display:flex; justify-content:space-between; font-size:9px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); margin:8px 2px 0; }
+  .pqm-axis { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:10px; color:var(--text-dim); margin:10px 2px 14px; }
+  .pqm-axis .ends { font-size:9px; letter-spacing:0.18em; text-transform:uppercase; white-space:nowrap; }
+  .pqm-axis .hint { text-align:center; line-height:1.5; }
+  @media(max-width:700px){ .pqm-axis .ends { display:none; } .pqm-axis { justify-content:center; } }
   .pqd { border:1px solid var(--border); border-top:none; background:var(--surface2); padding:18px 20px; }
   .pqd-h { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:baseline; margin-bottom:10px; }
-  .pqd-name { font-family:var(--font-display); font-size:20px; font-weight:800; color:#fff; }
+  .pqd-name { font-family:var(--font-display); font-size:20px; font-weight:800; color:#141310; }
   .pqd-badge { font-size:9px; letter-spacing:0.14em; text-transform:uppercase; padding:3px 8px; border:1px solid currentColor; }
   .pqd-grid { display:grid; grid-template-columns:120px 1fr; gap:6px 14px; font-size:11px; line-height:1.7; }
   .pqd-k { color:var(--text-dim); font-size:10px; letter-spacing:0.1em; text-transform:uppercase; padding-top:2px; }
@@ -49,7 +52,7 @@ export default function PQMap({ rows, groups }: { rows: MapRow[]; groups: Record
                   aria-pressed={sel === r.name}
                   onClick={() => setSel(r.name)}>
                   <span className="pqm-dot" style={{ background: COLOR[g] }} />
-                  <span style={{ color: "#fff" }}>{r.name}</span>
+                  <span style={{ color: "#141310" }}>{r.name}</span>
                   {r.mentions > 0 && <span className="pqm-n">{r.mentions}</span>}
                 </button>
               ))}
@@ -57,7 +60,7 @@ export default function PQMap({ rows, groups }: { rows: MapRow[]; groups: Record
           </div>
         ))}
       </div>
-      <div className="pqm-axis"><span>Live today</span><span>Click a project for details · number = stories in 14 days</span><span>Planned</span></div>
+      <div className="pqm-axis"><span className="ends">← Live today</span><span className="hint">Tap a project for details. The small number counts its news stories in the last 14 days.</span><span className="ends">Planned →</span></div>
 
       <div className="pqd" aria-live="polite">
         <div className="pqd-h">

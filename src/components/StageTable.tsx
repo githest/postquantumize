@@ -14,7 +14,7 @@ export function StageLegend() {
 function Chip({ c }: { c: ChainStages["cells"][keyof ChainStages["cells"]] }) {
   const s = stageOf(c.stage);
   const dim = c.stage === "na" || c.stage === "l1" || c.stage === "none";
-  const body = <span className="stg-chip" style={{ borderColor: s.color, color: dim ? "var(--text-dim)" : "#fff", background: dim ? "transparent" : s.color + "22" }} title={c.note}>{s.label}</span>;
+  const body = <span className="stg-chip" style={{ borderColor: s.color, color: dim ? "var(--text-dim)" : "#141310", background: dim ? "transparent" : s.color + "22" }} title={c.note}>{s.label}</span>;
   return c.url ? <a href={c.url} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>{body}</a> : body;
 }
 
@@ -41,8 +41,8 @@ export const STAGE_CSS = `
   .stg-row { display:grid; grid-template-columns:0.8fr 1fr 1fr 1fr; gap:12px; padding:12px 16px; border-bottom:1px solid var(--border); background:var(--surface); align-items:start; }
   .stg-row:last-child { border-bottom:none; }
   .stg-head { background:var(--surface2); font-size:9px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); }
-  .stg-name { font-family:var(--font-display); font-weight:800; font-size:14px; color:#fff; }
-  .stg-name a { color:#fff; text-decoration:none; } .stg-name a:hover { color:var(--green); }
+  .stg-name { font-family:var(--font-display); font-weight:800; font-size:14px; color:#141310; }
+  .stg-name a { color:#141310; text-decoration:none; } .stg-name a:hover { color:var(--green); }
   .stg-chip { display:inline-block; font-size:10px; letter-spacing:0.08em; padding:3px 8px; border:1px solid; white-space:nowrap; }
   .stg-note { font-size:10px; color:var(--text-dim); line-height:1.6; margin-top:6px; }
   .stg-legend { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:10px; color:var(--text-dim); margin:0 0 12px; }

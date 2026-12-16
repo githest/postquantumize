@@ -37,14 +37,14 @@ const CSS = `
   .emb-tg.on { color:var(--green); border-color:var(--green-dim); }
   .emb-item { background:var(--surface); padding:16px; }
   .emb-h { display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; margin-bottom:10px; }
-  .emb-t { font-family:var(--font-display); font-weight:800; font-size:14px; color:#fff; }
+  .emb-t { font-family:var(--font-display); font-weight:800; font-size:14px; color:#141310; }
   .emb-code { font-family:var(--font-mono); font-size:11px; color:var(--text); background:var(--bg); border:1px solid var(--border); padding:10px 12px; white-space:pre-wrap; word-break:break-all; margin-bottom:10px; }
 
   .qti-top { display:grid; grid-template-columns:340px 1fr; gap:1px; background:var(--border); border:1px solid var(--border); }
   .qti-g { background:var(--surface); padding:22px 20px; display:flex; flex-direction:column; align-items:center; }
   .qti-sig { background:var(--surface); padding:18px 20px; display:flex; flex-direction:column; gap:14px; justify-content:center; }
   .sig-h { display:flex; justify-content:space-between; font-size:11px; margin-bottom:5px; }
-  .sig-bar { height:8px; background:#0b2213; }
+  .sig-bar { height:8px; background:#e7e0d2; }
   .sig-fill { height:8px; }
   .sig-d { font-size:10px; color:var(--text-dim); margin-top:5px; line-height:1.6; }
   .note-safe { font-size:11px; color:var(--text); border:1px solid var(--border); background:var(--surface2); padding:12px 16px; margin-top:14px; line-height:1.7; }
@@ -63,10 +63,10 @@ function History({ points }: { points: { day: string; score: number }[] }) {
   const d = points.map((p, i) => `${i ? "L" : "M"} ${xs(i).toFixed(1)} ${ys(p.score).toFixed(1)}`).join(" ");
   return (
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" role="img" aria-label="Threat Index history">
-      {[20, 40, 60, 80].map(v => <line key={v} x1={pad} x2={w - pad} y1={ys(v)} y2={ys(v)} stroke="#0d2b16" />)}
-      <path d={d} fill="none" stroke="#00ff6a" strokeWidth="2" />
-      <text x={pad} y={h - 4} fontSize="10" fill="#4a6b52" fontFamily="monospace">{points[0].day}</text>
-      <text x={w - pad} y={h - 4} fontSize="10" fill="#4a6b52" fontFamily="monospace" textAnchor="end">{points[points.length - 1].day}</text>
+      {[20, 40, 60, 80].map(v => <line key={v} x1={pad} x2={w - pad} y1={ys(v)} y2={ys(v)} stroke="#d8d0c0" />)}
+      <path d={d} fill="none" stroke="#17694a" strokeWidth="2" />
+      <text x={pad} y={h - 4} fontSize="10" fill="#6e685c" fontFamily="monospace">{points[0].day}</text>
+      <text x={w - pad} y={h - 4} fontSize="10" fill="#6e685c" fontFamily="monospace" textAnchor="end">{points[points.length - 1].day}</text>
     </svg>
   );
 }
@@ -89,14 +89,14 @@ export default async function ThreatIndexPage() {
       <div className="qti-top">
         <div className="qti-g">
           <LiveGauge initialScore={q.score} />
-          <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 24, color: b.color }}>{b.label}</div>
+          <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 24, color: b.ink }}>{b.label}</div>
           <div className="muted" style={{ marginTop: 4 }}>0 Low · 21 Guarded · 41 Elevated · 61 High · 81 Severe</div>
         </div>
         <div className="qti-sig">
           {q.signals.map(s => (
             <div key={s.key}>
-              <div className="sig-h"><span>{s.name} <span className="muted">· weight {Math.round(s.weight * 100)}%</span></span><span style={{ color: "#fff" }}>{Math.round(s.value)}</span></div>
-              <div className="sig-bar"><div className="sig-fill" style={{ width: `${Math.round(s.value)}%`, background: band(s.value).color }} /></div>
+              <div className="sig-h"><span>{s.name} <span className="muted">· weight {Math.round(s.weight * 100)}%</span></span><span style={{ color: "#141310" }}>{Math.round(s.value)}</span></div>
+              <div className="sig-bar"><div className="sig-fill" style={{ width: `${Math.round(s.value)}%`, background: band(s.value).ink }} /></div>
               <div className="sig-d">{s.detail}</div>
             </div>
           ))}
@@ -132,15 +132,15 @@ export default async function ThreatIndexPage() {
             <tr><td>Readiness gap</td><td>15%</td><td>Share of established chains on the PQ Map without post-quantum keys live on mainnet.</td><td>Automatic, from the PQ Map</td></tr>
           </tbody>
         </table>
-        <p><strong style={{ color: "#fff" }}>Current manual inputs</strong> (last updated {MANUAL.updated}):</p>
+        <p><strong style={{ color: "#141310" }}>Current manual inputs</strong> (last updated {MANUAL.updated}):</p>
         <table>
           <tbody>
             {[MANUAL.btcExposedPct, MANUAL.logicalQubitsBest, MANUAL.logicalQubitsNeeded].map(m => (
-              <tr key={m.label}><td>{m.label}</td><td style={{ color: "#fff" }}>{m.value.toLocaleString("en-US")}{m === MANUAL.btcExposedPct ? "%" : ""}</td><td><a href={m.url} target="_blank" rel="noreferrer">{m.source}</a></td></tr>
+              <tr key={m.label}><td>{m.label}</td><td style={{ color: "#141310" }}>{m.value.toLocaleString("en-US")}{m === MANUAL.btcExposedPct ? "%" : ""}</td><td><a href={m.url} target="_blank" rel="noreferrer">{m.source}</a></td></tr>
             ))}
           </tbody>
         </table>
-        <p><strong style={{ color: "#fff" }}>Deadlines tracked:</strong> {DEADLINES.map(d => `${d.label} (${d.date})`).join(" · ")}.</p>
+        <p><strong style={{ color: "#141310" }}>Deadlines tracked:</strong> {DEADLINES.map(d => `${d.label} (${d.date})`).join(" · ")}.</p>
       </div>
     </Shell>
   );

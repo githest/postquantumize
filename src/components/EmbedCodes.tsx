@@ -41,7 +41,7 @@ export default function EmbedCodes() {
         <div key={it.key} className="emb-item">
           <div className="emb-h"><span className="emb-t">{it.title}</span><span className="muted">{it.note}</span></div>
           {it.preview ? <iframe src={it.preview.src} width={it.key === "compact" ? 340 : 300} height={it.preview.h} style={{ border: 0, maxWidth: "100%", marginBottom: 10 }} title={`${it.title} preview`} loading="lazy" /> : null}
-          {it.key === "badge" || it.key === "md" ? <img src="/api/badge/threat-index" alt="Quantum Threat Index badge" height={34} style={{ display: "block", marginBottom: 10 }} /> : null}
+          {it.key === "badge" || it.key === "md" ? <img src="/api/badge/threat-index" alt="Quantum Threat Index badge" height={34} style={{ display: "block", marginBottom: 10, maxWidth: "100%", height: "auto" }} /> : null}
           <pre className="emb-code">{it.code}</pre>
           <button className="btn" onClick={() => copy(it.key, it.code)}>{copied === it.key ? "Copied" : "Copy code"}</button>
         </div>

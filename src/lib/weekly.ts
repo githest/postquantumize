@@ -16,7 +16,7 @@ export interface WeeklyReport {
   inProgress: boolean;
   points: { day: string; score: number }[];
   open: number; close: number; high: number; low: number; change: number;
-  closeBand: { label: string; color: string };
+  closeBand: { label: string; color: string; ink: string };
   signals: { key: string; name: string; start: number; end: number; delta: number }[];
   summary: string[];
   headlines: Headline[];

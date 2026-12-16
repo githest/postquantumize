@@ -4,15 +4,15 @@
 export const STAGES_VERIFIED = "Dec 16, 2026";
 
 export const STAGES = [
-  { key: "none",    label: "No public plan", short: "None",    color: "#3a4a3f" },
-  { key: "research",label: "Research",       short: "Research",color: "#6b8573" },
-  { key: "spec",    label: "Draft spec",     short: "Spec",    color: "#ce93d8" },
-  { key: "devnet",  label: "Devnet",         short: "Devnet",  color: "#4fc3f7" },
-  { key: "testnet", label: "Public testnet", short: "Testnet", color: "#ffb800" },
-  { key: "optin",   label: "Opt-in on mainnet", short: "Opt-in", color: "#00c44f" },
-  { key: "default", label: "On by default",  short: "Default", color: "#00ff6a" },
-  { key: "na",      label: "Not applicable", short: "N/A",     color: "#26332b" },
-  { key: "l1",      label: "Follows L1",     short: "Follows L1", color: "#26332b" },
+  { key: "none",    label: "No public plan", short: "None",    color: "#a49d8e" },
+  { key: "research",label: "Research",       short: "Research",color: "#6f8a78" },
+  { key: "spec",    label: "Draft spec",     short: "Spec",    color: "#7d4a9e" },
+  { key: "devnet",  label: "Devnet",         short: "Devnet",  color: "#1f6fa8" },
+  { key: "testnet", label: "Public testnet", short: "Testnet", color: "#b26a00" },
+  { key: "optin",   label: "Opt-in on mainnet", short: "Opt-in", color: "#1f7a55" },
+  { key: "default", label: "On by default",  short: "Default", color: "#0c9a55" },
+  { key: "na",      label: "Not applicable", short: "N/A",     color: "#d3ccbd" },
+  { key: "l1",      label: "Follows L1",     short: "Follows L1", color: "#d3ccbd" },
 ] as const;
 export type StageKey = typeof STAGES[number]["key"];
 export const stageOf = (k: StageKey) => STAGES.find(s => s.key === k)!;
