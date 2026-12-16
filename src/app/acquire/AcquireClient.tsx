@@ -38,6 +38,7 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
         .section-head-label { font-size:9px; letter-spacing:0.25em; text-transform:uppercase; color:var(--text-dim); }
         .section-body { padding:20px; }
         .asset-grid { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); }
+        @media (max-width:560px) { .stat-row { flex-wrap:wrap; } .stat-cell { flex:1 1 45%; padding:14px 16px; } .asset-grid { grid-template-columns:1fr; } }
         .asset-cell { background:var(--surface); padding:14px 16px; }
         .asset-cell-icon { font-size:16px; margin-bottom:6px; }
         .asset-cell-name { font-size:11px; color:#fff; margin-bottom:3px; }
@@ -71,7 +72,7 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
         <div className="hero">
           <div className="hero-tag">Acquisition Enquiry</div>
           <h1 className="hero-title">postquantumize<span>.com</span><br/>is available for acquisition.</h1>
-          <p className="hero-sub">A working post-quantum vulnerability checker for crypto wallets, on a domain that names the category. Relevance is growing as the quantum threat to crypto moves from theory to roadmaps. Launched March 31, 2026, the same day as the Google Quantum AI paper that compressed the timeline for Q-day. Actively developed: the December 2026 release added per-chain remediation advice, a PQ Tracker, hands-on guides and a filtered post-quantum news hub.</p>
+          <p className="hero-sub">A working post-quantum vulnerability checker for crypto wallets, on a domain that names the category. Relevance is growing as the quantum threat to crypto moves from theory to roadmaps. Launched March 31, 2026, the same day as the Google Quantum AI paper that compressed the timeline for Q-day. Actively developed: December 2026 added a daily Quantum Threat Index with weekly reports, a PQ Map tracking 24 chains stage by stage, 30 chain pages and guides that rank on Google, and a scanner covering 28 chains.</p>
         </div>
         <div className="stat-row">
           <div className="stat-cell">
@@ -79,8 +80,12 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
             <div className="stat-lbl">Launch date</div>
           </div>
           <div className="stat-cell">
-            <div className="stat-val">4</div>
-            <div className="stat-lbl">Chains supported</div>
+            <div className="stat-val">28</div>
+            <div className="stat-lbl">Chains scanned</div>
+          </div>
+          <div className="stat-cell">
+            <div className="stat-val">24</div>
+            <div className="stat-lbl">Chains on the PQ Map</div>
           </div>
           {stats ? (
             <div className="stat-cell">
@@ -107,7 +112,7 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
             </div>
             <div className="asset-cell">
               <div className="asset-cell-name">Full Codebase</div>
-              <div className="asset-cell-desc">Complete GitHub repository. Next.js 16, Vercel, Supabase, Etherscan V2, Helius, mempool.space.</div>
+              <div className="asset-cell-desc">Complete GitHub repository. Next.js 16, Vercel, Supabase, Etherscan V2, Helius, mempool.space, public RPCs for 26 EVM chains.</div>
             </div>
             <div className="asset-cell">
               <div className="asset-cell-name">Analytics Pipeline</div>
@@ -122,8 +127,16 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
               <div className="asset-cell-desc">Every scan ends with tailored next steps for ETH, L2s, BTC, SOL and smart contracts, from fresh wallets to timelocked and quantum-safe vaults.</div>
             </div>
             <div className="asset-cell">
-              <div className="asset-cell-name">PQ Tracker and Guides</div>
-              <div className="asset-cell-desc">Curated table of live post-quantum builds across chains, plus hands-on guides such as deploying a quantum-safe vault on Ethereum.</div>
+              <div className="asset-cell-name">Quantum Threat Index</div>
+              <div className="asset-cell-desc">A daily 0 to 100 score from five signals (key exposure, hardware progress, policy deadlines, news, chain readiness), with daily history in Supabase, weekly reports, an embeddable widget and an SVG badge.</div>
+            </div>
+            <div className="asset-cell">
+              <div className="asset-cell-name">PQ Map</div>
+              <div className="asset-cell-desc">24 chains graded stage by stage on accounts, consensus and retiring old keys, every cell linked to its source, plus a curated table of live post-quantum builds.</div>
+            </div>
+            <div className="asset-cell">
+              <div className="asset-cell-name">Search Content</div>
+              <div className="asset-cell-desc">30 &quot;Is X quantum safe?&quot; chain pages and in-depth guides (Satoshi&apos;s coins, quantum-safe Bitcoin today, the BN254 warning, a quantum-safe vault walkthrough), with structured data, a sitemap and Google Search Console set up.</div>
             </div>
             <div className="asset-cell">
               <div className="asset-cell-name">Post-Quantum News Hub</div>
@@ -131,7 +144,7 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
             </div>
             <div className="asset-cell">
               <div className="asset-cell-name">X Account</div>
-              <div className="asset-cell-desc">@postquantumize on X, the brand's social channel for scans, updates and the PQ Tracker.</div>
+              <div className="asset-cell-desc">@postquantumize on X, the brand's social channel for scans, Threat Index updates and the PQ Map.</div>
             </div>
             <div className="asset-cell">
               <div className="asset-cell-name">Brand Assets</div>
@@ -142,8 +155,8 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
         <div className="section">
           <div className="section-head"><div className="section-head-label">// Why acquire this now</div></div>
           <div className="section-body">
-            <p className="form-note" style={{marginBottom:"12px"}}>The quantum threat to crypto has moved onto real roadmaps. Google set a 2029 deadline to migrate its own systems to post-quantum cryptography. The Ethereum Foundation made post-quantum security a top priority and publishes an official roadmap. Bitcoin developers merged BIP-360 as a first quantum-resistance proposal. About a third of all BTC, roughly 7 million, already sits in addresses whose public keys are visible on-chain (<a href="https://cryptobriefing.com/glassnode-bitcoin-public-key-exposure-quantum/" target="_blank" rel="noreferrer" style={{color:"var(--green-dim)"}}>Glassnode, Nov 2026</a>).</p>
-            <p className="form-note" style={{marginBottom:"12px"}}>postquantumize.com checks any EVM (26 chains at once), Bitcoin or Solana address for quantum exposure in real time, explains the result in plain language, and tells the owner what to do next. It pairs that with a curated PQ Tracker, hands-on guides and a filtered news hub, an early position in a category that will grow in urgency.</p>
+            <p className="form-note" style={{marginBottom:"12px"}}>The quantum threat to crypto has moved onto real roadmaps. Google set a 2029 deadline to migrate its own systems to post-quantum cryptography. The Ethereum Foundation made post-quantum security a top priority and publishes an official roadmap. In December 2026 the Foundation declared &quot;cryptographic war mode&quot; and is targeting post-quantum security for early 2027, Bitcoin developers published their first soft-fork design, and Zcash scheduled post-quantum signatures on mainnet. About a third of all BTC, roughly 7 million, already sits in addresses whose public keys are visible on-chain (<a href="https://cryptobriefing.com/glassnode-bitcoin-public-key-exposure-quantum/" target="_blank" rel="noreferrer" style={{color:"var(--green-dim)"}}>Glassnode, Nov 2026</a>).</p>
+            <p className="form-note" style={{marginBottom:"12px"}}>postquantumize.com checks any EVM (26 chains at once), Bitcoin or Solana address for quantum exposure in real time, explains the result in plain language, and tells the owner what to do next. It pairs that with a daily Quantum Threat Index, a 24-chain PQ Map, 30 chain pages, guides and a filtered news hub: an early, search-indexed position in a category that will grow in urgency.</p>
             <p className="form-note">The product is built and the domain is owned. It needs an owner with distribution: a wallet, exchange, security firm or post-quantum project that can put it in front of users.</p>
           </div>
         </div>

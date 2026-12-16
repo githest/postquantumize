@@ -5,7 +5,7 @@ import { getScanStats } from "@/lib/stats";
 export const revalidate = 3600;
 
 const META_TITLE = "Acquire postquantumize.com | Post-quantum wallet checker for sale";
-const META_DESC = "Domain, codebase, analytics, X account and brand for postquantumize.com, a live post-quantum vulnerability checker for crypto wallets.";
+const META_DESC = "Domain, live product, codebase, Quantum Threat Index, PQ Map, search content, X account and brand for postquantumize.com, a post-quantum vulnerability checker for crypto wallets.";
 export const metadata: Metadata = {
   title: META_TITLE,
   description: META_DESC,
