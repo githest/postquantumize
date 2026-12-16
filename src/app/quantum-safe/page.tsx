@@ -14,7 +14,7 @@ const CSS = `
   .ql a { display:grid; grid-template-columns:1.2fr 1fr 1.6fr; gap:12px; padding:13px 16px; border-bottom:1px solid var(--border); text-decoration:none; color:var(--text); font-size:11px; background:var(--surface); align-items:center; }
   .ql a:last-child { border-bottom:none; }
   .ql a:hover { background:var(--surface2); }
-  .ql-n { font-family:var(--font-display); font-weight:800; font-size:14px; color:#fff; }
+  .ql-n { font-family:var(--font-display); font-weight:800; font-size:14px; color:#141310; }
   .ql-v { font-size:10px; letter-spacing:0.12em; text-transform:uppercase; }
   @media(max-width:640px){ .ql a{grid-template-columns:1fr;gap:4px;} }
 `;

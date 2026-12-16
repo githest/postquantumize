@@ -8,10 +8,10 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
       <style>{`
         *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
         :root {
-          --green:#00ff6a; --green-dim:rgba(0,255,106,0.35); --green-muted:rgba(0,255,106,0.08);
-          --bg:#050f08; --surface:#0a1a0f; --surface2:#0d1f13; --border:rgba(0,255,106,0.12);
-          --text:#b8d4be; --text-dim:#5a7a62;
-          --font-mono:'Share Tech Mono',monospace; --font-display:'Syne',sans-serif;
+          --green:#17694a; --green-dim:rgba(23,105,74,0.35); --green-muted:rgba(23,105,74,0.08);
+          --bg:#fbf9f3; --surface:#e7e0d2; --surface2:#e7e0d2; --border:rgba(23,105,74,0.12);
+          --text:#2b2925; --text-dim:#6e685c;
+          --font-mono:'IBM Plex Mono',ui-monospace,monospace; --font-display:'Newsreader',Georgia,serif; --accent:#c2410c; --ink:#141310;
         }
         html,body { background:var(--bg); color:var(--text); font-family:var(--font-mono); min-height:100vh; }
         @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
@@ -19,19 +19,19 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
         .topbar { display:flex; justify-content:space-between; align-items:center; padding-bottom:24px; border-bottom:1px solid var(--border); margin-bottom:48px; }
         .wordmark { font-family:var(--font-display); font-weight:800; font-size:15px; letter-spacing:-0.01em; text-decoration:none; }
         .wm-post { color:var(--text-dim); }
-        .wm-q { color:var(--green); }
-        .wm-ize { color:#fff; }
+        .wm-q { color:var(--accent); }
+        .wm-ize { color:#141310; }
         .back-link { font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); text-decoration:none; transition:color 0.2s; }
-        .back-link:hover { color:var(--green); }
+        .back-link:hover { color:var(--accent); }
         .hero { margin-bottom:40px; }
-        .hero-tag { font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:var(--green); margin-bottom:12px; display:flex; align-items:center; gap:8px; }
-        .hero-tag::before { content:''; width:20px; height:1px; background:var(--green); display:block; }
-        .hero-title { font-family:var(--font-display); font-size:clamp(26px,5vw,42px); font-weight:800; color:#fff; line-height:1.1; margin-bottom:16px; }
-        .hero-title span { color:var(--green); }
+        .hero-tag { font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:var(--accent); margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+        .hero-tag::before { content:''; width:20px; height:1px; background:var(--accent); display:block; }
+        .hero-title { font-family:var(--font-display); font-size:clamp(26px,5vw,42px); font-weight:800; color:#141310; line-height:1.1; margin-bottom:16px; }
+        .hero-title span { color:var(--accent); }
         .hero-sub { font-size:12px; color:var(--text-dim); line-height:1.8; max-width:560px; }
         .stat-row { display:flex; gap:1px; background:var(--border); margin-bottom:20px; }
         .stat-cell { background:var(--surface); padding:16px 20px; flex:1; }
-        .stat-val { font-family:var(--font-display); font-size:20px; font-weight:800; color:var(--green); margin-bottom:4px; }
+        .stat-val { font-family:var(--font-display); font-size:20px; font-weight:800; color:var(--accent); margin-bottom:4px; }
         .stat-lbl { font-size:9px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); }
         .section { border:1px solid var(--border); background:var(--surface); margin-bottom:20px; }
         .section-head { padding:14px 20px; border-bottom:1px solid var(--border); background:var(--surface2); }
@@ -41,7 +41,7 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
         @media (max-width:560px) { .stat-row { flex-wrap:wrap; } .stat-cell { flex:1 1 45%; padding:14px 16px; } .asset-grid { grid-template-columns:1fr; } }
         .asset-cell { background:var(--surface); padding:14px 16px; }
         .asset-cell-icon { font-size:16px; margin-bottom:6px; }
-        .asset-cell-name { font-size:11px; color:#fff; margin-bottom:3px; }
+        .asset-cell-name { font-size:11px; color:#141310; margin-bottom:3px; }
         .asset-cell-desc { font-size:10px; color:var(--text-dim); line-height:1.6; }
         .form-wrap { display:flex; flex-direction:column; gap:14px; }
         .form-row { display:flex; flex-direction:column; gap:6px; }
@@ -50,8 +50,8 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
         .form-input:focus { border-color:var(--green-dim); }
         .form-input::placeholder { color:var(--text-dim); }
         textarea.form-input { resize:vertical; min-height:100px; }
-        .form-submit { background:var(--green-muted); border:1px solid var(--green-dim); color:var(--green); font-family:var(--font-mono); font-size:11px; letter-spacing:0.2em; text-transform:uppercase; padding:14px 24px; cursor:pointer; transition:all 0.2s; margin-top:4px; }
-        .form-submit:hover { background:rgba(0,255,106,0.15); }
+        .form-submit { background:var(--ink); border:1px solid var(--ink); color:#fbf9f3; font-family:var(--font-mono); font-size:11px; letter-spacing:0.2em; text-transform:uppercase; padding:14px 24px; cursor:pointer; transition:all 0.2s; margin-top:4px; }
+        .form-submit:hover { background:rgba(23,105,74,0.15); }
         .form-note { font-size:10px; color:var(--text-dim); line-height:1.7; }
         .success-box { border:1px solid var(--green-dim); background:var(--green-muted); padding:20px; text-align:center; }
         .success-box p { font-size:12px; color:var(--green); line-height:1.8; }
@@ -59,7 +59,7 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
       `}</style>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+      <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;500;600;700;800&display=swap" rel="stylesheet" />
       <div className="wrap">
         <div className="topbar">
           <a href="/" className="wordmark" style={{textDecoration:"none"}}>

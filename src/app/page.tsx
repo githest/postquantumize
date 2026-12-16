@@ -52,7 +52,7 @@ export default async function Page() {
       initialNews={pool.slice(0, 6).map(toNewsItem)}
       initialUpdated={pool.length ? new Date().toISOString() : ""}
       renderedAt={Date.now()}
-      qti={{ score: qti.score, label: qti.band.label, color: qti.band.color }}
+      qti={{ score: qti.score, label: qti.band.label, color: qti.band.ink }}
       mapCounts={mapCounts}
       mapTotal={TRACKER.length}
       facts={facts}

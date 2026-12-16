@@ -31,15 +31,15 @@ const CSS = `
   .facts { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); border:1px solid var(--border); }
   .fact { background:var(--surface); padding:14px 18px; }
   .fact-k { font-size:9px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); margin-bottom:6px; }
-  .fact-v { font-size:12px; color:#fff; line-height:1.6; }
+  .fact-v { font-size:12px; color:#141310; line-height:1.6; }
   .steps { margin:0; padding:0; list-style:none; border:1px solid var(--border); }
   .steps li { padding:13px 18px; border-bottom:1px solid var(--border); font-size:12px; line-height:1.8; background:var(--surface); }
   .steps li:last-child { border-bottom:none; }
   .steps b { color:var(--green); margin-right:10px; }
-  .cta { border:1px solid var(--green-dim); background:rgba(0,255,106,0.04); padding:18px 22px; margin-top:26px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
-  .cta-t { font-family:var(--font-display); font-size:17px; font-weight:800; color:#fff; }
+  .cta { border:1px solid var(--green-dim); background:rgba(23,105,74,0.04); padding:18px 22px; margin-top:26px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+  .cta-t { font-family:var(--font-display); font-size:17px; font-weight:800; color:#141310; }
   .qa { border-top:1px solid var(--border); padding:14px 0; }
-  .qa-q { font-family:var(--font-display); font-weight:700; font-size:14px; color:#fff; margin-bottom:6px; }
+  .qa-q { font-family:var(--font-display); font-weight:700; font-size:14px; color:#141310; margin-bottom:6px; }
   .qa-a { font-size:12px; line-height:1.8; }
   .others { display:flex; flex-wrap:wrap; gap:6px; }
   .others a { font-size:10px; padding:5px 10px; border:1px solid var(--border); color:var(--text); text-decoration:none; }

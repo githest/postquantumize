@@ -7,13 +7,13 @@ import { useEffect, useRef, useState } from "react";
 // When the score changes (checked every 15 minutes), the needle glides to it.
 // Users with "reduce motion" turned on get a still needle.
 
-const BANDS = [[0, 20, "#00ff6a"], [20, 40, "#4fc3f7"], [40, 60, "#ffb800"], [60, 80, "#ff8a3b"], [80, 100, "#ff3b3b"]] as const;
+const BANDS = [[0, 20, "#17694a"], [20, 40, "#1f6fa8"], [40, 60, "#b26a00"], [60, 80, "#d4580f"], [80, 100, "#c8201b"]] as const;
 const bandOf = (v: number) => {
-  if (v <= 20) return { label: "Low", color: "#00ff6a" };
-  if (v <= 40) return { label: "Guarded", color: "#4fc3f7" };
-  if (v <= 60) return { label: "Elevated", color: "#ffb800" };
-  if (v <= 80) return { label: "High", color: "#ff8a3b" };
-  return { label: "Severe", color: "#ff3b3b" };
+  if (v <= 20) return { label: "Low", color: "#17694a" };
+  if (v <= 40) return { label: "Guarded", color: "#1f6fa8" };
+  if (v <= 60) return { label: "Elevated", color: "#b26a00" };
+  if (v <= 80) return { label: "High", color: "#d4580f" };
+  return { label: "Severe", color: "#c8201b" };
 };
 
 const cx = 150, cy = 150, r = 120;
@@ -70,9 +70,9 @@ export default function LiveGauge({ initialScore }: { initialScore: number }) {
   return (
     <svg viewBox="0 0 300 190" width="300" height="190" role="img" aria-label={`Quantum Threat Index ${score} of 100, ${b.label}`}>
       {BANDS.map(([a, z, c]) => <path key={a} d={arc(a + 0.8, z - 0.8)} stroke={c} strokeWidth="18" fill="none" opacity="0.85" />)}
-      <line ref={needle} x1={cx} y1={cy} x2={ix} y2={iy} stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-      <circle cx={cx} cy={cy} r="6" fill="#fff" />
-      <text x={cx} y={cy + 36} textAnchor="middle" fontFamily="Syne, sans-serif" fontWeight="800" fontSize="40" fill={b.color}>{score}</text>
+      <line ref={needle} x1={cx} y1={cy} x2={ix} y2={iy} stroke="#141310" strokeWidth="3" strokeLinecap="round" />
+      <circle cx={cx} cy={cy} r="6" fill="#141310" />
+      <text x={cx} y={cy + 36} textAnchor="middle" fontFamily="Newsreader, Georgia, serif" fontWeight="800" fontSize="40" fill={b.color}>{score}</text>
     </svg>
   );
 }

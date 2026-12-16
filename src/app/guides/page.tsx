@@ -19,7 +19,7 @@ const GUIDES: { href: string; title: string; blurb: string; date: string }[] = [
 const CSS = `
   .gl a { display:block; border:1px solid var(--border); background:var(--surface); padding:16px 18px; margin-bottom:10px; text-decoration:none; }
   .gl a:hover { background:var(--surface2); border-color:var(--green-dim); }
-  .gl-t { font-family:var(--font-display); font-weight:800; font-size:17px; color:#fff; margin-bottom:6px; }
+  .gl-t { font-family:var(--font-display); font-weight:800; font-size:17px; color:#141310; margin-bottom:6px; }
   .gl-b { font-size:12px; color:var(--text); line-height:1.7; }
   .gl-d { font-size:10px; color:var(--text-dim); margin-top:6px; }
 `;
