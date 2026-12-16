@@ -17,7 +17,7 @@ export interface TrackerRow {
   keywords: string[];   // lower-case phrases used to match news headlines
 }
 
-export const TRACKER_VERIFIED = "Dec 14, 2026";
+export const TRACKER_VERIFIED = "Dec 16, 2026";
 
 export const GROUPS: Record<Group, { title: string; short: string; blurb: string }> = {
   live:     { title: "Post-quantum live (opt-in)",     short: "Live opt-in",  blurb: "Established chains where users can already switch to post-quantum keys." },
@@ -104,9 +104,9 @@ export const TRACKER: TrackerRow[] = [
   // ── Active migration roadmaps ────────────────────────────────────────────
   {
     name: "Ethereum", chain: "Ethereum", group: "roadmap",
-    scheme: "Hash-based consensus, PQ account keys", status: "Target Q1 2027 (Hegotá)",
-    note: "The Ethereum Foundation put every team on post-quantum and post-AI security (\"PQAI #2: Cryptographic War Mode\", Dec 8, 2026). Core developers cut non-critical EIPs from the Hegotá upgrade to target native post-quantum security in Q1 2027, and are reviewing PQ-Orbit, a spec to replace BLS validator signatures with hash-based leanXMSS. Not yet approved for mainnet.",
-    url: "https://www.cryptotimes.io/2026/12/10/ethereum-devs-cut-upgrade-scope-to-fast-track-quantum-security/",
+    scheme: "Hash-based consensus, PQ account keys", status: "Devnet · target Q1 2027 (Hegotá)",
+    note: "The Ethereum Foundation put every team on post-quantum and post-AI security (\"PQAI #2: Cryptographic War Mode\", Dec 8, 2026). The first joint Hegotá devnet went live on Dec 14 to test post-quantum account upgrades (EIP-7851: switch keys in one transaction, same address) and validator key registration. Hegotá is targeted for Q1 2027, possibly early Q2, followed by Izar for consensus. There is no migration deadline for holders, and the Foundation advises waiting for Hegotá rather than rushing into today's quantum-safe wallet setups.",
+    url: "https://pq.ethereum.org/",
     existingChain: true, keywords: ["ethereum", "vitalik"],
   },
   {

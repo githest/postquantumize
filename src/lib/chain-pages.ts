@@ -23,7 +23,7 @@ export const CHAIN_PROFILES: ChainProfile[] = [
   { slug: "bitcoin", name: "Bitcoin", tracker: "Bitcoin (BIP-360)", signsWith: "ECDSA and Schnorr signatures on the secp256k1 curve", family: "btc", scan: "BTC",
     extra: "Taproot (bc1p) addresses and many early 2009 to 2011 coins show the public key without any spend, which is why Satoshi-era coins come up first in quantum research." },
   { slug: "ethereum", name: "Ethereum", tracker: "Ethereum", signsWith: "ECDSA on the secp256k1 curve", family: "evm", scan: "ETH",
-    extra: "Ethereum L2s such as Base, Arbitrum and Optimism use the same keys, so one outgoing transaction on any EVM chain exposes the key on all of them." },
+    extra: "Ethereum L2s such as Base, Arbitrum and Optimism use the same keys, so one outgoing transaction on any EVM chain exposes the key on all of them. The Hegotá upgrade is designed to let you switch your existing account to a post-quantum key without moving funds, so the Foundation advises waiting for it rather than rushing into today's quantum-safe wallet setups. Official tracker: pq.ethereum.org." },
   { slug: "solana", name: "Solana", tracker: "Solana", signsWith: "Ed25519", family: "ed25519-addr", scan: "SOL" },
   { slug: "bnb-chain", name: "BNB Chain", tracker: "BNB Chain", signsWith: "ECDSA on the secp256k1 curve, like Ethereum", family: "evm", scan: "ETH" },
   { slug: "algorand", name: "Algorand", tracker: "Algorand", signsWith: "Ed25519 by default, with Falcon post-quantum accounts available", family: "ed25519-addr", scan: null },

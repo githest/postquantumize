@@ -1,7 +1,7 @@
 // Stage-by-stage view of the main chains: how far each part of the protocol has moved
 // toward post-quantum signatures. Researched against primary sources; update together
 // with the tracker and bump STAGES_VERIFIED.
-export const STAGES_VERIFIED = "Dec 14, 2026";
+export const STAGES_VERIFIED = "Dec 16, 2026";
 
 export const STAGES = [
   { key: "none",    label: "No public plan", short: "None",    color: "#3a4a3f" },
@@ -36,7 +36,7 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "spec", note: "BIP-361 draft would block payments to vulnerable outputs, then freeze unmigrated coins. Not ready for adoption, per its authors.", url: "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki" },
   }},
   { name: "Ethereum", slug: "ethereum", cells: {
-    accounts:  { stage: "spec", note: "Hegotá upgrade now targeted for Q1 2027 with native post-quantum security on the execution layer; non-critical EIPs were cut to make room (Dec 10, 2026). EIP-8141 lets accounts use a post-quantum verifier without changing address.", url: "https://www.cryptotimes.io/2026/12/10/ethereum-devs-cut-upgrade-scope-to-fast-track-quantum-security/" },
+    accounts:  { stage: "devnet", note: "hegota-devnet-0 went live on Dec 14, 2026 to test account upgrades: EIP-7851 lets an account retire its ECDSA key and switch to a post-quantum key in one transaction, keeping the same address. Hegotá is targeted for Q1 2027, possibly early Q2; there is no migration deadline for holders.", url: "https://pq.ethereum.org/" },
     consensus: { stage: "devnet", note: "Post-quantum validator devnets running (pq-devnet-1 since Nov 27, 2026). PQ-Orbit spec proposes replacing BLS with hash-based leanXMSS for Q1 2027; under review, not approved.", url: "https://www.cryptotimes.io/2026/12/10/ethereum-devs-cut-upgrade-scope-to-fast-track-quantum-security/" },
     retire:    { stage: "research", note: "A quantum-recovery hard fork (prove seed ownership with a STARK, freeze the rest) has been sketched, not specified.", url: EF },
   }},

@@ -146,6 +146,9 @@ export default function Guide() {
         <div className="note">
           Experimental and testnet only. Use Sepolia test ETH, never real funds. postquantumize is not affiliated with SRC Co.
         </div>
+        <div className="note">
+          For learning, not for your savings. On December 14, 2026 the Ethereum Foundation warned that some quantum-safe wallet setups available today can lock users out of their accounts, and advised waiting for the Hegotá upgrade, targeted for Q1 2027, which lets you switch your existing account to a post-quantum key while keeping the same address. There is no deadline to migrate. Follow it at <a href="https://pq.ethereum.org/" target="_blank" rel="noreferrer">pq.ethereum.org</a>.
+        </div>
 
         {steps.map(s => (
           <div key={s.h} className="box">
