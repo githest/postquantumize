@@ -1,3 +1,4 @@
+import Logo from "@/components/Logo";
 import type { ReactNode } from "react";
 
 // Shared frame for the inner pages (PQ Map, Threat Index): fonts, colors, header, footer.
@@ -39,7 +40,7 @@ export default function Shell({ active, children }: { active?: "map" | "index" |
       <style>{SHELL_CSS}</style>
       <div className="wrap">
         <div className="top">
-          <a href="/" className="wm"><span className="wm-post">post</span><span className="wm-q">quantum</span><span className="wm-ize">ize</span></a>
+          <Logo size={20} />
           <nav className="nav">
             <a href="/">Check a wallet</a>
             <a href="/tracker" className={active === "map" ? "on" : ""}>PQ Map</a>

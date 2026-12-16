@@ -1,4 +1,5 @@
 "use client";
+import Logo from "@/components/Logo";
 import { useState } from "react";
 import { formatCount, type ScanStats } from "@/lib/stats-shared";
 
@@ -62,11 +63,7 @@ export default function AcquireClient({ stats }: { stats: ScanStats | null }) {
       <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;500;600;700;800&display=swap" rel="stylesheet" />
       <div className="wrap">
         <div className="topbar">
-          <a href="/" className="wordmark" style={{textDecoration:"none"}}>
-            <span className="wm-post">post</span>
-            <span className="wm-q">quantum</span>
-            <span className="wm-ize">ize</span>
-          </a>
+          <Logo size={20} />
           <a href="/" className="back-link">← Back to site</a>
         </div>
         <div className="hero">

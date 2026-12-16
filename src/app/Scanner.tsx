@@ -4,6 +4,8 @@ import type { NewsItem } from "@/lib/news";
 import { formatCount, type ScanStats } from "@/lib/stats-shared";
 import { fixSteps } from "@/lib/fix-steps";
 import { coreScore } from "@/lib/wallet-score";
+import Logo from "@/components/Logo";
+import DeadlineRail from "@/components/DeadlineRail";
 import LiveGauge from "@/components/LiveGauge";
 import { stageOf, type StageKey } from "@/lib/stages";
 
@@ -59,7 +61,7 @@ const STYLE = `
   .topbar-nav a { font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); text-decoration:none; padding:5px 10px; border:1px solid transparent; transition:all 0.2s; }
   .topbar-nav a:hover { color:var(--green); border-color:var(--border); }
 
-  .site-title { font-family:var(--font-display); font-size:clamp(34px,5.2vw,62px); font-weight:800; color:#141310; line-height:1.05; letter-spacing:-0.02em; margin-bottom:14px; }
+  .site-title { font-family:var(--font-display); font-size:clamp(30px,3.6vw,46px); font-weight:800; color:#141310; line-height:1.05; letter-spacing:-0.02em; margin-bottom:14px; }
   .site-title span { color:var(--accent); font-style:italic; }
   .site-sub { font-size:12px; color:var(--text-dim); line-height:1.8; max-width:520px; margin-bottom:32px; }
 
@@ -655,11 +657,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
 
         {/* ── TOPBAR ── */}
         <div className="topbar">
-          <div className="wordmark">
-            <span className="wm-post">post</span>
-            <span className="wm-q">quantum</span>
-            <span className="wm-ize">ize</span>
-          </div>
+          <Logo size={22} />
           <div className="topbar-right">
             <nav className="topbar-nav">
               <a href="/tracker">PQ Map</a>
@@ -671,6 +669,9 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
             </span>
           </div>
         </div>
+
+        {/* ── DEADLINE COUNTDOWN HERO ── */}
+        <DeadlineRail renderedAt={renderedAt} grid={grid} />
 
         <div className="hero">
         <div className="hero-main">
@@ -688,6 +689,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
           <div className="input-row">
             <span className="addr-prefix">ADDR://</span>
             <input
+              id="wallet"
               className="addr-input"
               value={address}
               placeholder={
@@ -972,10 +974,6 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
             {facts.map(f => (
               <div className="fact" key={f.small}><div className="fact-big">{f.big}</div><div className="fact-small">{f.small}</div></div>
             ))}
-          </div>
-          <div className="cd-strip">
-            <span>Google PQC deadline</span>
-            <b suppressHydrationWarning>{countdown.days}d {pad2(countdown.hours)}h {pad2(countdown.mins)}m {pad2(countdown.secs)}s</b>
           </div>
           <a className="dial-go" href="/threat-index">How the index works →</a>
         </aside>
