@@ -2,12 +2,18 @@
 // The mark is SVG so it stays sharp at any size; letters use the site serif.
 
 export function KetMark({ size = 30, ink = "var(--ink, #141310)", accent = "var(--accent, #c2410c)" }: { size?: number; ink?: string; accent?: string }) {
+  // Built from HTML parts (bar, letters, bracket) with the same gap on both sides,
+  // so the spacing stays even whatever font width the letters render at.
+  const gap = Math.round(size * 0.14);
+  const stroke = Math.max(2, size * 0.085);
   return (
-    <svg width={size * 1.5} height={size} viewBox="0 0 48 32" aria-hidden="true" style={{ display: "block", flex: "none" }}>
-      <line x1="3" y1="3" x2="3" y2="29" stroke={accent} strokeWidth="2.6" strokeLinecap="round" />
-      <text x="9" y="22" fontFamily="Newsreader, Georgia, serif" fontStyle="italic" fontWeight="600" fontSize="21" fill={ink}>pq</text>
-      <polyline points="37.5,3 45,16 37.5,29" fill="none" stroke={accent} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", height: size, flex: "none" }}>
+      <span style={{ width: stroke, height: size * 0.9, background: accent, borderRadius: stroke }} />
+      <span style={{ fontFamily: "var(--font-display, Newsreader), Georgia, serif", fontStyle: "italic", fontWeight: 600, fontSize: size * 0.68, lineHeight: 1, color: ink, margin: `0 ${gap - 1}px 0 ${gap + 1}px`, letterSpacing: "-0.01em" }}>pq</span>
+      <svg width={size * 0.26} height={size * 0.9} viewBox="0 0 10 34" preserveAspectRatio="none" style={{ display: "block", overflow: "visible" }}>
+        <polyline points="1.5,1.5 8.5,17 1.5,32.5" fill="none" stroke={accent} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+    </span>
   );
 }
 
