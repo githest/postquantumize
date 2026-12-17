@@ -9,7 +9,7 @@ import { MANUAL, DEADLINES } from "@/lib/qti";
 import { CHAIN_STAGES } from "@/lib/stages";
 
 export const metadata: Metadata = {
-  title: "Post-quantum wallet checker: is your crypto quantum safe? | postquantumize",
+  title: "Post-quantum wallet checker: is your crypto quantum safe?",
   alternates: { canonical: "/" },
 };
 

@@ -1,7 +1,14 @@
-// Guide list, shared by /guides and the homepage "Read next" row. Newest first.
-export const GUIDES: { href: string; title: string; blurb: string; date: string }[] = [
-  { href: "/guides/bn254-warning", title: "The BN254 warning: is your crypto affected?", blurb: "The Ethereum Foundation says BN254 is no longer safe. Normal wallets are fine; Tornado Cash users should withdraw calmly. Who's affected and the scams to avoid.", date: "Dec 6, 2026" },
-  { href: "/guides/quantum-safe-bitcoin-today", title: "Can you make Bitcoin quantum safe today?", blurb: "Espresso's PQSB put quantum-resistant spends on mainnet with no fork. How it works, what it costs, and why it isn't for your savings yet.", date: "Dec 6, 2026" },
-  { href: "/guides/satoshi-coins-quantum", title: "Satoshi's coins and the quantum threat", blurb: "Why 1.1M BTC from 2009 is first in line, this week's \"Satoshi wallet\" scare, and the freeze debate.", date: "Dec 5, 2026" },
-  { href: "/guides/quantum-safe-vault", title: "Your first quantum-safe vault on Ethereum (testnet)", blurb: "Hands-on: set up a post-quantum multisig vault on Sepolia and send your first transfer.", date: "Dec 2026" },
+// Guide list, shared by /guides, the sitemap and the homepage "Read next" row. Newest first.
+// `published` never changes. Bump `updated` whenever a guide's content changes.
+const fmt = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+const LIST: { href: string; title: string; blurb: string; published: string; updated: string }[] = [
+  { href: "/guides/zcash-quantum-safe-addresses", title: "Zcash now has quantum-safe addresses: what ZEC holders should do", blurb: "NU8 is live with opt-in post-quantum addresses. What they protect, why there is no rush to move, and what changed for Sapling funds.", published: "2026-12-17", updated: "2026-12-17" },
+  { href: "/guides/bn254-warning", title: "The BN254 warning: is your crypto affected?", blurb: "The Ethereum Foundation says BN254 is no longer safe. Normal wallets are fine; Tornado Cash users should withdraw calmly. Who's affected and the scams to avoid.", published: "2026-12-06", updated: "2026-12-17" },
+  { href: "/guides/quantum-safe-bitcoin-today", title: "Can you make Bitcoin quantum safe today?", blurb: "Espresso's PQSB put quantum-resistant spends on mainnet with no fork. How it works, what it costs, and why it isn't for your savings yet.", published: "2026-12-06", updated: "2026-12-17" },
+  { href: "/guides/satoshi-coins-quantum", title: "Satoshi's coins and the quantum threat", blurb: "Why 1.1M BTC from 2009 is first in line, the December \"Satoshi wallet\" scare, and the freeze debate.", published: "2026-12-05", updated: "2026-12-17" },
+  { href: "/guides/quantum-safe-vault", title: "Your first quantum-safe vault on Ethereum (testnet)", blurb: "Hands-on: set up a post-quantum multisig vault on Sepolia and send your first transfer.", published: "2026-12-02", updated: "2026-12-16" },
 ];
+
+export const GUIDES = LIST.map(g => ({ ...g, date: g.published === g.updated ? fmt(g.published) : `${fmt(g.published)} · updated ${fmt(g.updated)}` }));
+export const guideDates = (href: string) => { const g = LIST.find(x => x.href === href)!; return { published: g.published, updated: g.updated }; };

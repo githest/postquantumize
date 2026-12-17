@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Shell from "@/components/Shell";
 
 const META_TITLE = "Post-quantum crypto guides | postquantumize";
-const META_DESC = "Plain-English guides to quantum risk in crypto: Satoshi's coins, quantum-safe Bitcoin today, protecting your wallet, and hands-on quantum-safe setups.";
+const META_DESC = "Plain-English guides to quantum risk in crypto: Zcash's new addresses, the BN254 warning, quantum-safe Bitcoin, Satoshi's coins and safe setups.";
 export const metadata: Metadata = {
   title: META_TITLE, description: META_DESC, alternates: { canonical: "/guides" },
   openGraph: { title: META_TITLE, description: META_DESC, url: "/guides", images: [{ url: "/opengraph-image", width: 1200, height: 675 }] },
@@ -26,7 +26,7 @@ export default function Guides() {
       <style>{CSS}</style>
       <div className="eyebrow">// Guides</div>
       <h1>Post-quantum crypto, explained</h1>
-      <p className="lead">Plain-English guides with sources. New ones every week.</p>
+      <p className="lead">Plain-English guides with sources. New ones when something important happens.</p>
       <div className="gl">{GUIDES.map(g => <a key={g.href} href={g.href}><div className="gl-t">{g.title}</div><div className="gl-b">{g.blurb}</div><div className="gl-d">{g.date}</div></a>)}</div>
     </Shell>
   );

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { CHAIN_PROFILES } from "./chain-pages";
 import { GROUPS, TRACKER, TRACKER_VERIFIED, type Group } from "./tracker";
 import { band, type QTIResult } from "./qti";
 import { shareFonts } from "./share-fonts";
@@ -225,7 +226,7 @@ export function homeImage(qti: number | null) {
 // Link preview for /acquire.
 export function acquireImage(scans: string | null) {
   const days = Math.max(0, Math.floor((GOOGLE_DEADLINE - Date.now()) / 864e5));
-  const stats: [string, string][] = [["28", "chains scanned in one check"], ["30", "chain pages"], ["24", "chains on the PQ Map"], [String(days), "days to Google's 2029 deadline"]];
+  const stats: [string, string][] = [["28", "chains scanned in one check"], [String(CHAIN_PROFILES.length), "chain pages"], ["24", "chains on the PQ Map"], [String(days), "days to Google's 2029 deadline"]];
   return new ImageResponse(
     <Frame kicker="For sale · postquantumize.com" title="The post-quantum domain, with the product already built." footRight={scans ? `${scans} wallets checked so far` : "Details and offers on site"}>
       <div style={{ display: "flex", width: "100%", flexDirection: "column", justifyContent: "center", gap: 22 }}>
