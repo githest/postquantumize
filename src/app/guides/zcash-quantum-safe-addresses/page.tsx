@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 const FAQ: [string, string][] = [
   ["Is Zcash quantum safe now?", "Partly, and only if you opt in. Since the NU8 upgrade on December 17, 2026, transparent ZEC can be held at post-quantum addresses that use Bonsai signatures. Existing addresses and the shielded pools still rely on elliptic-curve cryptography."],
-  ["Do I have to move my ZEC?", "No. Old transparent addresses stay valid and work as before, and nothing is moved for you. No computer can break these keys today, so you can wait for your wallet to support the new addresses and for the audit to finish."],
+  ["Do I have to move my ZEC?", "To get quantum protection, yes: only ZEC moved to one of the new addresses is protected, and nothing is moved for you. But not yet. Old addresses stay valid with no deadline, no computer can break these keys today, the audit isn't finished and most wallets can't use the new addresses. Move once your wallet supports them, starting with a small amount."],
   ["Are quantum-safe Zcash addresses private?", "No. They are transparent addresses, so balances, amounts and links between payments are public, much like Bitcoin. Moving shielded ZEC there gives up its privacy."],
   ["What happens to ZEC in the Sapling pool?", "You keep full access and can move it out at any time. Since NU8, no new funds can enter Sapling. The Zcash Foundation encourages Sapling users to move to the newer Ironwood pool soon, in smaller steps rather than all at once."],
   ["What does quantum recoverable mean?", "Funds in the Ironwood pool are stored in a way meant to let owners prove ownership and move to a future post-quantum pool. That recovery system is not built yet, so it is a safety net, not full quantum protection."],
@@ -81,7 +81,8 @@ export default function ZcashGuide() {
           <div className="tldr-k">Short version</div>
           <ul>
             <li>Zcash&apos;s NU8 upgrade went live on mainnet on December 17, 2026. It adds opt-in addresses designed to resist quantum computers.</li>
-            <li><strong>You don&apos;t have to move anything today.</strong> Old addresses still work. Update your wallet, then wait for its support and for the audit to finish.</li>
+            <li><strong>To get quantum protection, you have to move your ZEC to one of the new addresses.</strong> Nothing changes for coins that stay where they are.</li>
+            <li><strong>But there is no deadline, and you shouldn&apos;t rush.</strong> The audit isn&apos;t finished and most wallets can&apos;t use the new addresses yet. Update your wallet, then wait.</li>
             <li>The new addresses are <strong>public</strong>. They protect transparent ZEC only, not shielded ZEC.</li>
             <li>If you hold ZEC in the old Sapling pool, plan a move to Ironwood. There is no deadline.</li>
           </ul>
