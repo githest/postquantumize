@@ -53,7 +53,7 @@ export const TRACKER: TrackerRow[] = [
     name: "Zcash", chain: "Zcash", group: "live",
     scheme: "Bonsai hash-based signatures (transparent)", status: "Mainnet",
     note: "NU8 activated on mainnet at block 3,685,000 on December 17, 2026, adding opt-in post-quantum Bonsai signatures for transparent addresses. Existing addresses keep working but are not protected until funds move to Bonsai addresses, and balances there are public. Shielded pools are not post-quantum yet. Wallet support is early, and Bonsai's external audit was still underway at the testnet launch on December 11.",
-    url: "https://www.chaincatcher.com/en/article/2313672",
+    url: "https://panews.io/articles/01a2822b-f57e-70a0-8675-0ad5d1b3c683",
     existingChain: true, keywords: ["zcash", "zec"],
   },
   {
@@ -119,7 +119,7 @@ export const TRACKER: TrackerRow[] = [
   {
     name: "Ethereum", chain: "Ethereum", group: "roadmap",
     scheme: "Hash-based consensus, PQ account keys", status: "Devnet · target Q1 2027 (Hegotá)",
-    note: "The Ethereum Foundation put every team on post-quantum and post-AI security (\"PQAI #2: Cryptographic War Mode\", Dec 8, 2026). The first joint Hegotá devnet went live on Dec 14 to test post-quantum account upgrades (EIP-7851: switch keys in one transaction, same address) and validator key registration. Hegotá is targeted for Q1 2027, possibly early Q2, followed by Izar for consensus. There is no migration deadline for holders, and the Foundation advises waiting for Hegotá rather than rushing into today's quantum-safe wallet setups.",
+    note: "The Ethereum Foundation put every team on post-quantum and post-AI security (\"PQAI #2: Cryptographic War Mode\", Dec 8, 2026). The first joint Hegotá devnet went live on Dec 14 to test post-quantum account upgrades (EIP-7851: switch keys in one transaction, same address) and validator key registration. Hegotá is targeted for Q1 2027, possibly early Q2, followed by Izar for consensus, with the Foundation aiming for a post-quantum Ethereum in the first half of 2027. There is no migration deadline for holders, and the Foundation advises waiting for Hegotá rather than rushing into today's quantum-safe wallet setups.",
     url: "https://pq.ethereum.org/",
     existingChain: true, keywords: ["ethereum", "vitalik"],
   },
@@ -148,8 +148,8 @@ export const TRACKER: TrackerRow[] = [
   },
   {
     name: "BNB Chain", chain: "BNB Smart Chain", group: "research",
-    scheme: "ML-DSA-44 + pqSTARK aggregation", status: "Tested (May 2026)",
-    note: "May 2026 migration test ran ML-DSA-44 transaction signatures and pqSTARK vote aggregation, keeping existing wallets but cutting throughput about 40%. No activation date committed.",
+    scheme: "ML-DSA-44 + pqSTARK aggregation", status: "Devnet · testnet around Jan 2027",
+    note: "May 2026 migration test ran ML-DSA-44 transaction signatures and pqSTARK vote aggregation, keeping existing wallets but cutting throughput about 40%. A smart-account wallet demo followed on December 11. Testnet support is expected around January 2027, with no mainnet date.",
     url: "https://www.bnbchain.org/en/blog/bsc-post-quantum-cryptography-migration-report", x: "BNBCHAIN",
     existingChain: true, keywords: ["bnb chain", "bnb smart chain", "bsc"],
   },

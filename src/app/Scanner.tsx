@@ -411,7 +411,7 @@ const FALLBACK_RESOURCES = [
   { tag:"research",  tc:"res-tag-r", title:"The Post-Quantum Divergence: Risk and Readiness Across Blockchains", src:"Etherealize · Apr 2, 2026", url:"https://x.com/Etherealize_io/status/2039731174738714876" },
   { tag:"breaking", tc:"res-tag-b", title:"Grayscale: Quantum Breakthroughs Come in Sudden Leaps", src:"Grayscale Research · Apr 6, 2026", url:"https://x.com/Grayscale/status/2041204933501108698" },
   { tag:"research", tc:"res-tag-r", title:"New Research: ECDLP-256 May Break With Under 500K Qubits", src:"Google Quantum AI · Mar 31, 2026", url:"https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/" },
-  { tag:"breaking", tc:"res-tag-b", title:"Ethereum Foundation Makes PQ Security Top Priority", src:"The Quantum Insider · Jan 2026", url:"https://thequantuminsider.com/2026/01/26/ethereum-foundation-elevates-post-quantum-security-to-top-strategic-priority/" },
+  { tag:"breaking", tc:"res-tag-b", title:"Ethereum Foundation: PQAI #2, the plan for Hegotá", src:"Ethereum Foundation · Dec 8, 2026", url:"https://blog.ethereum.org/2026/12/08/pqai-2" },
   { tag:"article",  tc:"res-tag-a", title:"NIST Post-Quantum Standards (FIPS 203/204/205)", src:"NIST · August 2024", url:"https://csrc.nist.gov/projects/post-quantum-cryptography" },
 ];
 

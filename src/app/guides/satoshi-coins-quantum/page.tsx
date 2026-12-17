@@ -3,7 +3,7 @@ import Shell from "@/components/Shell";
 import { JsonLd, crumbs, SITE } from "@/lib/jsonld";
 
 const PATH = "/guides/satoshi-coins-quantum";
-const UPDATED = "2026-12-05";
+const UPDATED = "2026-12-17";
 const META_TITLE = "Satoshi's coins and the quantum threat: are 1.1M BTC exposed? | postquantumize";
 const META_DESC = "Why Satoshi-era bitcoin is first in line if quantum computers break ECDSA, how much is exposed, what this week's \"Satoshi wallet\" scare really was, and the debate over freezing old coins.";
 export const metadata: Metadata = {
@@ -25,6 +25,7 @@ const SOURCES: [string, string][] = [
   ["Cointelegraph Magazine: Does Satoshi actually own 1.1 million Bitcoin? (Sep 2026)", "https://cointelegraph.com/magazine/big-questions-does-satoshi-actually-own-1-million-bitcoin"],
   ["Decrypt: How many Bitcoin did Satoshi mine?", "https://decrypt.co/34810/how-many-bitcoin"],
   ["Bitcoin Magazine: Bitcoin quantum exposure at block 950,000", "https://bitcoinmagazine.com/print/the-quantum-issue-bitcoin-quantum-exposure-at-block-950000"],
+  ["Glassnode: Bitcoin quantum risk dashboard (Dec 16, 2026)", "https://quantum.glassnode.com/"],
   ["Glassnode: Measuring Bitcoin's quantum-exposed supply", "https://insights.glassnode.com/measuring-bitcoins-quantum-exposed-supply/"],
   ["BIP-361: Post Quantum Migration and Legacy Signature Sunset (draft)", "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"],
   ["Decrypt: New Bitcoin proposal would freeze coins to counter quantum threat", "https://decrypt.co/364450"],
@@ -73,7 +74,7 @@ export default function SatoshiGuide() {
       <div className="art">
         <div className="eyebrow">// Guide · Bitcoin</div>
         <h1>Satoshi&apos;s coins and the quantum threat</h1>
-        <div className="meta">Updated December 5, 2026 · about 7 minutes · sources at the end</div>
+        <div className="meta">Updated December 17, 2026 · about 7 minutes · sources at the end</div>
 
         <div className="tldr">
           <div className="tldr-k">Short version</div>
@@ -95,9 +96,9 @@ export default function SatoshiGuide() {
         <div className="stats">
           <div className="stat"><div className="stat-v">~1.1M</div><div className="stat-k">BTC attributed to the Patoshi miner</div></div>
           <div className="stat"><div className="stat-v">~1.72M</div><div className="stat-k">BTC in P2PK outputs at block 950,000 (Bitcoin Magazine analysis)</div></div>
-          <div className="stat"><div className="stat-v">~31 to 35%</div><div className="stat-k">of all BTC with a visible public key (Glassnode, Bitcoin Magazine)</div></div>
+          <div className="stat"><div className="stat-v">~30%</div><div className="stat-k">of all BTC with a visible public key (Glassnode, Dec 16)</div></div>
         </div>
-        <p>Not all exposed bitcoin is equally at risk. Exchanges and active holders can move coins to fresh addresses quickly. The hard part is coins that are dormant, lost, or whose owners will never act, and Satoshi&apos;s stash is the largest example of that.</p>
+        <p>Not all exposed bitcoin is equally at risk. Exchanges and active holders can move coins to fresh addresses quickly, and they have started: Glassnode counts about 1.07 million fewer exposed BTC over the 30 days to December 16. The hard part is coins that are dormant, lost, or whose owners will never act, and Satoshi&apos;s stash is the largest example of that.</p>
         <p>We see the same thing in our own scanner. A 2009 mining reward at <a href="/?chain=BTC">1JaKri…UiAB</a>, still holding 50 BTC, has had its key on-chain since May 11, 2009. Tap &quot;2009 mining reward&quot; on the homepage to see it.</p>
 
         <h2>This week&apos;s &quot;Satoshi wallet moved&quot; scare</h2>

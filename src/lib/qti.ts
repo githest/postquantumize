@@ -9,10 +9,10 @@ import type { RawItem } from "./news";
 // ── Manual inputs (update monthly or on major news) ─────────────────────────
 export const MANUAL = {
   btcExposedPct: {
-    value: 35.4,
+    value: 30.3,
     label: "Share of BTC supply in addresses with an exposed public key",
-    source: "Glassnode, Nov 2026",
-    url: "https://cryptobriefing.com/glassnode-bitcoin-public-key-exposure-quantum/",
+    source: "Glassnode, Dec 16, 2026",
+    url: "https://quantum.glassnode.com/",
   },
   logicalQubitsBest: {
     value: 96,
@@ -26,7 +26,7 @@ export const MANUAL = {
     source: "Google Quantum AI, Mar 2026",
     url: "https://northeasttimes.com/2026/09/08/ethereum-foundation-gives-itself-until-2029-to-guard-against-quantum-attacks/",
   },
-  updated: "Dec 4, 2026",
+  updated: "Dec 17, 2026",
 };
 
 export const DEADLINES = [

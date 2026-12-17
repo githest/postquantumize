@@ -3,7 +3,7 @@ import Shell from "@/components/Shell";
 import { JsonLd, crumbs, SITE } from "@/lib/jsonld";
 
 const PATH = "/guides/bn254-warning";
-const UPDATED = "2026-12-14";
+const UPDATED = "2026-12-17";
 const META_TITLE = "The BN254 warning: is your crypto affected? Tornado Cash, RAILGUN and rollups | postquantumize";
 const META_DESC = "The Ethereum Foundation says the BN254 curve is no longer safe, even against ordinary computers. Who is affected, who isn't, how Tornado Cash users can withdraw safely, and the scams to avoid.";
 export const metadata: Metadata = {
@@ -28,6 +28,7 @@ const SOURCES: [string, string][] = [
   ["Justin Drake on X: message to the Ethereum community (Dec 6, 2026)", "https://x.com/drakefjustin/status/2129579814008893844"],
   ["crypto.news: Ethereum Foundation declares BN254 insecure, urges Tornado Cash withdrawals", "https://crypto.news/ethereum-foundation-bn254-security-warning-tornado/"],
   ["The Sunday Crypto Desk: Tornado Cash net withdrawals since the warning (Dec 13, 2026)", "https://thecryptodesk.substack.com/p/the-sunday-crypto-desk-13-december"],
+  ["TokenPost: IoTeX says its team broke the MNT6-124 curve (Dec 15, 2026)", "https://www.tokenpost.com/news/technology/75170"],
   ["Cointelegraph: BN254 explained, including RAILGUN's response", "https://cointelegraph.com/news/bn254-explained-what-ethereums-warning-means-for-crypto"],
   ["Blockhead: Ethereum Foundation calls BN254 insecure, with Privacy Pools and RAILGUN responses", "https://www.blockhead.co/2026/12/07/ethereum-foundation-calls-bn254-curve-insecure/"],
   ["Crypto Times: Justin Drake warns crypto custodians of AI-driven cryptographic risks (Dec 4, 2026)", "https://www.cryptotimes.io/2026/12/04/justin-drake-warns-crypto-custodians-of-ai-driven-cryptographic-risks/"],
@@ -83,7 +84,7 @@ export default function BN254Guide() {
       <div className="art">
         <div className="eyebrow">// Guide · Security alert</div>
         <h1>The BN254 warning: is your crypto affected?</h1>
-        <div className="meta">Updated December 14, 2026 · about 5 minutes · sources at the end · we will update this page as the story develops</div>
+        <div className="meta">Updated December 17, 2026 · about 5 minutes · sources at the end · we will update this page as the story develops</div>
 
         <div className="tldr">
           <div className="tldr-k">Short version</div>
@@ -97,6 +98,8 @@ export default function BN254Guide() {
 
         <h2>One week on (December 14)</h2>
         <p><strong>No attack has been published, and no funds have been taken.</strong> Users are leaving Tornado Cash as advised: a net $80.8 million had been withdrawn by December 13, according to ETHBEAT. RAILGUN contributors say there is no known exploit and that a practical break would trigger an upgrade to a different proving system. Privacy Pools told its users there is no rush to withdraw. The Ethereum Foundation&apos;s advice has not changed, so Tornado Cash users should still withdraw calmly over the coming weeks.</p>
+
+        <p><strong>December 17 update.</strong> IoTeX says its team broke a smaller, related curve called MNT6-124 for about $1,000 of computing. It did not break BN254: its own estimate for that is about $40 billion with today&apos;s methods, or $80 million to $300 million if better ones are found. These are IoTeX&apos;s figures and we have not seen them independently checked. The advice above is unchanged.</p>
 
         <h2>What happened</h2>
         <p>Ethereum Foundation researchers <strong>Justin Drake and Antonio Sanso</strong> published a security warning about <strong>BN254</strong>, an elliptic curve that many zero-knowledge systems use to check proofs. Their conclusion: it should no longer be trusted, even against attackers with ordinary computers.</p>

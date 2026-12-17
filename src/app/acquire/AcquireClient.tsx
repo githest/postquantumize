@@ -170,9 +170,9 @@ export default function AcquireClient({ stats, atRisk, btcPrice, qti, counts, re
           </div>
           <div className="risk">
             <div className="k">The problem it covers</div>
-            <div className="risk-n">{atRisk ? money(atRisk) : "~7M BTC"}</div>
+            <div className="risk-n">{atRisk ? money(atRisk) : "~6.1M BTC"}</div>
             <div className="risk-l">in Bitcoin sits behind public keys that are already visible on-chain, first in line if a quantum computer can break them.</div>
-            <div className="risk-s">About 7 million BTC (Glassnode, Nov 2026){btcPrice ? ` at today's price of $${Math.round(btcPrice).toLocaleString("en-US")}` : ""}.</div>
+            <div className="risk-s">About 6.1 million BTC (Glassnode, Dec 16, 2026){btcPrice ? ` at today's price of $${Math.round(btcPrice).toLocaleString("en-US")}` : ""}.</div>
           </div>
         </section>
 

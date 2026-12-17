@@ -46,19 +46,19 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "research", note: "Plan is to pre-register post-quantum recovery keys first; no date to retire Ed25519.", url: "https://solana.com/news/solana-is-going-post-quantum" },
   }},
   { name: "BNB Chain", slug: "bnb-chain", cells: {
-    accounts:  { stage: "devnet", note: "May 2026 migration test ran ML-DSA-44 transaction signatures with existing wallets. BEP-713 (Dec 2026) targets signature verification tools on testnet around January; no mainnet date.", url: "https://theblock.co/news/ecosystems/2026-12-03-solana-ethereum-major-blockchains-advance-post-quantum-roadmaps-fresh-cryptography-scares-449707" },
+    accounts:  { stage: "devnet", note: "A wallet demo published on Dec 11, 2026 signs with post-quantum keys from a smart account. Draft BEP-736 adds the signature checks it needs, with testnet expected around January 2027. No mainnet date.", url: "https://en.cryptonomist.ch/2026/12/14/bnb-chain-post-quantum-upgrade/" },
     consensus: { stage: "devnet", note: "Same test replaced BLS vote signatures with pqSTARK aggregation; about 40% lower throughput.", url: "https://www.bnbchain.org/en/blog/bsc-post-quantum-cryptography-migration-report" },
-    retire:    { stage: "none", note: "No published plan found." },
+    retire:    { stage: "research", note: "The BEP-713 roadmap lists a later proposal to wind down old signatures. Not started.", url: "https://pqtracker.xyz/chains/bnb-chain/" },
   }},
   { name: "Base", cells: {
-    accounts:  { stage: "research", note: "Covered by the OP Superchain roadmap (smart-wallet migration); Base calls quantum security a 2027 priority with no timeline.", url: "https://cointelegraph.com/interview/base-quantum-security-2027-priority-regulators-warn-risks" },
-    consensus: { stage: "l1", note: "Settles on Ethereum; the Superchain roadmap also plans post-quantum sequencer keys.", url: "https://optimism.io/blog/a-post-quantum-roadmap-for-the-superchain" },
-    retire:    { stage: "research", note: "Superchain roadmap aims to phase out ECDSA accounts over about ten years.", url: "https://optimism.io/blog/a-post-quantum-roadmap-for-the-superchain" },
+    accounts:  { stage: "research", note: "Roadmap published Dec 4, 2026 targets post-quantum signature support and a path to migrate existing accounts in Q1 2027. Base calls its dates targets, not commitments.", url: "https://www.base.org/blog/post-quantum-roadmap" },
+    consensus: { stage: "l1", note: "Settles on Ethereum. Base targets H1 2027 for moving its own signing, networking and consensus to post-quantum schemes.", url: "https://www.base.org/blog/post-quantum-roadmap" },
+    retire:    { stage: "research", note: "A deprecation timeline for classical-only signatures is planned, but has no date yet.", url: "https://www.base.org/blog/post-quantum-roadmap" },
   }},
   { name: "Arbitrum", cells: {
-    accounts:  { stage: "none", note: "No published plan found; community forum discussion only.", url: "https://forum.arbitrum.foundation/t/post-quantum-cryptography-risk-in-arbitrum-smart-contracts-a-technical-overview/31027" },
+    accounts:  { stage: "research", note: "Offchain Labs formed a post-quantum working group on Dec 4, 2026 and says every account will eventually need an upgrade step. A roadmap aligned with Ethereum's is to follow; no dates.", url: "https://www.offchain.io/blog/news/Post-Quantum-Cryptography" },
     consensus: { stage: "l1", note: "Settles on Ethereum." },
-    retire:    { stage: "none", note: "No published plan found." },
+    retire:    { stage: "research", note: "Offchain Labs plans an orderly migration, plus a contingency plan for a sudden break. No dates.", url: "https://www.offchain.io/blog/news/Post-Quantum-Cryptography" },
   }},
   { name: "Sui", slug: "sui", cells: {
     accounts:  { stage: "optin", note: "Opt-in ML-DSA-65 accounts live on mainnet since Dec 9, 2026. Existing accounts can switch keys and keep their address, but are only protected once the old key is removed. Public release in the Slush wallet is planned for January 2027.", url: "https://www.sui.io/blog/post-quantum-signatures-mainnet" },
@@ -77,7 +77,7 @@ const RAW_STAGES: ChainStages[] = [
   }},
   { name: "NEAR", slug: "near", cells: {
     accounts:  { stage: "optin", note: "Opt-in ML-DSA account keys since July 20, 2026; rotate keys in one transaction.", url: "https://cryptobriefing.com/near-protocol-post-quantum-key-support/" },
-    consensus: { stage: "research", note: "Post-quantum validator consensus targeted for end of 2027; block production still uses Ed25519.", url: "https://pro.edgex.exchange/en-US/news/article/near-protocol-post-quantum-roadmap" },
+    consensus: { stage: "research", note: "Post-quantum consensus targeted for end of 2027, with hybrid checkpoints as a first step targeted for early February 2027. Block production still uses elliptic-curve keys.", url: "https://www.near.org/blog/near-quantum-safe-roadmap" },
     retire:    { stage: "none", note: "No published plan found." },
   }},
   { name: "Stellar", slug: "stellar", cells: {
@@ -86,7 +86,7 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "research", note: "Stellar says it would be prepared by Q2 2027 to deprecate Ed25519 signatures, with timing decided with the community.", url: "https://stellar.org/blog/foundation-news/stellars-quantum-preparedness-update" },
   }},
   { name: "Zcash", slug: "zcash", cells: {
-    accounts:  { stage: "optin", note: "NU8 activated on mainnet on Dec 17, 2026 with opt-in post-quantum Bonsai signatures for transparent addresses. Funds are covered only after moving to a Bonsai address. Wallet support is early, and the external audit was still underway at the testnet launch.", url: "https://www.chaincatcher.com/en/article/2313672" },
+    accounts:  { stage: "optin", note: "NU8 activated on mainnet on Dec 17, 2026 with opt-in post-quantum Bonsai signatures for transparent addresses. Funds are covered only after moving to a Bonsai address. Wallet support is early, and the external audit was still underway at the testnet launch.", url: "https://panews.io/articles/01a2822b-f57e-70a0-8675-0ad5d1b3c683" },
     consensus: { stage: "na", note: "Proof-of-work: blocks are not signed by validators." },
     retire:    { stage: "none", note: "No published plan found." },
   }},
@@ -96,18 +96,18 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "research", note: "A Q-Day emergency plan would stop accepting classical signatures and move funds to quantum-safe accounts.", url: "https://ripple.com/insights/post-quantum-readiness-on-the-xrp-ledger/" },
   }},
   { name: "TRON", slug: "tron", cells: {
-    accounts:  { stage: "testnet", note: "End-to-end post-quantum signature support on the Nile testnet (Oct 2026); Justin Sun says mainnet can follow \"at any time\", with no date.", url: "https://cointelegraph.com/news/justin-sun-says-trons-post-quantum-cryptography-has-gone-live-on-testnet" },
-    consensus: { stage: "none", note: "No separate plan for block-producer signatures found." },
+    accounts:  { stage: "testnet", note: "Falcon-512 accounts run on the Nile testnet. Justin Sun said on Dec 5, 2026 that TRON targets Q1 2027 for its post-quantum solution; mainnet still needs a vote by block producers.", url: "https://en.bitcoinsistemi.com/justin-sun-sets-the-first-quarter-of-2027-as-the-target-for-tron-s-quantum-security-plan/" },
+    consensus: { stage: "testnet", note: "One Nile testnet block producer signs with Falcon-512. Not on mainnet.", url: "https://pqtracker.xyz/chains/tron/" },
     retire:    { stage: "none", note: "No published plan found." },
   }},
   { name: "Cardano", slug: "cardano", cells: {
-    accounts:  { stage: "research", note: "Hoskinson's Dec 2026 roadmap: \"verify old, sign new\", with wallets and contracts switching as post-quantum verification is added.", url: "https://crypto.news/cardano-post-quantum-migration-roadmap/" },
+    accounts:  { stage: "spec", note: "CIP-0206, which would let smart contracts check post-quantum signatures, was merged as Proposed on Dec 8, 2026. It still needs an implementation and a hard fork. The draft roadmap targets minimum protection by December 2027.", url: "https://pqtracker.xyz/chains/cardano/" },
     consensus: { stage: "spec", note: "A Nov 28, 2026 proposal would change the signatures stake pools use to produce blocks; Mithril checkpoints with post-quantum signatures are also planned.", url: "https://crypto.news/cardano-post-quantum-migration-roadmap/" },
-    retire:    { stage: "research", note: "After a cutoff, new authorizations would require post-quantum cryptography while old blocks stay valid.", url: "https://crypto.news/cardano-post-quantum-migration-roadmap/" },
+    retire:    { stage: "research", note: "The draft roadmap runs to December 2029. What happens to funds that never migrate would be decided by an on-chain governance vote.", url: "https://committees.docs.intersectmbo.org/intersect-technical-steering-committee/meeting-minutes/2026-tsc-meeting-minutes/meeting-minutes-december-09-2026" },
   }},
   { name: "Avalanche", slug: "avalanche", cells: {
-    accounts:  { stage: "research", note: "Post-Quantum Working Group plans post-quantum smart-wallet authentication on its EVM chains and signing on the P-Chain and X-Chain; no dates.", url: "https://theblock.co/news/ecosystems/2026-12-03-solana-ethereum-major-blockchains-advance-post-quantum-roadmaps-fresh-cryptography-scares-449707" },
-    consensus: { stage: "none", note: "No published plan found for validator signatures." },
+    accounts:  { stage: "research", note: "Ava Labs published a working proof of concept on Dec 7, 2026 and plans opt-in post-quantum signing on the P-Chain and X-Chain; no dates.", url: "https://www.avalanche.com/about/blog/avalanche-publishes-working-proof-of-concept-post-quantum-signature-verification" },
+    consensus: { stage: "research", note: "Ava Labs says the aggregated BLS signatures used for cross-chain messages will be upgraded or replaced; no dates.", url: "https://www.avalanche.com/about/blog/avalanche-publishes-working-proof-of-concept-post-quantum-signature-verification" },
     retire:    { stage: "research", note: "Ava Labs is weighing a \"cryptographic recovery mode\" proposal.", url: "https://cryptobriefing.com/?p=391243" },
   }},
   { name: "Hyperliquid", slug: "hyperliquid", cells: {
@@ -136,8 +136,8 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "none", note: "No published plan found." },
   }},
   { name: "Cosmos stack", slug: "cosmos", cells: {
-    accounts:  { stage: "optin", note: "Cosmos SDK v0.55 (Oct 2026) adds native ML-DSA-65 account keys; each chain must upgrade and enable them.", url: "https://docs.cosmos.network/sdk/latest/upgrade/release" },
-    consensus: { stage: "optin", note: "CometBFT v0.40 supports ML-DSA validator keys with in-place rotation; a chain is covered once two thirds of voting power rotates.", url: "https://docs.cosmos.network/sdk/latest/upgrade/release" },
+    accounts:  { stage: "optin", note: "Cosmos SDK v0.55 adds native ML-DSA-65 account keys, but each chain must enable them. Live on Dora Vota mainnet since October 2026. The Cosmos Hub has not upgraded yet.", url: "https://pqtracker.xyz/chains/cosmos/" },
+    consensus: { stage: "testnet", note: "CometBFT v0.40 supports ML-DSA validator keys. PQ Tracker lists them on public testnet, with no mainnet found to allow them as of Dec 8, 2026.", url: "https://pqtracker.xyz/chains/cosmos/" },
     retire:    { stage: "none", note: "No published plan found." },
   }},
   { name: "TON", slug: "ton", cells: {
@@ -146,7 +146,7 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "research", note: "In an emergency, TON Core describes a halt and hard fork that lets wallets with registered post-quantum keys move their funds.", url: "https://www.tokenpost.com/news/technology/69496" },
   }},
   { name: "X Layer", slug: "x-layer", cells: {
-    accounts:  { stage: "none", note: "No published plan found; OKX says its exchange and wallet will support chains' migrations.", url: "https://thecryptobasic.com/?p=176968" },
+    accounts:  { stage: "research", note: "A post-quantum transfer demo runs on the X Layer testnet. There is no published plan for native post-quantum accounts, and mainnet accounts still use ECDSA.", url: "https://web3.okx.com/xlayer/pqc-sign" },
     consensus: { stage: "l1", note: "Polygon CDK zk rollup settling on Ethereum." },
     retire:    { stage: "none", note: "No published plan found." },
   }},
