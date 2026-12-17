@@ -17,7 +17,7 @@ export interface TrackerRow {
   keywords: string[];   // lower-case phrases used to match news headlines
 }
 
-export const TRACKER_VERIFIED = "Dec 16, 2026";
+export const TRACKER_VERIFIED = "Dec 17, 2026";
 
 export const GROUPS: Record<Group, { title: string; short: string; blurb: string }> = {
   live:     { title: "Post-quantum live (opt-in)",     short: "Live opt-in",  blurb: "Established chains where users can already switch to post-quantum keys." },
@@ -41,6 +41,20 @@ export const TRACKER: TrackerRow[] = [
     note: "Opt-in post-quantum account keys live since upgrade 2.13 on July 20, 2026. Users rotate keys in one transaction, no asset migration. Validator consensus targeted for end of 2027.",
     url: "https://cryptobriefing.com/near-protocol-post-quantum-key-support/", x: "NEARProtocol",
     existingChain: true, keywords: ["near protocol", "nearcore", "near one"],
+  },
+  {
+    name: "Sui", chain: "Sui", group: "live",
+    scheme: "ML-DSA-65 (FIPS 204)", status: "Mainnet",
+    note: "Opt-in ML-DSA-65 accounts went live on mainnet on December 9, 2026. Existing accounts can switch keys without changing address or moving assets, but are only quantum safe once the old key is removed. Public release in the Slush wallet is planned for January 2027, and validator signatures for February 2027.",
+    url: "https://www.sui.io/blog/post-quantum-signatures-mainnet", x: "SuiNetwork",
+    existingChain: true, keywords: ["sui", "mysten"],
+  },
+  {
+    name: "Zcash", chain: "Zcash", group: "live",
+    scheme: "Bonsai hash-based signatures (transparent)", status: "Mainnet",
+    note: "NU8 activated on mainnet at block 3,685,000 on December 17, 2026, adding opt-in post-quantum Bonsai signatures for transparent addresses. Existing addresses keep working but are not protected until funds move to Bonsai addresses, and balances there are public. Shielded pools are not post-quantum yet. Wallet support is early, and Bonsai's external audit was still underway at the testnet launch on December 11.",
+    url: "https://panews.io/articles/01a2822b-f57e-70a0-8675-0ad5d1b3c683",
+    existingChain: true, keywords: ["zcash", "zec"],
   },
   {
     name: "Solana", chain: "Solana", group: "roadmap",
@@ -105,51 +119,37 @@ export const TRACKER: TrackerRow[] = [
   {
     name: "Ethereum", chain: "Ethereum", group: "roadmap",
     scheme: "Hash-based consensus, PQ account keys", status: "Devnet · target Q1 2027 (Hegotá)",
-    note: "The Ethereum Foundation put every team on post-quantum and post-AI security (\"PQAI #2: Cryptographic War Mode\", Dec 8, 2026). The first joint Hegotá devnet went live on Dec 14 to test post-quantum account upgrades (EIP-7851: switch keys in one transaction, same address) and validator key registration. Hegotá is targeted for Q1 2027, possibly early Q2, followed by Izar for consensus. There is no migration deadline for holders, and the Foundation advises waiting for Hegotá rather than rushing into today's quantum-safe wallet setups.",
+    note: "The Ethereum Foundation put every team on post-quantum and post-AI security (\"PQAI #2: Cryptographic War Mode\", Dec 8, 2026). The first joint Hegotá devnet went live on Dec 14 to test post-quantum account upgrades (EIP-7851: switch keys in one transaction, same address) and validator key registration. Hegotá is targeted for Q1 2027, possibly early Q2, followed by Izar for consensus, with the Foundation aiming for a post-quantum Ethereum in the first half of 2027. There is no migration deadline for holders, and the Foundation advises waiting for Hegotá rather than rushing into today's quantum-safe wallet setups.",
     url: "https://pq.ethereum.org/",
     existingChain: true, keywords: ["ethereum", "vitalik"],
   },
   {
-    name: "Sui", chain: "Sui", group: "roadmap",
-    scheme: "ML-DSA-65 accounts · SLH-DSA vaults", status: "Testnet · Q1 2027",
-    note: "ML-DSA-65 accounts reached devnet in October 2026 and testnet on November 26, 2026. Native quantum-safe accounts are targeted for mainnet in Q1 2027, keeping existing addresses.",
-    url: "https://www.sui.io/blog/making-sui-quantum-ready", x: "SuiNetwork",
-    existingChain: true, keywords: ["sui", "mysten"],
-  },
-  {
     name: "Aptos", chain: "Aptos", group: "roadmap",
-    scheme: "SLH-DSA-SHA2-128s (FIPS 205)", status: "Devnet",
-    note: "AIP-137 (opt-in hash-based account signatures) was accepted in April 2026. As of late October 2026 it is live on devnet only, not yet on testnet or mainnet.",
-    url: "https://cryptobriefing.com/aptos-aip-137-post-quantum-signatures/", x: "Aptos",
+    scheme: "SLH-DSA-SHA2-128s (FIPS 205)", status: "Testnet",
+    note: "AIP-137 (opt-in hash-based account signatures) went live on public testnet on December 10, 2026. Mainnet is targeted by the end of 2026 and still needs an on-chain governance vote.",
+    url: "https://bsc.news/news/aptos-apt-post-quantum-accounts-mainnet", x: "Aptos",
     existingChain: true, keywords: ["aptos"],
   },
   {
     name: "Stellar", chain: "Stellar", group: "roadmap",
-    scheme: "PQ signers (Soroban, then protocol)", status: "Roadmap 2026-27",
-    note: "Quantum Preparedness Plan: post-quantum verification in Soroban contracts first, then a 2027 protocol upgrade so every account can add a quantum-safe signer.",
-    url: "https://stellar.org/blog/foundation-news/introducing-the-quantum-preparedness-plan", x: "StellarOrg",
+    scheme: "PQ signers (Soroban, then protocol)", status: "Target Q1 2027",
+    note: "Since Protocol 30 (November 2026), smart contract accounts can verify post-quantum ML-DSA signatures on mainnet. Post-quantum signers for classic accounts, which most holders use, are targeted for Q1 2027, with no need to change address.",
+    url: "https://stellar.org/blog/foundation-news/stellars-quantum-preparedness-update", x: "StellarOrg",
     existingChain: true, keywords: ["stellar"],
-  },
-  {
-    name: "Zcash", chain: "Zcash", group: "roadmap",
-    scheme: "Bonsai hash-based signatures (transparent)", status: "Testnet · mainnet set for Dec 17",
-    note: "NU8 went live on Zcash's public testnet on Dec 11, 2026, adding post-quantum Bonsai signatures for transparent addresses. Mainnet activation is set for block 3,685,000, expected around Dec 17. Existing addresses keep working but are not protected until funds move to Bonsai addresses. Bonsai's external audit is still underway.",
-    url: "https://news.bitcoin.com/technology/zcash-activates-nu8-on-testnet-with-post-quantum-signature-scheme/",
-    existingChain: true, keywords: ["zcash", "zec"],
   },
 
   // ── Proposals, testnets and research ─────────────────────────────────────
   {
     name: "Bitcoin (BIP-360)", chain: "Bitcoin", group: "research",
     scheme: "P2MR output (removes Taproot key path)", status: "Draft BIP",
-    note: "Draft BIP merged in February 2026 to cut public key exposure. On Dec 7, 2026, ten Bitcoin contributors published a high-level design for a soft fork adding a new output type with hash-based signatures; draft BIPs with code are targeted by end of January 2027. Nothing is activated.",
+    note: "Draft BIP merged in February 2026 to cut public key exposure. On Dec 7, 2026, ten Bitcoin contributors published a high-level design for a soft fork adding a new output type with hash-based signatures; draft BIPs with code are targeted by end of January 2027. A candidate signature scheme, SHRINCS, was assigned BIP 363 on Dec 15. Nothing is activated.",
     url: "https://cryptobriefing.com/bitcoin-developers-propose-new-signature-type-to-counter-quantum-threats/",
     existingChain: true, keywords: ["bitcoin", "bip-360", "bip 360", "p2mr"],
   },
   {
     name: "BNB Chain", chain: "BNB Smart Chain", group: "research",
-    scheme: "ML-DSA-44 + pqSTARK aggregation", status: "Tested (May 2026)",
-    note: "May 2026 migration test ran ML-DSA-44 transaction signatures and pqSTARK vote aggregation, keeping existing wallets but cutting throughput about 40%. No activation date committed.",
+    scheme: "ML-DSA-44 + pqSTARK aggregation", status: "Devnet · testnet around Jan 2027",
+    note: "May 2026 migration test ran ML-DSA-44 transaction signatures and pqSTARK vote aggregation, keeping existing wallets but cutting throughput about 40%. A smart-account wallet demo followed on December 11. Testnet support is expected around January 2027, with no mainnet date.",
     url: "https://www.bnbchain.org/en/blog/bsc-post-quantum-cryptography-migration-report", x: "BNBCHAIN",
     existingChain: true, keywords: ["bnb chain", "bnb smart chain", "bsc"],
   },

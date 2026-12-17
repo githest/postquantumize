@@ -44,12 +44,12 @@ export const MILESTONES: Milestone[] = [
   {
     key: "google",
     rail: "Dec 2029",
-    line: "Google aims to finish moving its own systems to post-quantum cryptography, the same target Ethereum's roadmap sets for its base layer.",
+    line: "Google aims to finish moving its own systems to post-quantum cryptography by the end of 2029.",
     date: "2029-12-31",
     when: "Dec 31, 2029",
     short: "Google 2029",
     title: "Google's post-quantum deadline",
-    what: "Google aims to have its own systems on post-quantum cryptography by the end of 2029, and Ethereum's roadmap targets base-layer quantum resistance by the same time. Big companies are treating this as a real deadline, not a theory.",
+    what: "Google aims to have its own systems on post-quantum cryptography by the end of 2029. Big companies are treating this as a real deadline, not a theory.",
     links: [
       { href: "/tracker#stages", label: "Which chains are ready" },
       { href: "/guides/quantum-safe-bitcoin-today", label: "Quantum-safe Bitcoin today" },

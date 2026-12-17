@@ -19,8 +19,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC },
 };
 
-// About 7 million BTC sit in addresses whose public key is already visible (Glassnode, Nov 2026).
-const EXPOSED_BTC = 7_000_000;
+// About 6.1 million BTC sit in addresses whose public key is already visible (Glassnode, Dec 16, 2026).
+const EXPOSED_BTC = 6_110_000;
 
 export default async function AcquirePage() {
   const [stats, market, live] = await Promise.all([
