@@ -3,7 +3,7 @@
 const fmt = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 const LIST: { href: string; title: string; blurb: string; published: string; updated: string }[] = [
-  { href: "/guides/zcash-quantum-safe-addresses", title: "Zcash now has quantum-safe addresses: what ZEC holders should do", blurb: "NU8 is live with opt-in post-quantum addresses. What they protect, why there is no rush to move, and what changed for Sapling funds.", published: "2026-12-17", updated: "2026-12-17" },
+  { href: "/guides/zcash-quantum-safe-addresses", title: "Zcash now has quantum-safe addresses: what ZEC holders should do", blurb: "NU8 is live with post-quantum addresses. You have to move ZEC to them to be protected, but not yet. What they cover and what Sapling holders should do.", published: "2026-12-17", updated: "2026-12-17" },
   { href: "/guides/bn254-warning", title: "The BN254 warning: is your crypto affected?", blurb: "The Ethereum Foundation says BN254 is no longer safe. Normal wallets are fine; Tornado Cash users should withdraw calmly. Who's affected and the scams to avoid.", published: "2026-12-06", updated: "2026-12-17" },
   { href: "/guides/quantum-safe-bitcoin-today", title: "Can you make Bitcoin quantum safe today?", blurb: "Espresso's PQSB put quantum-resistant spends on mainnet with no fork. How it works, what it costs, and why it isn't for your savings yet.", published: "2026-12-06", updated: "2026-12-17" },
   { href: "/guides/satoshi-coins-quantum", title: "Satoshi's coins and the quantum threat", blurb: "Why 1.1M BTC from 2009 is first in line, the December \"Satoshi wallet\" scare, and the freeze debate.", published: "2026-12-05", updated: "2026-12-17" },
