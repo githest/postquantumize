@@ -1,7 +1,7 @@
 // Stage-by-stage view of the main chains: how far each part of the protocol has moved
 // toward post-quantum signatures. Researched against primary sources; update together
 // with the tracker and bump STAGES_VERIFIED.
-export const STAGES_VERIFIED = "Dec 16, 2026";
+export const STAGES_VERIFIED = "Dec 17, 2026";
 
 export const STAGES = [
   { key: "none",    label: "No public plan", short: "None",    color: "#a49d8e" },
@@ -31,7 +31,7 @@ export interface ChainStages { name: string; slug?: string; cells: Record<Metric
 const EF = "https://pq.ethereum.org/";
 const RAW_STAGES: ChainStages[] = [
   { name: "Bitcoin", slug: "bitcoin", cells: {
-    accounts:  { stage: "spec", note: "A Dec 7, 2026 design from ten Bitcoin contributors adds a new output type with hash-based signatures; draft BIPs with code targeted by end of January 2027. Unaudited no-fork workarounds (Espresso PQSB, Fireblocks PQB) sent test spends on mainnet in Dec 2026.", url: "https://cryptobriefing.com/bitcoin-developers-propose-new-signature-type-to-counter-quantum-threats/" },
+    accounts:  { stage: "spec", note: "A Dec 7, 2026 design from ten Bitcoin contributors adds a new output type with hash-based signatures; draft BIPs with code targeted by end of January 2027. A candidate signature scheme, SHRINCS, was assigned BIP 363 on Dec 15 as a draft. Unaudited no-fork workarounds (Espresso PQSB, Fireblocks PQB) sent test spends on mainnet in Dec 2026.", url: "https://cryptobriefing.com/bitcoin-developers-propose-new-signature-type-to-counter-quantum-threats/" },
     consensus: { stage: "na", note: "Proof-of-work: blocks are not signed by validators." },
     retire:    { stage: "spec", note: "BIP-361 draft would block payments to vulnerable outputs, then freeze unmigrated coins. Not ready for adoption, per its authors.", url: "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki" },
   }},
@@ -61,13 +61,13 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "none", note: "No published plan found." },
   }},
   { name: "Sui", slug: "sui", cells: {
-    accounts:  { stage: "testnet", note: "ML-DSA-65 accounts on devnet in Oct 2026 and testnet on Nov 26, 2026; mainnet targeted for Q1 2027.", url: "https://www.sui.io/blog/making-sui-quantum-ready" },
-    consensus: { stage: "none", note: "No published plan found for validator signatures." },
+    accounts:  { stage: "optin", note: "Opt-in ML-DSA-65 accounts live on mainnet since Dec 9, 2026. Existing accounts can switch keys and keep their address, but are only protected once the old key is removed. Public release in the Slush wallet is planned for January 2027.", url: "https://www.sui.io/blog/post-quantum-signatures-mainnet" },
+    consensus: { stage: "research", note: "Validator block and checkpoint signatures are planned to move to ML-DSA-44 in February 2027.", url: "https://www.sui.io/post-quantum" },
     retire:    { stage: "none", note: "Existing addresses carry over; no plan to retire Ed25519 found." },
   }},
   { name: "Aptos", slug: "aptos", cells: {
-    accounts:  { stage: "devnet", note: "AIP-137 (SLH-DSA accounts) accepted April 2026; live on devnet only as of late Oct 2026.", url: "https://cryptobriefing.com/aptos-aip-137-post-quantum-signatures/" },
-    consensus: { stage: "none", note: "No published plan found for validator signatures." },
+    accounts:  { stage: "testnet", note: "AIP-137 (SLH-DSA accounts) live on public testnet since Dec 10, 2026. Mainnet is targeted by the end of 2026 and still needs a governance vote.", url: "https://bsc.news/news/aptos-apt-post-quantum-accounts-mainnet" },
+    consensus: { stage: "research", note: "A consensus upgrade is planned for early Q1 2027, subject to a governance vote.", url: "https://www.tokenpost.com/news/technology/73418" },
     retire:    { stage: "none", note: "Ed25519 stays the default; no retirement plan." },
   }},
   { name: "Algorand", slug: "algorand", cells: {
@@ -81,12 +81,12 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "none", note: "No published plan found." },
   }},
   { name: "Stellar", slug: "stellar", cells: {
-    accounts:  { stage: "research", note: "Quantum Preparedness Plan: post-quantum checks in Soroban contracts first, then a 2027 protocol upgrade for quantum-safe signers.", url: "https://stellar.org/blog/foundation-news/introducing-the-quantum-preparedness-plan" },
+    accounts:  { stage: "spec", note: "Smart contract accounts can verify ML-DSA signatures on mainnet since Protocol 30 (Nov 2026). Post-quantum signers for classic accounts, which most holders use, are targeted for Q1 2027.", url: "https://stellar.org/blog/foundation-news/stellars-quantum-preparedness-update" },
     consensus: { stage: "none", note: "No published plan found for validator signatures." },
-    retire:    { stage: "none", note: "No published plan found." },
+    retire:    { stage: "research", note: "Stellar says it would be prepared by Q2 2027 to deprecate Ed25519 signatures, with timing decided with the community.", url: "https://stellar.org/blog/foundation-news/stellars-quantum-preparedness-update" },
   }},
   { name: "Zcash", slug: "zcash", cells: {
-    accounts:  { stage: "testnet", note: "NU8 live on public testnet since Dec 11, 2026 with post-quantum Bonsai signatures for transparent addresses. Mainnet set for block 3,685,000, around Dec 17. Bonsai's external audit is still underway.", url: "https://news.bitcoin.com/technology/zcash-activates-nu8-on-testnet-with-post-quantum-signature-scheme/" },
+    accounts:  { stage: "optin", note: "NU8 activated on mainnet on Dec 17, 2026 with opt-in post-quantum Bonsai signatures for transparent addresses. Funds are covered only after moving to a Bonsai address. Wallet support is early, and the external audit was still underway at the testnet launch.", url: "https://www.chaincatcher.com/en/article/2313672" },
     consensus: { stage: "na", note: "Proof-of-work: blocks are not signed by validators." },
     retire:    { stage: "none", note: "No published plan found." },
   }},
@@ -141,9 +141,9 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "none", note: "No published plan found." },
   }},
   { name: "TON", slug: "ton", cells: {
-    accounts:  { stage: "none", note: "No published post-quantum roadmap found." },
+    accounts:  { stage: "research", note: "TON Core said on Dec 5, 2026 that popular wallets would let users register post-quantum backup keys on mainnet within two weeks. Everyday transactions would still use Ed25519.", url: "https://forklog.com/en/ton-to-introduce-post-quantum-keys-for-wallets-as-backup/" },
     consensus: { stage: "none", note: "No published plan found." },
-    retire:    { stage: "none", note: "No published plan found." },
+    retire:    { stage: "research", note: "In an emergency, TON Core describes a halt and hard fork that lets wallets with registered post-quantum keys move their funds.", url: "https://www.tokenpost.com/news/technology/69496" },
   }},
   { name: "X Layer", slug: "x-layer", cells: {
     accounts:  { stage: "none", note: "No published plan found; OKX says its exchange and wallet will support chains' migrations.", url: "https://thecryptobasic.com/?p=176968" },

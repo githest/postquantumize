@@ -226,7 +226,7 @@ export default function AcquireClient({ stats, atRisk, btcPrice, qti, counts, re
           <h2 className="h2">The category now has a calendar.</h2>
           <div className="why">
             <div>
-              <p>Post-quantum moved from theory to deadlines in 2026. Google set 2029 for its own migration, the Ethereum Foundation made post-quantum security a top priority, Bitcoin developers published their first soft-fork design, and Zcash scheduled post-quantum signatures on mainnet.</p>
+              <p>Post-quantum moved from theory to deadlines in 2026. Google set 2029 for its own migration, the Ethereum Foundation made post-quantum security a top priority, Bitcoin developers published their first soft-fork design, and Zcash activated post-quantum signatures on mainnet.</p>
               <p>Every deadline sends a new wave of people searching for one question: <em>is my crypto safe?</em> This site already answers it.</p>
               <p><small>Best fit: a wallet, exchange, security firm or post-quantum project with distribution.</small></p>
             </div>
