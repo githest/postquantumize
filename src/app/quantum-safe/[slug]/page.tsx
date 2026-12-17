@@ -12,14 +12,24 @@ export const dynamicParams = false;
 export const revalidate = 86400;
 export function generateStaticParams() { return CHAIN_PROFILES.map(p => ({ slug: p.slug })); }
 
+const GUIDES_FOR: Record<string, [string, string][]> = {
+  bitcoin: [["/guides/quantum-safe-bitcoin-today", "Can you make Bitcoin quantum safe today?"], ["/guides/satoshi-coins-quantum", "Satoshi's coins and the quantum threat"]],
+  ethereum: [["/guides/bn254-warning", "The BN254 warning: is your crypto affected?"], ["/guides/quantum-safe-vault", "Your first quantum-safe vault (testnet)"]],
+  zcash: [["/guides/zcash-quantum-safe-addresses", "Zcash's quantum-safe addresses: what holders should do"]],
+};
+
 const monthYear = () => new Date().toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = profileBySlug((await params).slug);
   if (!p) return {};
   const v = verdict(p);
-  const title = `Is ${p.name} quantum safe? Post-quantum status (${monthYear()}) | postquantumize`;
-  const description = `${v.short}. ${v.text} Signatures, key exposure, roadmap and what holders can do, with sources.`.slice(0, 300);
+  // Keep titles near 60 characters and descriptions under 155, so search results don't cut them.
+  const base = `Is ${p.name} quantum safe? Status, ${monthYear()}`;
+  const title = base.length <= 43 ? `${base} | postquantumize` : base;
+  const tail = "What it signs with today, whether your public key is exposed, and what holders can do now.";
+  const long = `${v.short} (${rowFor(p).status}). ${tail}`;
+  const description = long.length <= 155 ? long : `${v.short}. ${tail}`;
   return { title, description, alternates: { canonical: `/quantum-safe/${p.slug}` }, openGraph: { title, description, images: OG_IMAGES, url: `/quantum-safe/${p.slug}` }, twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] } };
 }
 
@@ -87,7 +97,7 @@ export default async function ChainPage({ params }: { params: Promise<{ slug: st
         A quantum computer running Shor&apos;s algorithm needs your public key to work out your private key. {exposure(p)} {p.extra ?? ""}
       </p>
 
-      {p.slug === "bitcoin" ? <p className="lead" style={{ color: "var(--text)" }}>Read more: <a href="/guides/quantum-safe-bitcoin-today">Can you make Bitcoin quantum safe today?</a> · <a href="/guides/satoshi-coins-quantum">Satoshi&apos;s coins and the quantum threat</a>.</p> : null}
+      {GUIDES_FOR[p.slug] ? <p className="lead" style={{ color: "var(--text)" }}>Read more: {GUIDES_FOR[p.slug].map(([href, label], i) => <span key={href}>{i ? " · " : ""}<a href={href}>{label}</a></span>)}.</p> : null}
 
       <h2>What {p.name} holders can do now</h2>
       <ol className="steps">{holderSteps(p).map((s, i) => <li key={i}><b>{String(i + 1).padStart(2, "0")}</b>{s}</li>)}</ol>

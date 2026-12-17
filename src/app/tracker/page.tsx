@@ -9,8 +9,8 @@ import { STAGES_VERIFIED } from "@/lib/stages";
 
 export const revalidate = 3600;
 
-const META_TITLE = "PQ Map: who is building post-quantum crypto | postquantumize.com";
-const META_DESC = "Every real post-quantum effort in crypto, sorted into live, PQ-native, roadmap and research, with sources and recent news. Algorand, NEAR, QRL, Ethereum, Sui, Bitcoin BIP-360 and more.";
+const META_TITLE = "PQ Map: who is building post-quantum crypto?";
+const META_DESC = "Which chains have post-quantum keys live, on testnet or only planned. 24 major chains graded on accounts, consensus and retiring old keys.";
 export const metadata: Metadata = {
   title: META_TITLE,
   description: META_DESC,

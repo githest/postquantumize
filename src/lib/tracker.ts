@@ -52,7 +52,7 @@ export const TRACKER: TrackerRow[] = [
   {
     name: "Zcash", chain: "Zcash", group: "live",
     scheme: "Bonsai hash-based signatures (transparent)", status: "Mainnet",
-    note: "NU8 activated on mainnet at block 3,685,000 on December 17, 2026, adding opt-in post-quantum Bonsai signatures for transparent addresses. Existing addresses keep working but are not protected until funds move to Bonsai addresses, and balances there are public. Shielded pools are not post-quantum yet. Wallet support is early, and Bonsai's external audit was still underway at the testnet launch on December 11.",
+    note: "NU8 activated on mainnet at block 3,685,000 on December 17, 2026, adding opt-in post-quantum Bonsai signatures for transparent addresses. Existing addresses keep working but are not protected until funds move to Bonsai addresses, and balances there are public. Shielded pools are not post-quantum yet. Wallet support is early, and Bonsai's external audit is not listed as complete in its specification.",
     url: "https://panews.io/articles/01a2822b-f57e-70a0-8675-0ad5d1b3c683",
     existingChain: true, keywords: ["zcash", "zec"],
   },

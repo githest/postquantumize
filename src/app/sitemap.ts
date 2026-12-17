@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { CHAIN_PROFILES } from "@/lib/chain-pages";
 import { TRACKER_VERIFIED } from "@/lib/tracker";
+import { GUIDES } from "@/lib/guides";
 import { weeksBetween } from "@/lib/weeks";
 import { firstDay } from "@/lib/qti-history";
 
@@ -20,11 +21,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...weeks.map((w, i) => ({ url: `${SITE}/threat-index/weekly/${w.slug}`, lastModified: i === 0 ? now : new Date(w.end + "T23:59:59Z"), changeFrequency: (i === 0 ? "daily" : "yearly") as "daily" | "yearly", priority: 0.6 })),
     { url: `${SITE}/tracker`, lastModified: verified, changeFrequency: "weekly", priority: 0.8 },
     ...CHAIN_PROFILES.map(p => ({ url: `${SITE}/quantum-safe/${p.slug}`, lastModified: verified, changeFrequency: "weekly" as const, priority: 0.8 })),
-    { url: `${SITE}/guides`, lastModified: new Date("2026-12-06T00:00:00Z"), changeFrequency: "weekly", priority: 0.7 },
-    { url: `${SITE}/guides/bn254-warning`, lastModified: new Date("2026-12-14T00:00:00Z"), changeFrequency: "daily", priority: 0.8 },
-    { url: `${SITE}/guides/quantum-safe-bitcoin-today`, lastModified: new Date("2026-12-14T00:00:00Z"), changeFrequency: "weekly", priority: 0.8 },
-    { url: `${SITE}/guides/satoshi-coins-quantum`, lastModified: new Date("2026-12-05T00:00:00Z"), changeFrequency: "weekly", priority: 0.8 },
-    { url: `${SITE}/guides/quantum-safe-vault`, lastModified: verified, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE}/guides`, lastModified: new Date(GUIDES.map(g => g.updated).sort().at(-1)!), changeFrequency: "weekly", priority: 0.7 },
+    ...GUIDES.map(g => ({ url: `${SITE}${g.href}`, lastModified: new Date(g.updated), changeFrequency: "weekly" as const, priority: 0.8 })),
     { url: `${SITE}/acquire`, lastModified: verified, changeFrequency: "monthly", priority: 0.3 },
   ];
 }

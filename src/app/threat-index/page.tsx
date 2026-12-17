@@ -10,8 +10,8 @@ import { getLiveQTI } from "@/lib/qti-live";
 
 export const revalidate = 3600;
 
-const META_TITLE = "Quantum Threat Index: how exposed is crypto? | postquantumize.com";
-const META_DESC = "A daily 0 to 100 score for crypto's exposure to future quantum computers, built from five published signals: exposed BTC, hardware progress, policy deadlines, news volume and chain readiness.";
+const META_TITLE = "Quantum Threat Index: how exposed is crypto?";
+const META_DESC = "A daily 0 to 100 score for crypto's exposure to future quantum computers, built from five public signals with every input and formula shown.";
 export const metadata: Metadata = {
   title: META_TITLE,
   description: META_DESC,

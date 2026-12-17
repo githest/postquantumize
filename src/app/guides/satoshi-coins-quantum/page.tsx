@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Shell from "@/components/Shell";
+import { guideDates } from "@/lib/guides";
 import { JsonLd, crumbs, SITE } from "@/lib/jsonld";
 
 const PATH = "/guides/satoshi-coins-quantum";
-const UPDATED = "2026-12-17";
-const META_TITLE = "Satoshi's coins and the quantum threat: are 1.1M BTC exposed? | postquantumize";
-const META_DESC = "Why Satoshi-era bitcoin is first in line if quantum computers break ECDSA, how much is exposed, what this week's \"Satoshi wallet\" scare really was, and the debate over freezing old coins.";
+const { published: PUBLISHED, updated: UPDATED } = guideDates(PATH);
+const META_TITLE = "Satoshi's coins and the quantum threat | postquantumize";
+const META_DESC = "Why Satoshi-era bitcoin is first in line if quantum computers break ECDSA, how much is exposed, and the debate over freezing old coins.";
 export const metadata: Metadata = {
   title: META_TITLE, description: META_DESC, alternates: { canonical: PATH },
   openGraph: { type: "article", title: META_TITLE, description: META_DESC, url: PATH, images: [{ url: "/opengraph-image", width: 1200, height: 675 }] },
@@ -66,7 +67,7 @@ export default function SatoshiGuide() {
       <style>{CSS}</style>
       <JsonLd data={crumbs([["Home", "/"], ["Guides", "/guides"], ["Satoshi's coins and the quantum threat", PATH]])} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: "Satoshi's coins and the quantum threat", description: META_DESC,
-        datePublished: UPDATED, dateModified: UPDATED, mainEntityOfPage: SITE + PATH, image: SITE + "/opengraph-image",
+        datePublished: PUBLISHED, dateModified: UPDATED, mainEntityOfPage: SITE + PATH, image: SITE + "/opengraph-image",
         author: { "@type": "Organization", name: "postquantumize", url: SITE }, publisher: { "@type": "Organization", name: "postquantumize", url: SITE } }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage",
         mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />

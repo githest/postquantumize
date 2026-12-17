@@ -50,12 +50,12 @@ const RAW_STAGES: ChainStages[] = [
     consensus: { stage: "devnet", note: "Same test replaced BLS vote signatures with pqSTARK aggregation; about 40% lower throughput.", url: "https://www.bnbchain.org/en/blog/bsc-post-quantum-cryptography-migration-report" },
     retire:    { stage: "research", note: "The BEP-713 roadmap lists a later proposal to wind down old signatures. Not started.", url: "https://pqtracker.xyz/chains/bnb-chain/" },
   }},
-  { name: "Base", cells: {
+  { name: "Base", slug: "base", cells: {
     accounts:  { stage: "research", note: "Roadmap published Dec 4, 2026 targets post-quantum signature support and a path to migrate existing accounts in Q1 2027. Base calls its dates targets, not commitments.", url: "https://www.base.org/blog/post-quantum-roadmap" },
     consensus: { stage: "l1", note: "Settles on Ethereum. Base targets H1 2027 for moving its own signing, networking and consensus to post-quantum schemes.", url: "https://www.base.org/blog/post-quantum-roadmap" },
     retire:    { stage: "research", note: "A deprecation timeline for classical-only signatures is planned, but has no date yet.", url: "https://www.base.org/blog/post-quantum-roadmap" },
   }},
-  { name: "Arbitrum", cells: {
+  { name: "Arbitrum", slug: "arbitrum", cells: {
     accounts:  { stage: "research", note: "Offchain Labs formed a post-quantum working group on Dec 4, 2026 and says every account will eventually need an upgrade step. A roadmap aligned with Ethereum's is to follow; no dates.", url: "https://www.offchain.io/blog/news/Post-Quantum-Cryptography" },
     consensus: { stage: "l1", note: "Settles on Ethereum." },
     retire:    { stage: "research", note: "Offchain Labs plans an orderly migration, plus a contingency plan for a sudden break. No dates.", url: "https://www.offchain.io/blog/news/Post-Quantum-Cryptography" },
@@ -86,7 +86,7 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "research", note: "Stellar says it would be prepared by Q2 2027 to deprecate Ed25519 signatures, with timing decided with the community.", url: "https://stellar.org/blog/foundation-news/stellars-quantum-preparedness-update" },
   }},
   { name: "Zcash", slug: "zcash", cells: {
-    accounts:  { stage: "optin", note: "NU8 activated on mainnet on Dec 17, 2026 with opt-in post-quantum Bonsai signatures for transparent addresses. Funds are covered only after moving to a Bonsai address. Wallet support is early, and the external audit was still underway at the testnet launch.", url: "https://panews.io/articles/01a2822b-f57e-70a0-8675-0ad5d1b3c683" },
+    accounts:  { stage: "optin", note: "NU8 activated on mainnet on Dec 17, 2026 with opt-in post-quantum Bonsai signatures for transparent addresses. Funds are covered only after moving to a Bonsai address. Wallet support is early, and the external audit is not listed as complete.", url: "https://panews.io/articles/01a2822b-f57e-70a0-8675-0ad5d1b3c683" },
     consensus: { stage: "na", note: "Proof-of-work: blocks are not signed by validators." },
     retire:    { stage: "none", note: "No published plan found." },
   }},

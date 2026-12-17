@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Shell from "@/components/Shell";
+import { guideDates } from "@/lib/guides";
 import { JsonLd, crumbs, SITE } from "@/lib/jsonld";
 
 const PATH = "/guides/quantum-safe-bitcoin-today";
-const UPDATED = "2026-12-17";
-const META_TITLE = "Can you make Bitcoin quantum safe today? Espresso's PQSB explained | postquantumize";
-const META_DESC = "The first quantum-resistant Bitcoin spends just landed on mainnet without a fork. What Espresso's PQSB actually does, what it costs, its real limits, and whether you should use it.";
+const { published: PUBLISHED, updated: UPDATED } = guideDates(PATH);
+const META_TITLE = "Can you make Bitcoin quantum safe today? | postquantumize";
+const META_DESC = "Quantum-resistant Bitcoin spends have reached mainnet without a fork. How Espresso's PQSB works, what it costs, its limits, and whether to use it.";
 export const metadata: Metadata = {
   title: META_TITLE, description: META_DESC, alternates: { canonical: PATH },
   openGraph: { type: "article", title: META_TITLE, description: META_DESC, url: PATH, images: [{ url: "/opengraph-image", width: 1200, height: 675 }] },
@@ -66,7 +67,7 @@ export default function QuantumSafeBitcoinToday() {
       <style>{CSS}</style>
       <JsonLd data={crumbs([["Home", "/"], ["Guides", "/guides"], ["Can you make Bitcoin quantum safe today?", PATH]])} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: "Can you make Bitcoin quantum safe today? Espresso's PQSB explained", description: META_DESC,
-        datePublished: UPDATED, dateModified: UPDATED, mainEntityOfPage: SITE + PATH, image: SITE + "/opengraph-image",
+        datePublished: PUBLISHED, dateModified: UPDATED, mainEntityOfPage: SITE + PATH, image: SITE + "/opengraph-image",
         author: { "@type": "Organization", name: "postquantumize", url: SITE }, publisher: { "@type": "Organization", name: "postquantumize", url: SITE } }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage",
         mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />

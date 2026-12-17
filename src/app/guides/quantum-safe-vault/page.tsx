@@ -1,9 +1,13 @@
 import Logo from "@/components/Logo";
 import SiteNav from "@/components/SiteNav";
 import type { Metadata } from "next";
+import { guideDates } from "@/lib/guides";
+import { JsonLd, crumbs, SITE } from "@/lib/jsonld";
 
-const META_TITLE = "Your first quantum-safe vault on Ethereum (testnet) | postquantumize.com";
-const META_DESC = "Step by step: deploy a quantum-safe vault on Sepolia with SRC Co's multisig.software, sign with a post-quantum (SLH-DSA) key plus your wallet, and release your first transfer.";
+const PATH = "/guides/quantum-safe-vault";
+const { published: PUBLISHED, updated: UPDATED } = guideDates(PATH);
+const META_TITLE = "Quantum-safe vault on Ethereum: testnet guide | postquantumize";
+const META_DESC = "Step by step: set up a post-quantum vault on the Sepolia testnet, sign with a quantum-safe key plus your wallet, and send a first transfer.";
 export const metadata: Metadata = {
   title: META_TITLE,
   description: META_DESC,
@@ -133,6 +137,10 @@ export default function Guide() {
   return (
     <>
       <style>{STYLE}</style>
+      <JsonLd data={crumbs([["Home", "/"], ["Guides", "/guides"], ["Quantum-safe vault", PATH]])} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: "Your first quantum-safe vault on Ethereum (testnet)", description: META_DESC,
+        datePublished: PUBLISHED, dateModified: UPDATED, mainEntityOfPage: SITE + PATH, image: SITE + "/opengraph-image",
+        author: { "@type": "Organization", name: "postquantumize", url: SITE }, publisher: { "@type": "Organization", name: "postquantumize", url: SITE } }} />
       <div className="wrap">
         <div className="top">
           <Logo size={20} />

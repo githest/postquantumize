@@ -13,7 +13,7 @@ const OG = [{ url: "/threat-index/opengraph-image", width: 1200, height: 675 }];
 export async function generateMetadata({ params }: { params: Promise<{ week: string }> }): Promise<Metadata> {
   const w = weekFromSlug((await params).week);
   if (!w) return {};
-  const title = `Quantum Threat Index, week ${w.week} ${w.year} (${fmtDay(w.start)} to ${fmtDay(w.end)}) | postquantumize`;
+  const title = `Quantum Threat Index, week ${w.week} ${w.year} | postquantumize`;
   const description = `What moved crypto's quantum exposure score in week ${w.week} of ${w.year}: the score, all five signals, Bitcoin's move and the week's post-quantum headlines.`;
   return { title, description, alternates: { canonical: `/threat-index/weekly/${w.slug}` },
     openGraph: { type: "article", title, description, url: `/threat-index/weekly/${w.slug}`, images: OG },
