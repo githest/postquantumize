@@ -44,7 +44,7 @@ export const TRACKER: TrackerRow[] = [
   },
   {
     name: "Sui", chain: "Sui", group: "live",
-    scheme: "ML-DSA-65 accounts · SLH-DSA vaults", status: "Mainnet",
+    scheme: "ML-DSA-65 (FIPS 204)", status: "Mainnet",
     note: "Opt-in ML-DSA-65 accounts went live on mainnet on December 9, 2026. Existing accounts can switch keys without changing address or moving assets, but are only quantum safe once the old key is removed. Public release in the Slush wallet is planned for January 2027, and validator signatures for February 2027.",
     url: "https://www.sui.io/blog/post-quantum-signatures-mainnet", x: "SuiNetwork",
     existingChain: true, keywords: ["sui", "mysten"],
