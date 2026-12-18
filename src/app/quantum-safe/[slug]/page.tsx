@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Shell from "@/components/Shell";
-const OG_IMAGES = [{ url: "/opengraph-image", width: 1200, height: 675, alt: "Is your wallet exposed to quantum computers? postquantumize.com" }];
 import { CHAIN_PROFILES, profileBySlug, rowFor, verdict, exposure, holderSteps, faq } from "@/lib/chain-pages";
 import { GROUPS, TRACKER_VERIFIED } from "@/lib/tracker";
 import { JsonLd, crumbs } from "@/lib/jsonld";
@@ -30,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const tail = "What it signs with today, whether your public key is exposed, and what holders can do now.";
   const long = `${v.short} (${rowFor(p).status}). ${tail}`;
   const description = long.length <= 155 ? long : `${v.short}. ${tail}`;
-  return { title, description, alternates: { canonical: `/quantum-safe/${p.slug}` }, openGraph: { title, description, images: OG_IMAGES, url: `/quantum-safe/${p.slug}` }, twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] } };
+  return { title, description, alternates: { canonical: `/quantum-safe/${p.slug}` }, openGraph: { title, description, url: `/quantum-safe/${p.slug}` }, twitter: { card: "summary_large_image", title, description } };
 }
 
 const CSS = `

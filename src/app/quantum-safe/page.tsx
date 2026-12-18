@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Shell from "@/components/Shell";
-const OG_IMAGES = [{ url: "/opengraph-image", width: 1200, height: 675, alt: "Is your wallet exposed to quantum computers? postquantumize.com" }];
 import { CHAIN_PROFILES, verdict, rowFor } from "@/lib/chain-pages";
 import { TRACKER_VERIFIED } from "@/lib/tracker";
 import { JsonLd, crumbs, SITE } from "@/lib/jsonld";
 
 const title = `Which crypto is quantum safe? ${CHAIN_PROFILES.length} chains checked`;
 const description = `Is Bitcoin, Ethereum or Solana quantum safe? Plain answers for ${CHAIN_PROFILES.length} chains: what each signs with, whether keys are exposed, and what is planned.`;
-export const metadata: Metadata = { title, description, alternates: { canonical: "/quantum-safe" }, openGraph: { title, description, images: OG_IMAGES, url: "/quantum-safe" }, twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] } };
+export const metadata: Metadata = { title, description, alternates: { canonical: "/quantum-safe" }, openGraph: { title, description, url: "/quantum-safe" }, twitter: { card: "summary_large_image", title, description } };
 
 const CSS = `
   .ql { border:1px solid var(--border); }

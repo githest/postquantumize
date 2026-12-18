@@ -8,7 +8,6 @@ import { band } from "@/lib/qti";
 import { JsonLd, crumbs, SITE } from "@/lib/jsonld";
 
 export const revalidate = 3600;
-const OG = [{ url: "/threat-index/opengraph-image", width: 1200, height: 675 }];
 
 export async function generateMetadata({ params }: { params: Promise<{ week: string }> }): Promise<Metadata> {
   const w = weekFromSlug((await params).week);
@@ -16,8 +15,8 @@ export async function generateMetadata({ params }: { params: Promise<{ week: str
   const title = `Quantum Threat Index, week ${w.week} ${w.year} | postquantumize`;
   const description = `What moved crypto's quantum exposure score in week ${w.week} of ${w.year}: the score, all five signals, Bitcoin's move and the week's post-quantum headlines.`;
   return { title, description, alternates: { canonical: `/threat-index/weekly/${w.slug}` },
-    openGraph: { type: "article", title, description, url: `/threat-index/weekly/${w.slug}`, images: OG },
-    twitter: { card: "summary_large_image", title, description, images: ["/threat-index/opengraph-image"] } };
+    openGraph: { type: "article", title, description, url: `/threat-index/weekly/${w.slug}` },
+    twitter: { card: "summary_large_image", title, description } };
 }
 
 const CSS = `

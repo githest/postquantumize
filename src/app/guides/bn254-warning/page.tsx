@@ -9,8 +9,8 @@ const META_TITLE = "BN254 warning: is your crypto affected? | postquantumize";
 const META_DESC = "The Ethereum Foundation says the BN254 curve is no longer safe. Who is affected, who isn't, how to leave Tornado Cash safely, and scams to avoid.";
 export const metadata: Metadata = {
   title: META_TITLE, description: META_DESC, alternates: { canonical: PATH },
-  openGraph: { type: "article", title: META_TITLE, description: META_DESC, url: PATH, images: [{ url: "/opengraph-image", width: 1200, height: 675 }] },
-  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC, images: ["/opengraph-image"] },
+  openGraph: { type: "article", title: META_TITLE, description: META_DESC, url: PATH },
+  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC },
 };
 
 const FAQ: [string, string][] = [
@@ -77,7 +77,7 @@ export default function BN254Guide() {
       <style>{CSS + WHO}</style>
       <JsonLd data={crumbs([["Home", "/"], ["Guides", "/guides"], ["The BN254 warning", PATH]])} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: "The BN254 warning: is your crypto affected?", description: META_DESC,
-        datePublished: PUBLISHED, dateModified: UPDATED, mainEntityOfPage: SITE + PATH, image: SITE + "/opengraph-image",
+        datePublished: PUBLISHED, dateModified: UPDATED, mainEntityOfPage: SITE + PATH, image: SITE + PATH + "/opengraph-image",
         author: { "@type": "Organization", name: "postquantumize", url: SITE }, publisher: { "@type": "Organization", name: "postquantumize", url: SITE } }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage",
         mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />

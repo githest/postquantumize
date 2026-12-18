@@ -1,7 +1,8 @@
 // One menu for every page. The page you're on is shown in ink with a short accent underline.
-export type NavKey = "map" | "index" | "chains" | "guide" | "sale";
+export type NavKey = "home" | "map" | "index" | "chains" | "guide" | "sale";
 
 const LINKS: [NavKey, string, string][] = [
+  ["home", "/", "Home"],
   ["map", "/tracker", "PQ Map"],
   ["index", "/threat-index", "Threat Index"],
   ["chains", "/quantum-safe", "Chains"],
@@ -19,8 +20,9 @@ const CSS = `
 .sn a.on::after { content:''; position:absolute; left:10px; right:10px; bottom:-2px; height:2px; background:#c2410c; }
 .sn a.sale.on { color:#c2410c; }
 @media(max-width:600px) {
-  .sn { gap:2px; flex-wrap:nowrap; }
-  .sn a { padding:6px 4px; font-size:9px; letter-spacing:0.06em; white-space:nowrap; }
+  .sn { gap:2px; flex-wrap:nowrap; overflow-x:auto; max-width:100%; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding-bottom:4px; }
+  .sn::-webkit-scrollbar { display:none; }
+  .sn a { padding:6px 4px; font-size:9px; letter-spacing:0.04em; white-space:nowrap; flex:none; }
   .sn a + a::before { left:-2px; }
   .sn a.on::after { left:4px; right:4px; }
 }

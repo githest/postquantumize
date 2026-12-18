@@ -695,7 +695,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
         <div className="topbar">
           <Logo size={22} />
           <div className="topbar-right">
-            <SiteNav />
+            <SiteNav active="home" />
           </div>
         </div>
 

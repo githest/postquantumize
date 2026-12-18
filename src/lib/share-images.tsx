@@ -244,3 +244,164 @@ export function acquireImage(scans: string | null) {
     opts()
   );
 }
+
+// ── Per-page link cards ─────────────────────────────────────────────
+// Each card: kicker, the page's own headline (the hook), page-specific facts,
+// and a strip that advertises the site's live features.
+
+export type SiteLive = { qti: number | null; ready: number; total: number };
+
+function Strip({ live, cta, compact }: { live: SiteLive; cta: string; compact?: boolean }) {
+  const b = live.qti === null ? null : band(live.qti);
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 84, borderTop: `1px solid ${C.line}`, marginTop: 18 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <Ket />
+        <div style={{ display: "flex", fontSize: 22, color: C.ink, fontWeight: 700 }}>postquantumize.com</div>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 16, color: C.dim }}>
+        <div style={{ display: "flex", padding: "7px 12px", background: C.dark, color: C.paper, fontWeight: 700, letterSpacing: 1 }}>{cta}</div>
+        {b ? <div style={{ display: "flex", padding: "7px 12px", border: `1px solid ${C.line}`, color: C.text }}>Threat Index&nbsp;<span style={{ color: b.ink, fontWeight: 700 }}>{live.qti} {b.label}</span></div> : null}
+        {compact ? null : <div style={{ display: "flex", padding: "7px 12px", border: `1px solid ${C.line}`, color: C.text }}>{live.ready} of {live.total} chains ready</div>}
+      </div>
+    </div>
+  );
+}
+
+function Card({ kicker, children, live, cta, compact }: { kicker: string; children: React.ReactNode; live: SiteLive; cta: string; compact?: boolean }) {
+  return (
+    <div style={{ width: "100%", height: "100%", background: C.paper, display: "flex", flexDirection: "column", padding: "38px 52px 0", fontFamily: "Mono", position: "relative" }}>
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 6, background: C.accent, display: "flex" }} />
+      <div style={{ display: "flex", fontSize: 16, letterSpacing: 4, color: C.accent, textTransform: "uppercase", marginBottom: 14 }}>{kicker}</div>
+      <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>{children}</div>
+      <Strip live={live} cta={cta} compact={compact} />
+    </div>
+  );
+}
+
+const Pill = ({ t, dark }: { t: string; dark?: boolean }) => (
+  <div style={{ display: "flex", padding: "9px 16px", fontSize: 20, background: dark ? C.dark : C.card, color: dark ? C.paper : C.ink, border: `1px solid ${dark ? C.dark : C.line}` }}>{t}</div>
+);
+
+export function guideImage(g: { title: string; tag: string; pills: [string, string]; date: string }, live: SiteLive) {
+  const i = g.title.indexOf(": ");
+  const main = i > 0 ? g.title.slice(0, i) : g.title;
+  const sub = i > 0 ? g.title.slice(i + 2) : null;
+  const size = g.title.length > 60 ? 62 : 70;
+  return new ImageResponse(
+    <Card kicker={`Guide · ${g.tag}`} live={live} cta="Free wallet check">
+      <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
+        <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: size, lineHeight: 1.02, color: C.ink, letterSpacing: -1.2 }}>{sub ? `${main}.` : main}</div>
+        {sub ? <div style={{ display: "flex", fontFamily: SERIF, fontStyle: "italic", fontSize: size * 0.72, lineHeight: 1.1, color: C.accent, marginTop: 8 }}>{sub.charAt(0).toUpperCase() + sub.slice(1)}{/[.?!]$/.test(sub) ? "" : "."}</div> : null}
+        <div style={{ display: "flex", gap: 12, marginTop: 28, alignItems: "center" }}>
+          <Pill t={g.pills[0]} dark />
+          <Pill t={g.pills[1]} />
+          <div style={{ display: "flex", fontSize: 16, color: C.dim, marginLeft: 8 }}>{g.date.split(" · ")[0]}</div>
+        </div>
+      </div>
+    </Card>,
+    opts()
+  );
+}
+
+const VERDICT_INK: Record<string, string> = { "var(--green)": "#1f7a55", "var(--blue)": "#1f6fa8", "var(--amber)": "#b26a00", "var(--red)": "#c8201b" };
+
+export function chainImage(c: {
+  name: string; short: string; color: string; status: string;
+  bars: { label: string; stage: string; color: string; rank: number }[] | null;
+  scan: string | null;
+}, live: SiteLive) {
+  const ink = VERDICT_INK[c.color] ?? C.ink;
+  return new ImageResponse(
+    <Card kicker={`Chain check · ${c.name}`} live={live} cta={c.scan ? `Check your ${c.scan} wallet free` : "Free wallet check"} compact>
+      <div style={{ display: "flex", flex: 1, gap: 40, alignItems: "center" }}>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+          <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: c.name.length > 10 ? 64 : 76, lineHeight: 1.0, color: C.ink, letterSpacing: -1.5 }}>Is {c.name} quantum safe?</div>
+          <div style={{ display: "flex", fontFamily: SERIF, fontStyle: "italic", fontSize: 50, color: ink, marginTop: 10 }}>{c.short}.</div>
+          <div style={{ display: "flex", fontSize: 19, color: C.text, marginTop: 18 }}>Status: {c.status}</div>
+        </div>
+        {c.bars ? (
+          <div style={{ display: "flex", flexDirection: "column", width: 380, gap: 18, background: C.dark, padding: "24px 26px", borderTop: `4px solid ${C.accent}` }}>
+            <div style={{ display: "flex", fontSize: 13, letterSpacing: 3, color: C.darkDim, textTransform: "uppercase" }}>PQ Map stages</div>
+            {c.bars.map(b => (
+              <div key={b.label} style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 17 }}>
+                  <span style={{ color: C.darkText }}>{b.label}</span>
+                  <span style={{ color: C.paper, fontWeight: 700 }}>{b.stage}</span>
+                </div>
+                <div style={{ display: "flex", width: "100%", height: 8, background: C.darkLine }}>
+                  <div style={{ display: "flex", width: `${Math.max(4, (b.rank / 6) * 100)}%`, height: 8, background: b.rank >= 5 ? "#5cc08d" : b.rank >= 3 ? "#ff7a45" : "#9a9384" }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </Card>,
+    opts()
+  );
+}
+
+export function weeklyImage(r: { week: number; year: number; close: number; change: number; label: string; ink: string; inProgress: boolean; top: string | null }, live: SiteLive) {
+  const dir = r.change === 0 ? "flat" : r.change > 0 ? `up ${Math.abs(r.change)}` : `down ${Math.abs(r.change)}`;
+  return new ImageResponse(
+    <Card kicker={`Quantum Threat Index · Week ${r.week}, ${r.year}${r.inProgress ? " · so far" : ""}`} live={live} cta="Free wallet check">
+      <div style={{ display: "flex", flex: 1, alignItems: "center", gap: 44 }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", background: C.dark, padding: "20px 30px", borderTop: `4px solid ${C.accent}` }}>
+          <Dial score={r.close} w={280} stroke={19} needle={C.paper} />
+          <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+            <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: 90, color: C.paper, lineHeight: 1 }}>{r.close}</div>
+            <div style={{ display: "flex", fontFamily: SERIF, fontStyle: "italic", fontSize: 34, color: C.hot }}>{r.label}</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+          <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: 64, lineHeight: 1.02, color: C.ink, letterSpacing: -1 }}>How exposed was crypto this week?</div>
+          <div style={{ display: "flex", fontFamily: SERIF, fontStyle: "italic", fontSize: 40, color: C.accent, marginTop: 10 }}>{r.close}, {dir} on the week.</div>
+          {r.top ? <div style={{ display: "flex", fontSize: 19, color: C.text, marginTop: 16 }}>Biggest mover: {r.top}</div> : null}
+        </div>
+      </div>
+    </Card>,
+    opts()
+  );
+}
+
+export function guidesIndexImage(titles: string[], count: number, live: SiteLive) {
+  return new ImageResponse(
+    <Card kicker={`Guides · ${count} so far`} live={live} cta="Free wallet check">
+      <div style={{ display: "flex", flex: 1, gap: 44, alignItems: "center" }}>
+        <div style={{ display: "flex", flexDirection: "column", width: 470 }}>
+          <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: 70, lineHeight: 1.0, color: C.ink, letterSpacing: -1.2 }}>Post-quantum crypto,</div>
+          <div style={{ display: "flex", fontFamily: SERIF, fontStyle: "italic", fontSize: 56, color: C.accent, marginTop: 6 }}>in plain language.</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 12 }}>
+          {titles.slice(0, 3).map((t, i) => (
+            <div key={t} style={{ display: "flex", gap: 14, padding: "13px 16px", background: i === 0 ? C.dark : C.card, border: `1px solid ${i === 0 ? C.dark : C.line}` }}>
+              <div style={{ display: "flex", fontFamily: SERIF, fontSize: 24, color: i === 0 ? C.hot : C.accent }}>0{i + 1}</div>
+              <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: 23, lineHeight: 1.2, color: i === 0 ? C.paper : C.ink }}>{t}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Card>,
+    opts()
+  );
+}
+
+export function chainsIndexImage(tiles: { name: string; color: string }[], live: SiteLive) {
+  return new ImageResponse(
+    <Card kicker={`Chains · ${tiles.length} checked`} live={live} cta="Free wallet check">
+      <div style={{ display: "flex", flex: 1, gap: 40, alignItems: "center" }}>
+        <div style={{ display: "flex", flexDirection: "column", width: 420 }}>
+          <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: 70, lineHeight: 1.0, color: C.ink, letterSpacing: -1.2 }}>Is your chain quantum safe?</div>
+          <div style={{ display: "flex", fontFamily: SERIF, fontStyle: "italic", fontSize: 40, color: C.accent, marginTop: 10 }}>{live.ready} of {live.total} let you opt in today.</div>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", flex: 1, gap: 7 }}>
+          {tiles.slice(0, 24).map(t => (
+            <div key={t.name} style={{ display: "flex", width: 140, height: 46, alignItems: "center", padding: "0 10px", background: C.card, border: `1px solid ${C.line}`, borderTop: `3px solid ${t.color}`, fontSize: 15, color: C.ink }}>{t.name}</div>
+          ))}
+        </div>
+      </div>
+    </Card>,
+    opts()
+  );
+}
