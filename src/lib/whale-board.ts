@@ -41,10 +41,19 @@ async function json(url: string, init?: RequestInit, ms = 6000): Promise<any> {
 }
 
 async function prices(): Promise<Record<string, number>> {
+  const px: Record<string, number> = { BTC: 0, ETH: 0, XRP: 0 };
   try {
     const d = await json("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,ripple&vs_currencies=usd");
-    return { BTC: Number(d?.bitcoin?.usd) || 0, ETH: Number(d?.ethereum?.usd) || 0, XRP: Number(d?.ripple?.usd) || 0 };
-  } catch { return { BTC: 0, ETH: 0, XRP: 0 }; }
+    px.BTC = Number(d?.bitcoin?.usd) || 0; px.ETH = Number(d?.ethereum?.usd) || 0; px.XRP = Number(d?.ripple?.usd) || 0;
+  } catch {}
+  // Free fallback: Coinbase public spot prices, one coin at a time.
+  await Promise.all(Object.keys(px).filter(k => !px[k]).map(async k => {
+    try {
+      const d = await json(`https://api.coinbase.com/v2/prices/${k}-USD/spot`);
+      px[k] = Number(d?.data?.amount) || 0;
+    } catch {}
+  }));
+  return px;
 }
 
 async function lastActive(w: Whale): Promise<number | null> {
@@ -241,8 +250,9 @@ export async function computeWhaleBoard(): Promise<WhaleBoard> {
 const cached = unstable_cache(async () => {
   const b = await computeWhaleBoard();
   if (b.totals.checked < Math.ceil(b.rows.length / 2)) throw new Error("too few wallets checked");
+  if (!b.totals.usd || !b.prices.BTC || !b.prices.ETH) throw new Error("no prices this round");
   return b;
-}, ["whale-board-v2"], { revalidate: 21600, tags: ["whale-board"] });
+}, ["whale-board-v3"], { revalidate: 21600, tags: ["whale-board"] });
 
 export async function getWhaleBoard(): Promise<WhaleBoard> {
   return cached().catch(() => computeWhaleBoard());
