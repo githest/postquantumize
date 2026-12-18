@@ -119,7 +119,7 @@ export const TRACKER: TrackerRow[] = [
   {
     name: "Ethereum", chain: "Ethereum", group: "roadmap",
     scheme: "Hash-based consensus, PQ account keys", status: "Devnet · target Q1 2027 (Hegotá)",
-    note: "The Ethereum Foundation put every team on post-quantum and post-AI security (\"PQAI #2: Cryptographic War Mode\", Dec 8, 2026). The first joint Hegotá devnet went live on Dec 14 to test post-quantum account upgrades (EIP-7851: switch keys in one transaction, same address) and validator key registration. Hegotá is targeted for Q1 2027, possibly early Q2, followed by Izar for consensus, with the Foundation aiming for a post-quantum Ethereum in the first half of 2027. There is no migration deadline for holders, and the Foundation advises waiting for Hegotá rather than rushing into today's quantum-safe wallet setups.",
+    note: "The Ethereum Foundation put every team on post-quantum and post-AI security (\"PQAI #2: Cryptographic War Mode\", Dec 8, 2026). The first joint Hegotá devnet went live on Dec 14. On Dec 17 core developers confirmed the key pieces for Hegotá: frame transactions (EIP-8141), switching an account to a post-quantum key in one transaction while keeping its address (EIP-7851), and limits on old-style signature checks in apps (EIP-8151). The spec freeze is targeted for Dec 29. Hegotá is targeted for Q1 2027, possibly early Q2, followed by Izar for consensus, with the Foundation aiming for a post-quantum Ethereum in the first half of 2027. There is no migration deadline for holders, and the Foundation advises waiting for Hegotá rather than rushing into today's quantum-safe wallet setups.",
     url: "https://pq.ethereum.org/",
     existingChain: true, keywords: ["ethereum", "vitalik"],
   },
