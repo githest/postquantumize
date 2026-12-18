@@ -412,10 +412,23 @@ async function fetchUTXOAlt(chain: "DOGE" | "LTC", address: string): Promise<Sca
 
 async function fetchTRX(address: string): Promise<ScanResult> {
   const r = base("TRX", address, "TronGrid");
-  const [acct, out] = await Promise.all([
+  const [acctR, outR] = await Promise.allSettled([
     getJSONx(`https://api.trongrid.io/v1/accounts/${address}`),
     getJSONx(`https://api.trongrid.io/v1/accounts/${address}/transactions?only_from=true&limit=1&order_by=block_timestamp,asc`),
   ]);
+  if (acctR.status === "rejected" || outR.status === "rejected") {
+    console.error("[scan] TronGrid failed, trying Tronscan", acctR.status === "rejected" ? String(acctR.reason) : "", outR.status === "rejected" ? String(outR.reason) : "");
+    // Free fallback: Tronscan's public account endpoint reports how many transactions this account sent.
+    const ts = await getJSONx(`https://apilist.tronscanapi.com/api/accountv2?address=${address}`);
+    const sent = Number(ts?.transactions_out ?? 0);
+    const exposedTs = sent > 0;
+    return {
+      ...r, dataSource: "Tronscan", balance: fmt(Number(ts?.balance || 0) / 1e6, 6), pubKeyExposed: exposedTs,
+      exposureReason: exposedTs ? "spent" : null, outgoingCount: sent, firstOutTxTimestamp: null, firstOutTxHash: null,
+      note: ts?.activated === false ? "This account has not been activated on TRON yet." : null,
+    };
+  }
+  const acct = acctR.value, out = outR.value;
   const a = acct?.data?.[0];
   const first = out?.data?.[0];
   const exposed = !!first;
