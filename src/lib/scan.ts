@@ -412,10 +412,14 @@ async function fetchUTXOAlt(chain: "DOGE" | "LTC", address: string): Promise<Sca
 
 async function fetchTRX(address: string): Promise<ScanResult> {
   const r = base("TRX", address, "TronGrid");
-  const [acctR, outR] = await Promise.allSettled([
-    getJSONx(`https://api.trongrid.io/v1/accounts/${address}`),
-    getJSONx(`https://api.trongrid.io/v1/accounts/${address}/transactions?only_from=true&limit=1&order_by=block_timestamp,asc`),
-  ]);
+  // TronGrid without a key allows only a few requests per second, so ask one at a time and retry once on 429.
+  const tg = async (url: string) => {
+    try { return await getJSONx(url); }
+    catch (e: any) { if (e?.status !== 429) throw e; await new Promise(res => setTimeout(res, 1200)); return getJSONx(url); }
+  };
+  const settle = (p: Promise<any>) => p.then(value => ({ status: "fulfilled" as const, value }), reason => ({ status: "rejected" as const, reason, value: null as any }));
+  const acctR = await settle(tg(`https://api.trongrid.io/v1/accounts/${address}`));
+  const outR = await settle(tg(`https://api.trongrid.io/v1/accounts/${address}/transactions?only_from=true&limit=1&order_by=block_timestamp,asc`));
   if (acctR.status === "rejected" || outR.status === "rejected") {
     console.error("[scan] TronGrid failed, trying Tronscan", acctR.status === "rejected" ? String(acctR.reason) : "", outR.status === "rejected" ? String(outR.reason) : "");
     // Free fallback: Tronscan's public account endpoint reports how many transactions this account sent.
