@@ -93,8 +93,9 @@ export function extractItems(xml: string, sourceName: string): RawItem[] {
   let match;
   while ((match = itemRegex.exec(xml)) !== null) {
     const item = match[1];
-    const source = stripTags(pick(item, "source")) || sourceName;
     let title = stripTags(pick(item, "title"));
+    let source = stripTags(pick(item, "source")) || sourceName;
+    if (source === title) source = sourceName;
     // Google News appends " - Publisher" to titles; drop it since we show the source.
     if (source && title.endsWith(` - ${source}`)) title = title.slice(0, -(source.length + 3)).trim();
     const link = decode(pick(item, "link")).trim() || decode(pick(item, "guid")).trim();
@@ -188,12 +189,13 @@ export function countMentions(pool: RawItem[], keywords: string[], days = 14, no
 // Each story gets one topic (for the filters) and up to two links into our own
 // pages, so a headline leads to "what this means for you".
 
-export type NewsTopic = "bitcoin" | "ethereum" | "chains" | "hardware" | "standards";
+export type NewsTopic = "bitcoin" | "ethereum" | "chains" | "industry" | "hardware" | "standards";
 
 export const NEWS_TOPICS: { key: NewsTopic; label: string }[] = [
   { key: "bitcoin", label: "Bitcoin" },
   { key: "ethereum", label: "Ethereum" },
   { key: "chains", label: "Other chains" },
+  { key: "industry", label: "Wallets & industry" },
   { key: "hardware", label: "Quantum computers" },
   { key: "standards", label: "Standards & policy" },
 ];
@@ -212,16 +214,16 @@ const CHAIN_WORDS: [RegExp, string, string][] = [
   [/\b(?:xrp|ripple|xrpl)\b/, "xrp-ledger", "XRP Ledger"],
   [/\bcardano\b/, "cardano", "Cardano"],
   [/\btron\b/, "tron", "TRON"],
-  [/\bavalanche\b/, "avalanche", "Avalanche"],
+  [/\b(?:avalanche|avax|ava labs)\b/, "avalanche", "Avalanche"],
   [/\bpolkadot\b/, "polkadot", "Polkadot"],
   [/\bcosmos\b/, "cosmos", "Cosmos"],
   [/\b(?:ton|telegram open network)\b(?= (?:blockchain|network|foundation|wallet))/, "ton", "TON"],
   [/\bstarknet\b/, "starknet", "Starknet"],
   [/\bpolygon\b/, "polygon", "Polygon"],
-  [/\bbnb chain\b|\bbinance smart chain\b/, "bnb-chain", "BNB Chain"],
+  [/\bbnb chain\b|\bbinance smart chain\b|\bbnb\b/, "bnb-chain", "BNB Chain"],
   [/\bhyperliquid\b/, "hyperliquid", "Hyperliquid"],
   [/\bqrl\b|quantum resistant ledger/, "qrl", "QRL"],
-  [/\bbase\b(?= (?:chain|network|l2))/, "base", "Base"],
+  [/(?:^|[^a-z])base(?:'s)?\b(?= (?:chain|network|l2|forms|launches|working group|post-quantum|quantum))/, "base", "Base"],
   [/\barbitrum\b/, "arbitrum", "Arbitrum"],
 ];
 
@@ -235,6 +237,7 @@ const GUIDE_WORDS: [RegExp, string, string][] = [
 ];
 
 const HARDWARE = /\b(?:qubits?|quantum (?:computer|computing|chip|processor|hardware|advantage|supremacy)|ibm|google quantum|willow|quantinuum|ionq|rigetti|psiquantum|atom computing|error correction|logical qubits?|crqcs?|q-day|shor'?s algorithm)\b/;
+const INDUSTRY = /\b(?:binance|coinbase|kraken|okx|bybit|exchange|wallets?|ledger|trezor|metamask|phantom|custod\w*|fireblocks|bank\w*|company|firm|startup|launch\w*|partner\w*|security)\b/;
 const STANDARDS = /\b(?:nist|fips[- ]?20[345]|cnsa|nsa|cisa|ncsc|white house|executive order|congress|senate|regulat\w*|sec\b|policy|ietf|rfc|standard\w*|mandate\w*|deadline|europol|g7|eu\b|european)\b/;
 
 export interface FeedItem {
@@ -258,11 +261,13 @@ export function classify(item: RawItem): FeedItem {
   else if (CHAIN_WORDS.slice(2).some(([r]) => r.test(titleText))) topic = "chains";
   else if (STANDARDS.test(titleText)) topic = "standards";
   else if (HARDWARE.test(titleText)) topic = "hardware";
+  else if (INDUSTRY.test(titleText)) topic = "industry";
   else if (chains[0]?.[1] === "bitcoin") topic = "bitcoin";
   else if (chains[0]?.[1] === "ethereum") topic = "ethereum";
   else if (chains.length) topic = "chains";
   else if (STANDARDS.test(text)) topic = "standards";
-  else topic = "hardware";
+  else if (HARDWARE.test(text)) topic = "hardware";
+  else topic = "industry";
 
   const links: { href: string; label: string }[] = [];
   const guide = GUIDE_WORDS.find(([r]) => r.test(text));
@@ -271,7 +276,8 @@ export function classify(item: RawItem): FeedItem {
     if (links.length >= 2) break;
     links.push({ href: `/quantum-safe/${slug}`, label: `Is ${name} quantum safe?` });
   }
-  if (!links.length && topic === "hardware") links.push({ href: "/threat-index", label: "Threat Index" });
+  if (!links.length && topic === "hardware") links.push({ href: "/threat-index", label: "Quantum Threat Index" });
+  if (!links.length) links.push({ href: "/tracker", label: "Who is building PQ" });
 
   const summary = item.desc && !item.desc.toLowerCase().startsWith(item.title.toLowerCase().slice(0, 30)) ? item.desc.slice(0, 180) : "";
   return { title: item.title, url: item.url, source: item.source, date: item.date.toISOString(), summary, topic, links };

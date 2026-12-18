@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FeedItem, NewsTopic } from "@/lib/news";
 
 const TOPIC_COLOR: Record<NewsTopic, string> = {
-  bitcoin: "var(--amber)", ethereum: "var(--blue)", chains: "var(--purple)", hardware: "var(--red)", standards: "var(--green)",
+  bitcoin: "var(--amber)", ethereum: "var(--blue)", chains: "var(--purple)", industry: "var(--text-dim)", hardware: "var(--red)", standards: "var(--green)",
 };
 
 const NEWS_CSS = `
