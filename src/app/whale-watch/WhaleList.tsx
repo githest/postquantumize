@@ -8,6 +8,7 @@ const STATUS: Record<WhaleStatus, { label: string; color: string; bg: string }> 
   hidden:   { label: "Key hidden",      color: "#17694a", bg: "rgba(23,105,74,0.08)" },
   contract: { label: "No single key",   color: "#1f6fa8", bg: "rgba(31,111,168,0.08)" },
   moved:    { label: "Moved to safety", color: "#7d4a9e", bg: "rgba(125,74,158,0.08)" },
+  empty:    { label: "Emptied",         color: "#6e685c", bg: "rgba(110,104,92,0.08)" },
   unknown:  { label: "Not checked",     color: "#6e685c", bg: "rgba(110,104,92,0.08)" },
 };
 
@@ -55,6 +56,7 @@ const explorer = (c: string, a: string) => c === "BTC" ? `https://mempool.space/
 const card = (c: string, a: string) => `/r?c=${c === "ETH" ? "EVM" : c}&a=${encodeURIComponent(a)}`;
 
 type Sort = "value" | "active" | "exposed";
+const sink = (r: WhaleRow) => (r.status === "empty" || r.status === "unknown" ? 1 : 0);
 
 export default function WhaleList({ rows, groups, checkedAt }: { rows: WhaleRow[]; groups: { key: WhaleGroup; label: string }[]; checkedAt: number }) {
   const [group, setGroup] = useState<WhaleGroup | "all">("all");
@@ -68,10 +70,10 @@ export default function WhaleList({ rows, groups, checkedAt }: { rows: WhaleRow[
 
   const shown = rows
     .filter(r => group === "all" || r.whale.group === group)
-    .sort((a, b) =>
-      sort === "active" ? (b.lastActive || 0) - (a.lastActive || 0)
+    .sort((a, b) => sink(a) - sink(b) ||
+      (sort === "active" ? (b.lastActive || 0) - (a.lastActive || 0)
       : sort === "exposed" ? (Number(b.status === "exposed") - Number(a.status === "exposed")) || ((b.usd || 0) - (a.usd || 0))
-      : (b.usd || 0) - (a.usd || 0));
+      : (b.usd || 0) - (a.usd || 0)));
 
   return (
     <>
@@ -122,7 +124,7 @@ export default function WhaleList({ rows, groups, checkedAt }: { rows: WhaleRow[
                   </div>
                 ) : null}
                 {recent ? <span className="wl-new">Active this week</span> : null}
-                {r.lastActive !== null ? <div className="wl-act" suppressHydrationWarning>Last active {ago(r.lastActive, checkedAt)}</div> : null}
+                {r.lastActive !== null ? <div className="wl-act" suppressHydrationWarning>Last transaction {ago(r.lastActive, checkedAt)}</div> : null}
               </div>
             </article>
           );

@@ -1,13 +1,13 @@
 import { createClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
-import { fetchBTC, fetchEVM, scanAddress, type ScanResult } from "./scan";
+import { fetchBTC, scanAddress, type ScanResult } from "./scan";
 import { WHALES, type Whale } from "./whales";
 
 // Runs every Whale watch wallet through the same scanner visitors use, adds prices and
 // last activity, and compares with the last saved daily snapshot. Every lookup is free
 // and public; any one that fails leaves its row marked "could not check" for this round.
 
-export type WhaleStatus = "exposed" | "hidden" | "contract" | "moved" | "unknown";
+export type WhaleStatus = "exposed" | "hidden" | "contract" | "moved" | "empty" | "unknown";
 
 export interface WhaleRow {
   id: string; whale: Whale;
@@ -55,9 +55,8 @@ async function lastActive(w: Whale): Promise<number | null> {
       return typeof t === "number" ? t : null;
     }
     if (w.chain === "ETH") {
-      const key = ETHERSCAN_KEY ? `&apikey=${ETHERSCAN_KEY}` : "";
-      const d = await json(`https://api.etherscan.io/v2/api?chainid=1&module=account&action=txlist&address=${w.address}&page=1&offset=1&sort=desc${key}`);
-      const ts = Number(d?.result?.[0]?.timeStamp);
+      const txs = await etherscan(`&address=${w.address}&page=1&offset=1&sort=desc`);
+      const ts = Number(txs?.[0]?.timeStamp);
       return ts > 0 ? ts : null;
     }
     if (w.chain === "XRP") {
@@ -73,12 +72,59 @@ async function lastActive(w: Whale): Promise<number | null> {
   return null;
 }
 
+const ETH_RPCS = ["https://ethereum-rpc.publicnode.com", "https://eth.llamarpc.com", "https://cloudflare-eth.com"];
+
+async function rpc(method: string, params: unknown[]): Promise<any> {
+  for (const url of ETH_RPCS) {
+    try {
+      const d = await json(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }, 5000);
+      if (d && d.result !== undefined && !d.error) return d.result;
+    } catch { /* next RPC */ }
+  }
+  throw new Error(`RPC ${method} failed`);
+}
+
+async function etherscan(params: string): Promise<any[] | null> {
+  try {
+    const key = ETHERSCAN_KEY ? `&apikey=${ETHERSCAN_KEY}` : "";
+    const d = await json(`https://api.etherscan.io/v2/api?chainid=1&module=account&action=txlist${params}${key}`);
+    if (Array.isArray(d?.result)) return d.result;
+    console.error("[whales] etherscan:", d?.message, typeof d?.result === "string" ? d.result : "");
+  } catch (e: any) { console.error("[whales] etherscan failed:", e?.message); }
+  return null;
+}
+
+// Ethereum facts come from public RPC (balance, sent count, code). Etherscan only adds
+// the date of the first outgoing transaction, and its failure never changes the status.
+async function scanETH(w: Whale): Promise<ScanResult> {
+  const a = w.address.toLowerCase();
+  const [balHex, nonceHex, code] = await Promise.all([
+    rpc("eth_getBalance", [a, "latest"]), rpc("eth_getTransactionCount", [a, "latest"]), rpc("eth_getCode", [a, "latest"]),
+  ]);
+  const balance = Number(BigInt(balHex)) / 1e18;
+  const nonce = parseInt(nonceHex, 16) || 0;
+  const delegated = typeof code === "string" && code.toLowerCase().startsWith("0xef0100"); // EIP-7702 stub
+  const isContract = typeof code === "string" && code.length > 100 && !delegated;
+  let firstOut: number | null = null;
+  if (!isContract && nonce > 0) {
+    const txs = await etherscan(`&address=${a}&startblock=0&endblock=99999999&page=1&offset=100&sort=asc`);
+    const first = txs?.find((t: any) => t.from?.toLowerCase() === a);
+    firstOut = first ? Number(first.timeStamp) || null : null;
+  }
+  return {
+    success: true, chain: "ETH", chainName: "Ethereum", dataSource: "Ethereum public RPC", address: w.address,
+    txCount: null, txCountCapped: false, outgoingCount: nonce, balance: balance.toFixed(6), balanceTicker: "ETH",
+    contractInteractions: null, firstOutTxTimestamp: firstOut, firstOutTxHash: null,
+    pubKeyExposed: isContract ? false : nonce > 0, isContract, exposureReason: !isContract && nonce > 0 ? "spent" : null,
+  };
+}
+
 async function scan(w: Whale): Promise<ScanResult | null> {
   try {
     if (w.chain === "BTC") return await fetchBTC(w.address);
-    if (w.chain === "ETH") return await fetchEVM(w.address, "ETH");
+    if (w.chain === "ETH") return await scanETH(w);
     return await scanAddress(w.chain, w.address);
-  } catch { return null; }
+  } catch (e: any) { console.error(`[whales] ${w.id}:`, e?.message); return null; }
 }
 
 const fmtDate = (ts: number) => new Date(ts * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -90,6 +136,9 @@ function describe(w: Whale, r: ScanResult | null): { status: WhaleStatus; reason
   if (r.isContract) {
     if (w.id === "beacon-deposit") return { status: "contract", reason: "No single key. The ETH here is secured by validators' BLS keys, which a quantum computer could also break. Ethereum plans to replace them with hash-based keys.", exposedSince: null };
     return { status: "contract", reason: "A smart contract with no single key. It is only as safe as the keys of the people who control it.", exposedSince: null };
+  }
+  if (r.pubKeyExposed && r.balance !== null && bal < (w.chain === "BTC" ? 1 : w.chain === "ETH" ? 10 : 10000)) {
+    return { status: "empty", reason: "Emptied. Its key is exposed, but its coins have already moved elsewhere.", exposedSince: r.firstOutTxTimestamp ?? null };
   }
   if (r.pubKeyExposed) {
     const since = r.firstOutTxTimestamp ?? null;
