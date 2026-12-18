@@ -1,3 +1,5 @@
+import { extraChain } from "./scan-chains";
+
 // The wallet risk score, shared by the scanner (browser) and the share card (server),
 // so a shared result always matches what the scanner showed.
 
@@ -16,7 +18,17 @@ export function coreScore(chain: string, addrData: any, address: string): CoreSc
   let score = 40;
   let pubKeyExposed: boolean | null = null;
   let addressType: string;
-  if (chain !== "BTC") {
+  const xc = extraChain(chain);
+  if (xc) {
+    addressType = addrData?.exposureReason === "rekeyed" ? `${xc.name} (rekeyed)` : `${xc.name} (${xc.sig})`;
+    if (addrData) {
+      pubKeyExposed = addrData.pubKeyExposed ?? null;
+      score = addrData.exposureReason === "rekeyed" ? 25
+        : xc.utxo ? 42 + (pubKeyExposed ? 28 : 0)
+        : 40 + (pubKeyExposed ? 35 : 0) + ((addrData.txCount || 0) > 50 ? 5 : 0);
+      if (addrData.pqKey && !pubKeyExposed) score = 15;
+    }
+  } else if (chain !== "BTC") {
     addressType = chain === "SOL" ? "Solana (Ed25519)" : "EVM (all chains)";
     if (addrData) {
       // Solana addresses ARE the Ed25519 public key, so they are always exposed.

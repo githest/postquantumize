@@ -8,6 +8,7 @@ import Logo from "@/components/Logo";
 import SiteNav from "@/components/SiteNav";
 import DeadlineRail from "@/components/DeadlineRail";
 import { GUIDES } from "@/lib/guides";
+import { EXTRA_CHAINS, extraChain, detectChain, SCAN_CHAIN_COUNT } from "@/lib/scan-chains";
 import LiveGauge from "@/components/LiveGauge";
 import { stageOf, type StageKey } from "@/lib/stages";
 
@@ -391,6 +392,15 @@ const STYLE = `
 import { EVM_NETWORKS } from "@/lib/scan-networks";
 const EVM_COUNT = EVM_NETWORKS.length;
 
+// Does this address fit the chain the user picked? Used to auto-switch to the right chain.
+function validFor(chain: string, a: string): boolean {
+  if (chain === "BTC") return /^(1|3)[1-9A-HJ-NP-Za-km-z]{25,34}$|^bc1[02-9ac-hj-np-z]{11,87}$/.test(a);
+  if (chain === "SOL") return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a) || /\.sol$/i.test(a);
+  const xc = extraChain(chain);
+  if (xc) return xc.re.test(a);
+  return /^0x[0-9a-fA-F]{40}$/.test(a) || /\.eth$/i.test(a);
+}
+
 const SAMPLES: Record<string, {label:string; addr:string}[]> = {
   ETH: [
     { label:"vitalik.eth",   addr:"vitalik.eth" },
@@ -436,6 +446,27 @@ function calcRisk({ chain, addrData, address }: any) {
       { icon:"✅", text:"<strong>No direct quantum threat to this contract.</strong> Contract logic is secured by the Ethereum protocol, not by public-key cryptography." },
     ];
     return { score, riskLevel: "LOW", pubKeyExposed: false, firstExposureDate: null, addressType, findings, humanExplanation };
+  }
+
+  const xc = extraChain(chain);
+  if (xc) {
+    const core = coreScore(chain, addrData, address);
+    const exp = core.pubKeyExposed;
+    const rekeyed = addrData?.exposureReason === "rekeyed";
+    if (addrData?.firstOutTxTimestamp) firstExposureDate = new Date(addrData.firstOutTxTimestamp * 1000);
+    const why = rekeyed ? "" : exp === true ? xc.exposed : exp === false ? (xc.hidden || "") : `We could not confirm whether this ${xc.name} account has signed a transaction, so treat its key as possibly public.`;
+    humanExplanation = [why, addrData?.note].filter(Boolean).join(" ");
+    findings = rekeyed ? [
+      { icon:"ℹ️", text:`<strong>Rekeyed account.</strong> Its own key no longer signs, so exposure depends on the controlling address.` },
+    ] : exp === true ? [
+      { icon:"🚨", text: xc.kind === "address" ? `<strong>The address is the public key.</strong> Visible on-chain from the day the account was created.` : `<strong>Public key on-chain.</strong> Revealed by this account's first ${xc.utxo ? "spend" : "outgoing transaction"}. Cannot be removed.` },
+      { icon:"⚠️", text:`<strong>${xc.sig} is quantum-vulnerable.</strong> Shor's algorithm could derive the private key on a large enough quantum computer.` },
+      { icon:"✅", text:"<strong>No immediate threat.</strong> Machines at the required scale don't exist yet." },
+    ] : [
+      { icon:"✅", text:"<strong>Public key not yet exposed.</strong> No outgoing activity found." },
+      { icon:"⚠️", text:`<strong>${xc.sig} is still the underlying scheme.</strong> The weakness exists, it just hasn't been triggered.` },
+    ];
+    return { score: core.score, riskLevel: core.riskLevel, pubKeyExposed: core.pubKeyExposed, firstExposureDate, addressType: core.addressType, findings, humanExplanation };
   }
 
   if (!isBTC) {
@@ -509,7 +540,7 @@ function calcRisk({ chain, addrData, address }: any) {
 const makeSteps = (chain: string) => [
   { id:"init",   label:"Initializing scanner",          src:"postquantumize.com" },
   { id:"format", label:"Detecting address format",      src:"Local parser" },
-  { id:"fetch",  label:"Fetching transaction history",  src: chain==="BTC" ? "mempool.space" : chain==="SOL" ? "Helius API" : `${EVM_COUNT} EVM chains` },
+  { id:"fetch",  label:"Fetching transaction history",  src: chain==="BTC" ? "mempool.space" : chain==="SOL" ? "Helius API" : extraChain(chain) ? extraChain(chain)!.source : `${EVM_COUNT} EVM chains` },
   { id:"pubkey", label:"Checking public key exposure",  src:"On-chain analysis" },
   { id:"risk",   label:"Running quantum risk model",    src:"ECDSA / Ed25519 model" },
   { id:"score",  label:"Generating vulnerability report", src:"CRQC 2026 estimates" },
@@ -552,7 +583,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
 
   useEffect(() => {
     const c = new URLSearchParams(window.location.search).get("chain")?.toUpperCase();
-    if (c === "BTC" || c === "SOL" || c === "ETH") setChain(c);
+    if (c && (c === "BTC" || c === "SOL" || c === "ETH" || extraChain(c))) setChain(c);
   }, []);
 
   useEffect(() => {
@@ -576,6 +607,10 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
   async function scan() {
     if (!address.trim()) return;
     let addr = address.trim();
+    // If the address clearly belongs to another chain than the one selected, switch to it.
+    let chain = chainSel;
+    const guess = detectChain(addr);
+    if (guess && !validFor(chainSel, addr)) { chain = guess; setChain(guess); }
     const steps = makeSteps(chain);
     setPhase("scanning"); setResult(null); setApiErr("");
     setStepSt(Object.fromEntries(steps.map(s => [s.id,"pending"])));
@@ -630,11 +665,12 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
         setStep("format","done",
           chain==="BTC" ? "Bitcoin address detected" :
           chain==="SOL" ? "Solana address detected" :
+          extraChain(chain) ? `${extraChain(chain)!.name} address detected` :
           "EVM address detected"
         );
       }
 
-      setStep("fetch","active",chain==="BTC" ? "Querying mempool.space API..." : chain==="SOL" ? "Querying Helius API..." : `Checking ${EVM_COUNT} EVM chains...`);
+      setStep("fetch","active",chain==="BTC" ? "Querying mempool.space API..." : chain==="SOL" ? "Querying Helius API..." : extraChain(chain) ? `Querying ${extraChain(chain)!.source}...` : `Checking ${EVM_COUNT} EVM chains...`);
       const res  = await fetch("/api/scan", {
         method: "POST",
         headers: { "Content-Type":"application/json" },
@@ -672,6 +708,8 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
     }
   }
 
+  const chainSel = chain;
+
   function reset() {
     setPhase("idle"); setResult(null); setStepSt({}); setStepDet({});
     setAddress(""); setApiErr(""); setMeter(0);
@@ -702,7 +740,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
         {/* ── HERO: COUNTDOWN + CHECKER ── */}
         <DeadlineRail renderedAt={renderedAt}>
           <h1 className="ck-h">Is your crypto wallet quantum safe?</h1>
-          <p className="ck-sub">Paste an Ethereum, Bitcoin or Solana address. We check whether its public key is already visible on-chain. Free, nothing stored.</p>
+          <p className="ck-sub">Paste a wallet address from any of {SCAN_CHAIN_COUNT} chains: Ethereum and other EVM chains, Bitcoin, Solana, XRP, Dogecoin, Cardano and more. We check whether its public key is already visible on-chain. Free, nothing stored.</p>
           <div className="ck-row">
             <div className="input-row">
             <input
@@ -712,6 +750,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
               placeholder={
                 chain === "BTC" ? "bc1... or 1... or 3..." :
                 chain === "SOL" ? "SOL address or .sol" :
+                extraChain(chain) ? extraChain(chain)!.placeholder :
                 "0x... or ENS"
               }
               spellCheck={false}
@@ -720,9 +759,14 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
               onKeyDown={e => e.key==="Enter" && !isRunning && scan()}
             />
             <select className="chain-sel" value={chain} disabled={isRunning} onChange={e => setChain(e.target.value)}>
-              <option value="ETH">EVM (all chains)</option>
-              <option value="BTC">BTC</option>
-              <option value="SOL">SOL</option>
+              <optgroup label="Popular">
+                <option value="ETH">EVM (all chains)</option>
+                <option value="BTC">BTC</option>
+                <option value="SOL">SOL</option>
+              </optgroup>
+              <optgroup label="More chains">
+                {EXTRA_CHAINS.map(c => <option key={c.key} value={c.key}>{c.ticker === c.key ? c.key : c.ticker}{" · "}{c.name}</option>)}
+              </optgroup>
             </select>
             </div>
             <button className={`check-btn ${isRunning?"run":""}`} onClick={scan} disabled={isRunning || !address.trim()}>
@@ -732,7 +776,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
           <div className="ck-meta">
           <div className="samples">
             <span className="sample-label">Try:</span>
-            {(SAMPLES[chain] || SAMPLES["ETH"]).map(s => (
+            {(SAMPLES[chain] || (extraChain(chain) ? (extraChain(chain)!.sample ? [extraChain(chain)!.sample!] : []) : SAMPLES["ETH"])).map(s => (
               <button key={s.label} className="sample-pill" disabled={isRunning}
                 onClick={() => { reset(); setTimeout(() => setAddress(s.addr), 10); }}>
                 {s.label}
@@ -757,7 +801,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
                 </span>
               </span>
               <span style={{color:"var(--text-dim)",fontSize:"9px"}}>
-                {chain==="BTC"?"mempool.space":chain==="SOL"?"Helius":"Etherscan"} · Keys server-side only
+                {chain==="BTC"?"mempool.space":chain==="SOL"?"Helius":extraChain(chain)?extraChain(chain)!.source:"Etherscan"} · Keys server-side only
               </span>
             </div>
             <div className="scan-steps">
@@ -817,7 +861,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
               </div>
               <div className="dc"><div className="dk">Balance</div><div className="dv">{raw.balance??'N/A'} {raw.balanceTicker}</div></div>
               <div className="dc"><div className="dk">Contract / Program Calls</div><div className="dv">{raw.contractInteractions??'N/A'}</div></div>
-              <div className="dc"><div className="dk">PQC Implemented</div><div className="dv dv-exposed">NO</div></div>
+              <div className="dc"><div className="dk">PQC Implemented</div><div className={`dv ${raw.pqKey ? "" : "dv-exposed"}`}>{raw.pqKey ? "YES, OPT-IN KEY" : "NO"}</div></div>
             </div>
 
             {Array.isArray(raw.networksChecked) && (
@@ -862,14 +906,18 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
                   </div>
                   <div className="exp-row">
                     <span className="exp-ico">💡</span>
-                    <span className="exp-txt"><strong>What to do:</strong> Generate a fresh wallet (new seed phrase), transfer all assets, and never transact from this address again.</span>
+                    <span className="exp-txt"><strong>What to do:</strong> {(() => { const f = fixSteps(raw.chain, raw, raw.address || address)[0]; return f ? `${f.title}. ${f.body}` : "Move funds to a fresh wallet that has never sent a transaction."; })()}</span>
                   </div>
                 </>
               ) : raw.pubKeyExposed === false ? (
                 <>
                   <div className="exp-row">
                     <span className="exp-ico">✅</span>
-                    <span className="exp-txt"><strong>No outgoing transactions detected.</strong> Your public key has <span className="exp-ok">never been broadcast</span> to the blockchain.</span>
+                    <span className="exp-txt">{raw.exposureReason === "rekeyed"
+                      ? <><strong>This account is rekeyed.</strong> Its own key no longer signs, so it <span className="exp-ok">can&apos;t be used against you</span>. Check the controlling address.</>
+                      : raw.pqKey
+                      ? <><strong>Post-quantum keys only.</strong> This account <span className="exp-ok">has no classical keys left</span>.</>
+                      : <><strong>No outgoing transactions detected.</strong> Your public key has <span className="exp-ok">never been broadcast</span> to the blockchain.</>}</span>
                   </div>
                   <div className="exp-row">
                     <span className="exp-ico">🔒</span>
@@ -888,7 +936,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
               <div className="human-title">// What this means in plain language</div>
               <div className="human-body">
                 {result.humanExplanation}
-                <span className="human-src">Source: pq.ethereum.org · CRQC research (March 2026)</span>
+                <span className="human-src">Data: {raw.dataSource} · CRQC research (March 2026)</span>
               </div>
             </div>
 
@@ -1030,7 +1078,7 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
               <li><strong>Solana:</strong> the address is the public key, so every Solana wallet is exposed by design.</li>
               <li><strong>Smart contracts:</strong> have no private key. The wallets that control them do.</li>
             </ul>
-            <p><strong>Vulnerability Index (0 to 100):</strong> EVM and Solana wallets start at 40, plus 35 if the key is exposed, plus 8 for heavy contract use (more than 5 calls) and 5 for long history (more than 50 transactions). Bitcoin starts at 42, plus 28 if exposed. Smart contracts score 20. <strong>70 and up is High, 45 to 69 is Medium, below 45 is Low.</strong></p>
+            <p><strong>Vulnerability Index (0 to 100):</strong> EVM and Solana wallets start at 40, plus 35 if the key is exposed, plus 8 for heavy contract use (more than 5 calls) and 5 for long history (more than 50 transactions). Bitcoin, Dogecoin, Litecoin and Cardano start at 42, plus 28 if exposed. XRP, TRON, Stellar, Algorand, Polkadot and NEAR start at 40, plus 35 if exposed, plus 5 for long history. On Stellar, Algorand, Polkadot and NEAR the address itself is the public key, so standard accounts are always exposed. Rekeyed Algorand accounts score 25, NEAR accounts with only post-quantum keys score 15, and smart contracts score 20. <strong>70 and up is High, 45 to 69 is Medium, below 45 is Low.</strong></p>
             <p>The score measures exposure, not a countdown. No computer today can break these keys. It tells you which wallets would be first in line if one could.</p>
             <p className="method-privacy"><strong>Privacy:</strong> we don&apos;t store the addresses you check. We keep only anonymous counts (chain and risk level) to see how many scans run. Lookups go to public explorers (Etherscan, mempool.space, Helius) and, for names, to ENS or SNS resolvers.</p>
           </div>

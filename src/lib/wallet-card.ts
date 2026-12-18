@@ -1,4 +1,5 @@
 import { scanAddress, EVM_CHAIN_KEYS } from "./scan";
+import { extraChain } from "./scan-chains";
 import { coreScore, shortAddress } from "./wallet-score";
 import { fixSteps } from "./fix-steps";
 import type { WalletCard } from "./share-images";
@@ -16,6 +17,8 @@ const VALID: Record<string, RegExp> = {
 export function validTarget(c: string, a: string): boolean {
   if (c === "BTC") return VALID.BTC.test(a);
   if (c === "SOL") return VALID.SOL.test(a);
+  const xc = extraChain(c);
+  if (xc) return xc.re.test(a);
   return EVM_CHAIN_KEYS.includes(c) && VALID.EVM.test(a);
 }
 
@@ -41,14 +44,14 @@ async function ensNameFor(address: string): Promise<string | null> {
 
 export async function buildWalletCard(c: string, a: string): Promise<WalletCard | null> {
   if (!validTarget(c, a)) return null;
-  const isEVM = c !== "BTC" && c !== "SOL";
+  const isEVM = c !== "BTC" && c !== "SOL" && !extraChain(c);
   const [raw, ensName, qti] = await Promise.all([
     scanAddress(c, a),
     isEVM ? ensNameFor(a) : Promise.resolve(null),
     getLiveQTI().then(l => l.qti.score).catch(() => null),
   ]);
   if (!raw.success) return null;
-  const scorerChain = c === "BTC" || c === "SOL" ? c : "EVM";
+  const scorerChain = c === "BTC" || c === "SOL" || extraChain(c) ? c : "EVM";
   const core = coreScore(scorerChain, raw, a);
   const first = fixSteps(raw.chain, raw, a)[0];
   return {
@@ -57,6 +60,8 @@ export async function buildWalletCard(c: string, a: string): Promise<WalletCard 
     ensName, exposedOn: raw.exposedOn?.length ?? 0, networksChecked: raw.networksChecked?.length ?? 0, qti,
     keyNote: raw.exposureReason === "p2pk" && raw.firstOutTxTimestamp
       ? `Key public since ${new Date(raw.firstOutTxTimestamp * 1000).getUTCFullYear()} (early mining reward)`
-      : raw.exposureReason === "taproot" ? "Key in the address itself (Taproot)" : null,
+      : raw.exposureReason === "taproot" ? "Key in the address itself (Taproot)"
+      : raw.exposureReason === "address" ? "The address is the public key"
+      : raw.exposureReason === "rekeyed" ? "Controlled by another key (rekeyed)" : null,
   };
 }

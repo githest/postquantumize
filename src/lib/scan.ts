@@ -2,6 +2,7 @@
 // No wallet address is ever stored.
 
 import { EVM_NETWORKS, type EVMNetwork } from "./scan-networks";
+import { extraChain, EXTRA_CHAINS } from "./scan-chains";
 
 const ETHERSCAN_KEY = process.env.ETHERSCAN_KEY || "";
 const HELIUS_KEY    = process.env.HELIUS_KEY    || "";
@@ -20,7 +21,9 @@ export interface ScanResult {
   networksChecked?: { name: string; outgoing: number }[];
   networksFailed?: string[];
   exposedOn?: string[];
-  exposureReason?: "spent" | "taproot" | "p2pk" | null;
+  exposureReason?: "spent" | "taproot" | "p2pk" | "address" | "rekeyed" | null;
+  note?: string | null;          // extra chain-specific line for the result
+  pqKey?: boolean;               // account already has a post-quantum key (NEAR)
 }
 
 async function fetchEVM(address: string, chainKey: string): Promise<ScanResult> {
@@ -321,9 +324,206 @@ async function fetchEVMAll(address: string): Promise<ScanResult> {
 export async function scanAddress(chain: string, address: string): Promise<ScanResult> {
   if (chain === "BTC") return fetchBTC(address);
   if (chain === "SOL") return fetchSOL(address);
+  if (extraChain(chain)) return fetchExtra(chain, address.trim());
   // Any EVM choice (and old share links like c=BASE) scans every EVM network at once.
   return fetchEVMAll(address);
 }
 
 // Accepted in share links: "EVM" plus older per-chain keys.
 export const EVM_CHAIN_KEYS = ["EVM", "L2", ...EVM_NETWORKS.map(n => n.key)];
+
+
+// ── Extra chains ─────────────────────────────────────────────────────────────
+// All lookups use free public endpoints, no API keys. Each has a short timeout so one
+// slow provider cannot hang the scan.
+
+async function getJSONx(url: string, init?: RequestInit, ms = 6000): Promise<any> {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, { ...init, signal: ctl.signal, cache: "no-store", headers: { "Accept": "application/json", ...(init?.headers || {}) } });
+    if (!r.ok) { const e: any = new Error(`HTTP ${r.status}`); e.status = r.status; throw e; }
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+const postJSON = (url: string, body: unknown, ms?: number) =>
+  getJSONx(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, ms);
+
+function base(chain: string, address: string, source: string): ScanResult {
+  const c = extraChain(chain)!;
+  return {
+    success: true, chain, chainName: c.name, dataSource: source, address,
+    txCount: null, txCountCapped: false, outgoingCount: null, balance: null, balanceTicker: c.ticker,
+    contractInteractions: null, firstOutTxTimestamp: null, firstOutTxHash: null,
+    pubKeyExposed: null, isContract: false, exposureReason: null, note: null,
+  };
+}
+
+const fmt = (n: number, d: number) => n.toFixed(d).replace(/\.?0+$/, "") || "0";
+
+async function fetchXRP(address: string): Promise<ScanResult> {
+  const servers = ["https://xrplcluster.com/", "https://s1.ripple.com:51234/", "https://s2.ripple.com:51234/"];
+  for (const url of servers) {
+    try {
+      const info = await postJSON(url, { method: "account_info", params: [{ account: address, ledger_index: "validated" }] });
+      const r = base("XRP", address, "XRP Ledger public servers");
+      if (info?.result?.error === "actNotFound") {
+        return { ...r, balance: "0", txCount: 0, outgoingCount: 0, pubKeyExposed: false, note: "This account has not been activated on the ledger yet." };
+      }
+      const acct = info?.result?.account_data;
+      if (!acct) throw new Error("bad response");
+      const txs = await postJSON(url, { method: "account_tx", params: [{ account: address, ledger_index_min: -1, ledger_index_max: -1, limit: 200, forward: true }] });
+      const list: any[] = txs?.result?.transactions || [];
+      const sent = list.map(t => t.tx || t.tx_json).filter(t => t && t.Account === address);
+      const first = sent[0];
+      const capped = list.length >= 200 && !!txs?.result?.marker;
+      // An account can only be created by receiving XRP, and Sequence moves up with every
+      // transaction it sends, so a high sequence with no sent tx in the first 200 means "sent later".
+      const exposed = sent.length > 0 ? true : capped ? null : false;
+      const master = (Number(acct.Flags) & 0x00100000) !== 0;
+      return {
+        ...r, balance: fmt(Number(acct.Balance) / 1e6, 6), txCount: list.length, txCountCapped: capped,
+        outgoingCount: sent.length, pubKeyExposed: exposed, exposureReason: exposed ? "spent" : null,
+        firstOutTxTimestamp: first?.date ? first.date + 946684800 : null, firstOutTxHash: first?.hash || null,
+        note: acct.RegularKey ? `This account has a regular key set${master ? " and its master key disabled" : ""}, so a separate key signs for it.` : null,
+      };
+    } catch { /* try the next server */ }
+  }
+  throw new Error("Could not reach the XRP Ledger. Please try again.");
+}
+
+async function fetchUTXOAlt(chain: "DOGE" | "LTC", address: string): Promise<ScanResult> {
+  const r = base(chain, address, "");
+  const bc = chain === "DOGE" ? "doge" : "ltc";
+  try {
+    const d = await getJSONx(`https://api.blockcypher.com/v1/${bc}/main/addrs/${address}/balance`);
+    const spent = Number(d.total_sent) > 0;
+    return { ...r, dataSource: "BlockCypher", balance: fmt(Number(d.final_balance) / 1e8, 8), txCount: Number(d.n_tx) || 0,
+      outgoingCount: spent ? null : 0, pubKeyExposed: spent, exposureReason: spent ? "spent" : null };
+  } catch { /* fall back to Blockchair */ }
+  const name = chain === "DOGE" ? "dogecoin" : "litecoin";
+  const j = await getJSONx(`https://api.blockchair.com/${name}/dashboards/address/${address}`);
+  const a = j?.data?.[address]?.address;
+  if (!a) throw new Error(`Could not reach a ${chain === "DOGE" ? "Dogecoin" : "Litecoin"} data source. Please try again.`);
+  const spent = Number(a.spent) > 0 || Number(a.spent_output_count) > 0;
+  return { ...r, dataSource: "Blockchair", balance: fmt(Number(a.balance) / 1e8, 8), txCount: Number(a.transaction_count) || 0,
+    outgoingCount: Number(a.spent_output_count) || 0, pubKeyExposed: spent, exposureReason: spent ? "spent" : null };
+}
+
+async function fetchTRX(address: string): Promise<ScanResult> {
+  const r = base("TRX", address, "TronGrid");
+  const [acct, out] = await Promise.all([
+    getJSONx(`https://api.trongrid.io/v1/accounts/${address}`),
+    getJSONx(`https://api.trongrid.io/v1/accounts/${address}/transactions?only_from=true&limit=1&order_by=block_timestamp,asc`),
+  ]);
+  const a = acct?.data?.[0];
+  const first = out?.data?.[0];
+  const exposed = !!first;
+  return {
+    ...r, balance: a ? fmt(Number(a.balance || 0) / 1e6, 6) : "0", pubKeyExposed: exposed, exposureReason: exposed ? "spent" : null,
+    outgoingCount: exposed ? null : 0,
+    firstOutTxTimestamp: first?.raw_data?.timestamp ? Math.floor(first.raw_data.timestamp / 1000) : null, firstOutTxHash: first?.txID || null,
+    note: a ? null : "This account has not been activated on TRON yet.",
+  };
+}
+
+async function fetchADA(address: string): Promise<ScanResult> {
+  const r = base("ADA", address, "Koios");
+  const K = "https://api.koios.rest/api/v1";
+  const [info, txs] = await Promise.all([
+    postJSON(`${K}/address_info`, { _addresses: [address] }),
+    postJSON(`${K}/address_txs`, { _addresses: [address] }),
+  ]);
+  const i = Array.isArray(info) ? info[0] : null;
+  const all: any[] = Array.isArray(txs) ? txs : [];
+  // Oldest first: the first spend is what exposes the key.
+  const hashes = [...all].sort((a, b) => (a.block_time || 0) - (b.block_time || 0)).slice(0, 50).map(t => t.tx_hash);
+  let firstSpend: any = null;
+  if (hashes.length) {
+    const details: any[] = await postJSON(`${K}/tx_info`, { _tx_hashes: hashes, _inputs: true }, 9000).catch(() => []);
+    firstSpend = (Array.isArray(details) ? details : [])
+      .sort((a, b) => (a.tx_timestamp || 0) - (b.tx_timestamp || 0))
+      .find(t => (t.inputs || []).some((x: any) => x?.payment_addr?.bech32 === address)) || null;
+  }
+  const checkedAll = all.length <= 50;
+  const exposed = firstSpend ? true : checkedAll ? false : null;
+  return {
+    ...r, balance: i ? fmt(Number(i.balance || 0) / 1e6, 6) : "0", txCount: all.length,
+    pubKeyExposed: exposed, exposureReason: exposed ? "spent" : null, outgoingCount: firstSpend ? null : 0,
+    firstOutTxTimestamp: firstSpend?.tx_timestamp || null, firstOutTxHash: firstSpend?.tx_hash || null,
+    note: i?.stake_address ? "If this address is delegated, its staking key is usually public, but a staking key cannot move your ADA." : null,
+  };
+}
+
+async function fetchXLM(address: string): Promise<ScanResult> {
+  const r = base("XLM", address, "Stellar Horizon");
+  let balance: string | null = null; let note: string | null = null;
+  try {
+    const a = await getJSONx(`https://horizon.stellar.org/accounts/${address}`);
+    const native = (a.balances || []).find((b: any) => b.asset_type === "native");
+    balance = native ? fmt(Number(native.balance), 7) : "0";
+    const others = (a.signers || []).filter((x: any) => x.key !== address && x.weight > 0).length;
+    if (others) note = `This account also has ${others} other signer${others > 1 ? "s" : ""}, which use classical keys too.`;
+  } catch (e: any) {
+    if (e?.status === 404) { balance = "0"; note = "This account has not been funded yet, but its key is already public as the address."; }
+  }
+  return { ...r, balance, pubKeyExposed: true, exposureReason: "address", note };
+}
+
+async function fetchALGO(address: string): Promise<ScanResult> {
+  const r = base("ALGO", address, "AlgoNode");
+  const a = await getJSONx(`https://mainnet-api.algonode.cloud/v2/accounts/${address}?exclude=all`);
+  const auth: string | undefined = a?.["auth-addr"];
+  if (auth) {
+    // Rekeyed: this address's own key can no longer sign. The controlling key is elsewhere.
+    return { ...r, balance: fmt(Number(a.amount || 0) / 1e6, 6), pubKeyExposed: false, exposureReason: "rekeyed",
+      note: `This account is rekeyed: it is controlled by ${auth.slice(0, 6)}…${auth.slice(-4)}, not by its own key. Scan that address to see how it is protected.` };
+  }
+  return { ...r, balance: fmt(Number(a?.amount || 0) / 1e6, 6), pubKeyExposed: true, exposureReason: "address" };
+}
+
+async function fetchNEAR(address: string): Promise<ScanResult> {
+  const r = base("NEAR", address, "NEAR RPC");
+  const rpcs = ["https://rpc.mainnet.fastnear.com", "https://free.rpc.fastnear.com", "https://rpc.mainnet.near.org"];
+  const q = (url: string, params: any) => postJSON(url, { jsonrpc: "2.0", id: "pq", method: "query", params: { finality: "final", ...params } });
+  for (const url of rpcs) {
+    try {
+      const [acct, keys] = await Promise.all([
+        q(url, { request_type: "view_account", account_id: address }),
+        q(url, { request_type: "view_access_key_list", account_id: address }),
+      ]);
+      if (acct?.error && !/UNKNOWN_ACCOUNT|does not exist/i.test(JSON.stringify(acct.error))) throw new Error("rpc error");
+      const list: any[] = keys?.result?.keys || [];
+      const classical = list.filter(k => /^(ed25519|secp256k1):/.test(k.public_key));
+      const pq = list.length - classical.length;
+      const implicit = /^[0-9a-f]{64}$/.test(address);
+      const exposed = implicit || classical.length > 0 || list.length === 0;
+      return {
+        ...r, balance: acct?.result?.amount ? fmt(Number(BigInt(acct.result.amount) / BigInt("1000000000000000000")) / 1e6, 6) : "0",
+        pubKeyExposed: exposed, exposureReason: exposed ? "address" : null, pqKey: pq > 0,
+        note: pq > 0
+          ? (classical.length ? `This account already has ${pq} post-quantum key${pq > 1 ? "s" : ""}, but ${classical.length} classical key${classical.length > 1 ? "s are" : " is"} still active.` : "Every key on this account is post-quantum.")
+          : acct?.error ? "This account does not exist on-chain yet." : null,
+      };
+    } catch { /* next endpoint */ }
+  }
+  throw new Error("Could not reach NEAR. Please try again.");
+}
+
+async function fetchExtra(chain: string, address: string): Promise<ScanResult> {
+  const c = extraChain(chain)!;
+  if (!c.re.test(address)) throw new Error(`That doesn't look like a ${c.name} address.`);
+  switch (chain) {
+    case "XRP": return fetchXRP(address);
+    case "DOGE": case "LTC": return fetchUTXOAlt(chain, address);
+    case "TRX": return fetchTRX(address);
+    case "ADA": return fetchADA(address);
+    case "XLM": return fetchXLM(address);
+    case "ALGO": return fetchALGO(address);
+    case "NEAR": return fetchNEAR(address);
+    case "DOT": return { ...base("DOT", address, "Address format"), pubKeyExposed: true, exposureReason: "address" };
+  }
+  throw new Error(`Unknown chain: ${chain}`);
+}
+
+export const EXTRA_KEYS = EXTRA_CHAINS.map(c => c.key as string);

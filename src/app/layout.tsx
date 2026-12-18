@@ -4,11 +4,11 @@ import QuickCheck from "@/components/QuickCheck";
 
 export const metadata: Metadata = {
   title: "postquantumize.com | Quantum Vulnerability Checker",
-  description: "Free check: is your crypto wallet quantum safe? See if your public key is exposed on Bitcoin, Solana or 26 EVM chains. No wallet connect.",
+  description: "Free check: is your crypto wallet quantum safe? Check 37 chains, from Bitcoin, Ethereum and Solana to XRP, Dogecoin and Cardano, for an exposed public key. No wallet connect.",
   metadataBase: new URL("https://postquantumize.com"),
   openGraph: {
     title: "postquantumize.com | Is Your Wallet Quantum Safe?",
-    description: "Free check: is your crypto wallet quantum safe? See if your public key is exposed on Bitcoin, Solana or 26 EVM chains. No wallet connect.",
+    description: "Free check: is your crypto wallet quantum safe? Check 37 chains, from Bitcoin, Ethereum and Solana to XRP, Dogecoin and Cardano, for an exposed public key. No wallet connect.",
     siteName: "postquantumize.com",
     locale: "en_US",
     type: "website",
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "postquantumize.com | Is Your Wallet Quantum Safe?",
-    description: "Free check: is your crypto wallet quantum safe? See if your public key is exposed on Bitcoin, Solana or 26 EVM chains. No wallet connect.",
+    description: "Free check: is your crypto wallet quantum safe? Check 37 chains, from Bitcoin, Ethereum and Solana to XRP, Dogecoin and Cardano, for an exposed public key. No wallet connect.",
     creator: "@postquantumize",
     site: "@postquantumize",
   },
