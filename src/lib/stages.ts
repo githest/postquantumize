@@ -1,7 +1,7 @@
 // Stage-by-stage view of the main chains: how far each part of the protocol has moved
 // toward post-quantum signatures. Researched against primary sources; update together
 // with the tracker and bump STAGES_VERIFIED.
-export const STAGES_VERIFIED = "Dec 17, 2026";
+export const STAGES_VERIFIED = "Dec 18, 2026";
 
 export const STAGES = [
   { key: "none",    label: "No public plan", short: "None",    color: "#a49d8e" },
@@ -41,12 +41,12 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "research", note: "A quantum-recovery hard fork (prove seed ownership with a STARK, freeze the rest) has been sketched, not specified.", url: EF },
   }},
   { name: "Solana", slug: "solana", cells: {
-    accounts:  { stage: "devnet", note: "Post-quantum signatures in a test cluster since Oct 2026; recovery-key program targeted for mainnet by Mar 31, 2027. An app-level Winternitz vault exists today.", url: "https://solana.com/news/solana-is-going-post-quantum" },
-    consensus: { stage: "research", note: "Quantumglow, a hash-based consensus upgrade from Anza, targeted for end of 2027.", url: "https://solana.com/news/solana-is-going-post-quantum" },
+    accounts:  { stage: "devnet", note: "Post-quantum signatures have run in a test cluster since Oct 2026. Mainnet is targeted for February 2027, starting with ML-DSA-44, moved up from Mar 31. A public testnet is planned for December but not confirmed open. An app-level Winternitz vault exists today.", url: "https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus" },
+    consensus: { stage: "spec", note: "Draft SIMD-0772 would add ML-DSA-44 validator signatures so finalized blocks cannot be reversed, targeted for February 2027. It sits beside today's votes and does not replace them. Full replacement (Quantumglow) is expected by end of 2027.", url: "https://solanacompass.com/news/solana-pulls-post-quantum-transaction-signing-forward-to-february-2027-and-adds-consensus-safety-to-the-upgrade" },
     retire:    { stage: "research", note: "Plan is to pre-register post-quantum recovery keys first; no date to retire Ed25519.", url: "https://solana.com/news/solana-is-going-post-quantum" },
   }},
   { name: "BNB Chain", slug: "bnb-chain", cells: {
-    accounts:  { stage: "devnet", note: "A wallet demo published on Dec 11, 2026 signs with post-quantum keys from a smart account. Draft BEP-736 adds the signature checks it needs, with testnet expected around January 2027. No mainnet date.", url: "https://en.cryptonomist.ch/2026/12/14/bnb-chain-post-quantum-upgrade/" },
+    accounts:  { stage: "devnet", note: "The Hooke hard fork, scheduled for the Chapel testnet on Dec 21, 2026, adds ML-DSA-65 and SLH-DSA signature checks for smart accounts. Mainnet is reported for mid to late January 2027, with no exact date announced. Regular accounts keep using ECDSA.", url: "https://www.cryptotimes.io/2026/12/17/bnb-chain-brings-post-quantum-signatures-to-testnet-on-dec-21-ahead-of-its-own-timeline/" },
     consensus: { stage: "devnet", note: "Same test replaced BLS vote signatures with pqSTARK aggregation; about 40% lower throughput.", url: "https://www.bnbchain.org/en/blog/bsc-post-quantum-cryptography-migration-report" },
     retire:    { stage: "research", note: "The BEP-713 roadmap lists a later proposal to wind down old signatures. Not started.", url: "https://pqtracker.xyz/chains/bnb-chain/" },
   }},
@@ -56,9 +56,9 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "research", note: "A deprecation timeline for classical-only signatures is planned, but has no date yet.", url: "https://www.base.org/blog/post-quantum-roadmap" },
   }},
   { name: "Arbitrum", slug: "arbitrum", cells: {
-    accounts:  { stage: "research", note: "Offchain Labs formed a post-quantum working group on Dec 4, 2026 and says every account will eventually need an upgrade step. A roadmap aligned with Ethereum's is to follow; no dates.", url: "https://www.offchain.io/blog/news/Post-Quantum-Cryptography" },
+    accounts:  { stage: "research", note: "Offchain Labs published a roadmap on Dec 17, 2026. Users would register a post-quantum key and keep their address, starting with the upgrade that brings Ethereum's Hegotá changes, aimed at the first half of 2027. leanSPHINCS is the preferred scheme. Needs Arbitrum DAO approval.", url: "https://www.theblock.co/news/ecosystems/2026-12-17-arbitrum-developer-targets-2027-for-post-quantum-upgrades-that-would-let-users-keep-their-wallet-addresses-455922" },
     consensus: { stage: "l1", note: "Settles on Ethereum." },
-    retire:    { stage: "research", note: "Offchain Labs plans an orderly migration, plus a contingency plan for a sudden break. No dates.", url: "https://www.offchain.io/blog/news/Post-Quantum-Cryptography" },
+    retire:    { stage: "research", note: "Key registration would stay open until each chain's governance switches off ECDSA, which Offchain Labs says could come after 2027, or sooner if a practical attack appears. A recovery option for some seed-phrase wallets is in the works.", url: "https://www.theblock.co/news/ecosystems/2026-12-17-arbitrum-developer-targets-2027-for-post-quantum-upgrades-that-would-let-users-keep-their-wallet-addresses-455922" },
   }},
   { name: "Sui", slug: "sui", cells: {
     accounts:  { stage: "optin", note: "Opt-in ML-DSA-65 accounts live on mainnet since Dec 9, 2026. Existing accounts can switch keys and keep their address, but are only protected once the old key is removed. Public release in the Slush wallet is planned for January 2027.", url: "https://www.sui.io/blog/post-quantum-signatures-mainnet" },
@@ -67,7 +67,7 @@ const RAW_STAGES: ChainStages[] = [
   }},
   { name: "Aptos", slug: "aptos", cells: {
     accounts:  { stage: "testnet", note: "AIP-137 (SLH-DSA accounts) live on public testnet since Dec 10, 2026. Mainnet is targeted by the end of 2026 and still needs a governance vote.", url: "https://bsc.news/news/aptos-apt-post-quantum-accounts-mainnet" },
-    consensus: { stage: "research", note: "A consensus upgrade is planned for early Q1 2027, subject to a governance vote.", url: "https://www.tokenpost.com/news/technology/73418" },
+    consensus: { stage: "research", note: "Aptos Labs proposed three stages on Dec 17, 2026: Falcon signatures starting in early 2027, then SLH-DSA checkpoints, then consensus without signatures. Not final, and subject to a governance vote.", url: "https://cryptobriefing.com/aptos-labs-post-quantum-consensus-plan/" },
     retire:    { stage: "none", note: "Ed25519 stays the default; no retirement plan." },
   }},
   { name: "Algorand", slug: "algorand", cells: {
@@ -106,7 +106,7 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "research", note: "The draft roadmap runs to December 2029. What happens to funds that never migrate would be decided by an on-chain governance vote.", url: "https://committees.docs.intersectmbo.org/intersect-technical-steering-committee/meeting-minutes/2026-tsc-meeting-minutes/meeting-minutes-december-09-2026" },
   }},
   { name: "Avalanche", slug: "avalanche", cells: {
-    accounts:  { stage: "research", note: "Ava Labs published a working proof of concept on Dec 7, 2026 and plans opt-in post-quantum signing on the P-Chain and X-Chain; no dates.", url: "https://www.avalanche.com/about/blog/avalanche-publishes-working-proof-of-concept-post-quantum-signature-verification" },
+    accounts:  { stage: "devnet", note: "Quill, which adds an ML-DSA check to multisig wallets such as Safe, runs on a dedicated test network since Dec 17, 2026. It still needs an external audit and a validator vote to reach the C-Chain. Regular accounts are not covered, and there is no mainnet date.", url: "https://www.avalanche.com/about/blog/introducing-quill-quantum-resistance-on-avalanche" },
     consensus: { stage: "research", note: "Ava Labs says the aggregated BLS signatures used for cross-chain messages will be upgraded or replaced; no dates.", url: "https://www.avalanche.com/about/blog/avalanche-publishes-working-proof-of-concept-post-quantum-signature-verification" },
     retire:    { stage: "research", note: "Ava Labs is weighing a \"cryptographic recovery mode\" proposal.", url: "https://cryptobriefing.com/?p=391243" },
   }},
@@ -141,7 +141,7 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "none", note: "No published plan found." },
   }},
   { name: "TON", slug: "ton", cells: {
-    accounts:  { stage: "research", note: "TON Core said on Dec 5, 2026 that popular wallets would let users register post-quantum backup keys on mainnet within two weeks. Everyday transactions would still use Ed25519.", url: "https://forklog.com/en/ton-to-introduce-post-quantum-keys-for-wallets-as-backup/" },
+    accounts:  { stage: "research", note: "Since Dec 16, 2026, Gram Wallet and My Wallet can register post-quantum backup keys on mainnet. This records a fingerprint for a future recovery system and does not protect funds yet. Everyday transactions still use Ed25519.", url: "https://thedefiant.io/news/security/ton-wallets-add-optional-post-quantum-backup-keys" },
     consensus: { stage: "none", note: "No published plan found." },
     retire:    { stage: "research", note: "In an emergency, TON Core describes a halt and hard fork that lets wallets with registered post-quantum keys move their funds.", url: "https://www.tokenpost.com/news/technology/69496" },
   }},
