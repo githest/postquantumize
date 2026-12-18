@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
-import { fetchBTC, scanAddress, type ScanResult } from "./scan";
+import { btcBalanceBI, fetchBTC, scanAddress, type ScanResult } from "./scan";
 import { WHALES, type Whale } from "./whales";
 
 // Runs every Whale watch wallet through the same scanner visitors use, adds prices and
@@ -130,7 +130,17 @@ async function scanETH(w: Whale): Promise<ScanResult> {
 
 async function scan(w: Whale): Promise<ScanResult | null> {
   try {
-    if (w.chain === "BTC") return await fetchBTC(w.address);
+    if (w.chain === "BTC") {
+      const r = await fetchBTC(w.address);
+      // Its exposure is history, so if the early-coin lookup was busy, take the balance
+      // (P2PK coins included) from blockchain.info's light endpoint instead.
+      if (w.knownP2PK && r.exposureReason !== "p2pk") {
+        const b = await btcBalanceBI(w.address);
+        if (!b) return { ...r, exposureReason: null };
+        return { ...r, balance: (b.sats / 1e8).toFixed(8), txCount: b.txCount, pubKeyExposed: true, exposureReason: "p2pk", firstOutTxTimestamp: w.minedAt ?? null, dataSource: "blockchain.info" };
+      }
+      return r;
+    }
     if (w.chain === "ETH") return await scanETH(w);
     return await scanAddress(w.chain, w.address);
   } catch (e: any) { console.error(`[whales] ${w.id}:`, e?.message); return null; }
@@ -252,7 +262,7 @@ const cached = unstable_cache(async () => {
   if (b.totals.checked < Math.ceil(b.rows.length / 2)) throw new Error("too few wallets checked");
   if (!b.totals.usd || !b.prices.BTC || !b.prices.ETH) throw new Error("no prices this round");
   return b;
-}, ["whale-board-v3"], { revalidate: 21600, tags: ["whale-board"] });
+}, ["whale-board-v4"], { revalidate: 21600, tags: ["whale-board"] });
 
 export async function getWhaleBoard(): Promise<WhaleBoard> {
   return cached().catch(() => computeWhaleBoard());

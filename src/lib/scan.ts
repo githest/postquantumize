@@ -166,8 +166,22 @@ const GENESIS_RESULT: ScanResult = {
   pubKeyExposed: true, isContract: false, exposureReason: "p2pk",
 };
 
+export // blockchain.info's lightweight balance endpoint. It answers for very busy addresses and
+// counts early pay-to-public-key coins under their 1... address.
+export async function btcBalanceBI(address: string): Promise<{ sats: number; txCount: number } | null> {
+  try {
+    const d = await getJSON(`https://blockchain.info/balance?active=${address}`, 6000);
+    const a = d?.[address];
+    if (!a || typeof a.final_balance !== "number") return null;
+    return { sats: a.final_balance, txCount: Number(a.n_tx) || 0 };
+  } catch { return null; }
+}
+
 export async function fetchBTC(address: string): Promise<ScanResult> {
-  if (address === GENESIS) return GENESIS_RESULT;
+  if (address === GENESIS) {
+    const b = await btcBalanceBI(GENESIS);
+    return b ? { ...GENESIS_RESULT, balance: (b.sats / 1e8).toFixed(8), txCount: b.txCount, dataSource: "Genesis block (block 0) + blockchain.info" } : GENESIS_RESULT;
+  }
   // P2PK only exists for legacy 1... addresses.
   const [res, p2pk] = await Promise.all([
     fetch(`https://mempool.space/api/address/${address}`),

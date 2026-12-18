@@ -15,7 +15,8 @@ export interface Whale {
   blurb: string;                 // one line on who this is
   source: { label: string; url: string };
   migrated?: { on: string; note: string; url: string };  // moved its coins to fresh addresses
-  knownP2PK?: boolean;           // mined straight to a public key; if that check fails, the row waits
+  knownP2PK?: boolean;           // mined straight to a public key (a fixed historical fact)
+  minedAt?: number;              // unix time of the block that paid it to its public key
 }
 
 export const WHALE_GROUPS: { key: WhaleGroup; label: string }[] = [
@@ -97,7 +98,7 @@ export const WHALES: Whale[] = [
   },
   {
     id: "satoshi-block-9", name: "Satoshi, block 9", group: "satoshi", chain: "BTC",
-    address: "12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S", knownP2PK: true,
+    address: "12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S", knownP2PK: true, minedAt: 1231473279,
     blurb: "Mined by Satoshi. Sent the first ever Bitcoin payment, to Hal Finney, in 2009.",
     source: { label: "mempool.space", url: "https://mempool.space/address/12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S" },
   },
