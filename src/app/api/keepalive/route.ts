@@ -2,12 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { saveSnapshot } from "@/lib/qti-history";
 import { getLiveQTI } from "@/lib/qti-live";
+import { getWhaleBoard, saveWhaleSnapshot } from "@/lib/whale-board";
 
 // Called once a day by Vercel Cron (see vercel.json).
 // 1. Supabase's free plan pauses a project after about a week without database
 //    activity, which silently breaks scan logging. One tiny read a day keeps it awake.
 // 2. Saves today's Quantum Threat Index score for the history chart.
+// 3. Saves today's Whale watch balances, so the page can show changes since yesterday.
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function GET(req: NextRequest) {
   // When CRON_SECRET is set in Vercel, only Vercel Cron (which sends it) may call this.
@@ -32,5 +35,15 @@ export async function GET(req: NextRequest) {
   const { qti, news7, top } = await getLiveQTI();
   const historyError = await saveSnapshot(qti, news7, top);
 
-  return NextResponse.json({ ok: true, scans: count, qti: qti.score, qtiSaved: !historyError, qtiError: historyError ?? undefined, at: new Date().toISOString() });
+  // Whale watch snapshot. Needs the whale_snapshots table; a missing table only skips this step.
+  let whaleError: string | null = null;
+  try {
+    const board = await Promise.race([
+      getWhaleBoard(),
+      new Promise<never>((_, rej) => setTimeout(() => rej(new Error("whale board timed out")), 40000)),
+    ]);
+    whaleError = await saveWhaleSnapshot(board);
+  } catch (e: any) { whaleError = e?.message || "whale snapshot failed"; }
+
+  return NextResponse.json({ ok: true, scans: count, qti: qti.score, qtiSaved: !historyError, qtiError: historyError ?? undefined, whalesSaved: !whaleError, whaleError: whaleError ?? undefined, at: new Date().toISOString() });
 }
