@@ -15,7 +15,7 @@ export interface ChainProfile {
   steps?: string[];             // overrides the family holder steps
   signsWith: string;            // default account signatures today
   family: Family;
-  scan: "BTC" | "ETH" | "SOL" | null; // scanner support
+  scan: string | null; // scanner support: "ETH", "BTC", "SOL" or a key from scan-chains.ts
   extra?: string;               // one chain-specific sentence
 }
 
@@ -26,8 +26,8 @@ export const CHAIN_PROFILES: ChainProfile[] = [
     extra: "Ethereum L2s such as Base, Arbitrum and Optimism use the same keys, so one outgoing transaction on any EVM chain exposes the key on all of them. The Hegotá upgrade is designed to let you switch your existing account to a post-quantum key without moving funds, so the Foundation advises waiting for it rather than rushing into today's quantum-safe wallet setups. Official tracker: pq.ethereum.org." },
   { slug: "solana", name: "Solana", tracker: "Solana", signsWith: "Ed25519", family: "ed25519-addr", scan: "SOL" },
   { slug: "bnb-chain", name: "BNB Chain", tracker: "BNB Chain", signsWith: "ECDSA on the secp256k1 curve, like Ethereum", family: "evm", scan: "ETH" },
-  { slug: "algorand", name: "Algorand", tracker: "Algorand", signsWith: "Ed25519 by default, with Falcon post-quantum accounts available", family: "ed25519-addr", scan: null },
-  { slug: "near", name: "NEAR", tracker: "NEAR", signsWith: "Ed25519 by default, with ML-DSA post-quantum keys available", family: "ed25519-addr", scan: null,
+  { slug: "algorand", name: "Algorand", tracker: "Algorand", signsWith: "Ed25519 by default, with Falcon post-quantum accounts available", family: "ed25519-addr", scan: "ALGO" },
+  { slug: "near", name: "NEAR", tracker: "NEAR", signsWith: "Ed25519 by default, with ML-DSA post-quantum keys available", family: "ed25519-addr", scan: "NEAR",
     extra: "NEAR access keys are stored in account state, so an account's current public keys are readable on-chain." },
   { slug: "sui", name: "Sui", tracker: "Sui", signsWith: "Ed25519, secp256k1 or secp256r1, with ML-DSA-65 post-quantum keys available", family: "hashed-ed25519", scan: null,
     steps: [
@@ -36,7 +36,7 @@ export const CHAIN_PROFILES: ChainProfile[] = [
       "Until then, an account that has never signed still has a hidden key, so keep long-term holdings in one.",
     ] },
   { slug: "aptos", name: "Aptos", tracker: "Aptos", signsWith: "Ed25519 by default", family: "hashed-ed25519", scan: null },
-  { slug: "stellar", name: "Stellar", tracker: "Stellar", signsWith: "Ed25519", family: "ed25519-addr", scan: null },
+  { slug: "stellar", name: "Stellar", tracker: "Stellar", signsWith: "Ed25519", family: "ed25519-addr", scan: "XLM" },
   { slug: "zcash", name: "Zcash", tracker: "Zcash", signsWith: "Bitcoin-style ECDSA for transparent addresses, and elliptic-curve signatures in the shielded pools", family: "btc", scan: null,
     steps: [
       "Wait until your wallet supports Bonsai addresses before moving funds. Support is still early, and nothing forces you to move now.",
@@ -52,17 +52,17 @@ export const CHAIN_PROFILES: ChainProfile[] = [
   { slug: "cellframe", name: "Cellframe", tracker: "Cellframe", signsWith: "several post-quantum schemes, including Dilithium", family: "pq-native", scan: null },
   { slug: "neptune-cash", name: "Neptune Cash", tracker: "Neptune Cash", signsWith: "hash-based zk-STARK proofs", family: "pq-native", scan: null },
   // ── Stage-table chains (not on the PQ Map) ──
-  { slug: "xrp-ledger", name: "XRP Ledger", signsWith: "ECDSA on the secp256k1 curve or Ed25519", family: "hashed", scan: null,
+  { slug: "xrp-ledger", name: "XRP Ledger", signsWith: "ECDSA on the secp256k1 curve or Ed25519", family: "hashed", scan: "XRP",
     own: { group: "roadmap", scheme: "ML-DSA-44 (hybrid, on devnet)", status: "Devnet · target 2028",
       note: "Ripple runs ML-DSA-44 post-quantum signatures on the AlphaNet developer network and has drafted a \"Quantum\" amendment, which still needs 80% validator support to activate. Validator testing is under way with Project Eleven, and Ripple targets full post-quantum readiness by 2028. An emergency plan would stop accepting classical signatures if a quantum break arrived first.",
       url: "https://ripple.com/insights/post-quantum-readiness-on-the-xrp-ledger/" },
     extra: "XRP Ledger accounts can also set a separate regular key, but it uses the same curves, so it doesn't change the quantum picture." },
-  { slug: "tron", name: "TRON", signsWith: "ECDSA on the secp256k1 curve, like Ethereum", family: "hashed", scan: null,
+  { slug: "tron", name: "TRON", signsWith: "ECDSA on the secp256k1 curve, like Ethereum", family: "hashed", scan: "TRX",
     own: { group: "roadmap", scheme: "Falcon-512 (testnet)", status: "Public testnet · target Q1 2027",
       note: "TRON runs Falcon-512 post-quantum accounts on its Nile testnet. On December 5, 2026, Justin Sun set Q1 2027 as the target for TRON's post-quantum solution. Mainnet still needs a vote by the network's block producers.",
       url: "https://en.bitcoinsistemi.com/justin-sun-sets-the-first-quarter-of-2027-as-the-target-for-tron-s-quantum-security-plan/" },
-    extra: "TRON uses the same key type as Ethereum, but its own address format, so the EVM scanner does not check TRON activity." },
-  { slug: "cardano", name: "Cardano", signsWith: "Ed25519", family: "hashed", scan: null,
+    extra: "TRON uses the same key type as Ethereum, but its own address format and its own activity, so a TRON address needs its own check. Our scanner now covers TRON." },
+  { slug: "cardano", name: "Cardano", signsWith: "Ed25519", family: "hashed", scan: "ADA",
     own: { group: "research", scheme: "ML-DSA and SLH-DSA (proposed)", status: "Draft proposals · target Dec 2027",
       note: "Charles Hoskinson outlined a \"verify old, sign new\" migration in December 2026. The draft roadmap targets minimum post-quantum protection by December 2027 and a gradual rollout through December 2029. A proposal to let smart contracts check post-quantum signatures was merged as Proposed on December 8. No decision has been taken, and nothing native is live.",
       url: "https://committees.docs.intersectmbo.org/intersect-technical-steering-committee/meeting-minutes/2026-tsc-meeting-minutes/meeting-minutes-december-09-2026" } },
@@ -94,7 +94,7 @@ export const CHAIN_PROFILES: ChainProfile[] = [
     own: { group: "research", scheme: "To be chosen", status: "Superchain roadmap",
       note: "Optimism's post-quantum roadmap, published in January 2026, moves accounts to smart wallets that check post-quantum signatures, and moves the sequencer and batch-submitter keys off ECDSA. Every OP Stack chain inherits the same plan. As a rollup it also depends on Ethereum's own upgrade.",
       url: "https://optimism.io/blog/a-post-quantum-roadmap-for-the-superchain" } },
-  { slug: "polkadot", name: "Polkadot", signsWith: "Sr25519 by default, with Ed25519 and ECDSA also supported", family: "ed25519-addr", scan: null,
+  { slug: "polkadot", name: "Polkadot", signsWith: "Sr25519 by default, with Ed25519 and ECDSA also supported", family: "ed25519-addr", scan: "DOT",
     own: { group: "research", scheme: "ML-DSA and Falcon (proposed)", status: "Draft RFC and research",
       note: "Web3 Foundation researchers published a roadmap to replace the signatures and VRFs used in Polkadot and JAM consensus with post-quantum ones, and a draft fellowship RFC proposes hybrid post-quantum accounts. Nothing is on testnet yet.",
       url: "https://forum.polkadot.network/t/post-quantum-cryptography-roadmap-for-polkadot-and-jam/13232" } },

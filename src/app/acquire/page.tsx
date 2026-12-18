@@ -10,7 +10,7 @@ import { GUIDES } from "@/lib/guides";
 export const revalidate = 3600;
 
 const META_TITLE = "Acquire postquantumize.com | The post-quantum domain, product built";
-const META_DESC = "For sale: postquantumize.com with a live wallet scanner across 28 chains, a daily Quantum Threat Index, a 24-chain PQ Map, chain pages, guides, codebase, data, brand and handover.";
+const META_DESC = "For sale: postquantumize.com with a live wallet scanner across 37 chains, a daily Quantum Threat Index, a 24-chain PQ Map, chain pages, guides, codebase, data, brand and handover.";
 export const metadata: Metadata = {
   title: META_TITLE,
   description: META_DESC,

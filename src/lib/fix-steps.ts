@@ -1,3 +1,4 @@
+import { extraChain } from "./scan-chains";
 // Per-chain next steps shown after a scan and on the share card.
 
 // ── WHAT TO DO NEXT ───────────────────────────────────────────────────────────
@@ -15,6 +16,17 @@ export function fixSteps(chain: string, raw: any, address: string): FixStep[] {
   }
 
   const exposed = raw.pubKeyExposed === true;
+  const xc = extraChain(chain);
+  if (xc) {
+    if (raw.exposureReason === "rekeyed") {
+      return [{ level: "Check", title: "Scan the address that controls this account",
+        body: "This account is rekeyed, so its own key no longer signs. Its safety depends on the controlling address. If that one uses a Falcon post-quantum account, you are already protected." }];
+    }
+    if (xc.kind === "spend" && !exposed && xc.steps[0]?.level === "Simple") {
+      return [{ level: "Simple", title: "Keep this address receive-only", body: `Your public key is still hidden. ${xc.key === "XRP" || xc.key === "TRX" ? "Sending any transaction" : "Spending from this address"} reveals it, so keep it for storage and do day-to-day activity from a separate one.` }, ...xc.steps.slice(1)];
+    }
+    return xc.steps;
+  }
   const isTaproot = chain === "BTC" && address.startsWith("bc1p");
   const steps: FixStep[] = [];
 

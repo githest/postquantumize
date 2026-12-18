@@ -5,6 +5,7 @@ import LiveGauge from "@/components/LiveGauge";
 import { useEffect, useState } from "react";
 import { formatCount, type ScanStats } from "@/lib/stats-shared";
 import { MILESTONES } from "@/lib/milestones";
+import { SCAN_CHAIN_COUNT, EVM_COUNT } from "@/lib/scan-chains";
 
 type Props = {
   stats: ScanStats | null;
@@ -20,7 +21,7 @@ const money = (n: number) => n >= 1e12 ? `$${(n / 1e12).toFixed(2)}T` : `$${Math
 
 const ASSETS: [string, string, string][] = [
   ["Domain", "postquantumize.com", "The verb of the category. Short, exact-match, and it reads as an action: post-quantumize your wallet."],
-  ["Live scanner", "28 chains, one check", "Any EVM address (26 chains at once), Bitcoin or Solana, checked live for an exposed public key, with plain-language results and next steps."],
+  ["Live scanner", `${SCAN_CHAIN_COUNT} chains`, `Any EVM address (${EVM_COUNT} chains at once), Bitcoin, Solana, XRP, Dogecoin, Litecoin, TRON, Cardano, Stellar, Algorand, Polkadot and NEAR, checked live for an exposed public key, with plain-language results and next steps.`],
   ["Quantum Threat Index", "Daily 0 to 100 score", "Five public signals, daily history, weekly reports, an embeddable widget and an image badge other sites can carry."],
   ["PQ Map", "Every chain, stage by stage", "Accounts, consensus and retiring old keys for each chain, every cell linked to its source, updated as news lands."],
   ["Search content", "Chain pages and guides", "\"Is X quantum safe?\" pages for every tracked chain plus in-depth guides, with structured data, sitemap and Search Console set up."],
@@ -139,7 +140,7 @@ export default function AcquireClient({ stats, atRisk, btcPrice, qti, counts, re
   const days = Math.max(0, Math.floor((GOOGLE - now) / 864e5));
 
   const statCells: [string, string, boolean?][] = [
-    ["28", "chains checked in a single wallet scan: 26 EVM networks, Bitcoin and Solana"],
+    [String(SCAN_CHAIN_COUNT), `chains the wallet scanner covers: ${EVM_COUNT} EVM networks in one scan, plus Bitcoin, Solana, XRP, Dogecoin, Cardano and more`],
     [String(counts.chainPages), "\"Is it quantum safe?\" chain pages, built for search"],
     [String(counts.mapChains), `chains on the PQ Map, graded stage by stage. ${counts.ready} let holders use post-quantum keys today`],
     [qti ? String(qti.score) : "Daily", qti ? `on the Quantum Threat Index today (${qti.label}), recalculated every day` : "Quantum Threat Index, recalculated every day"],
@@ -195,9 +196,9 @@ export default function AcquireClient({ stats, atRisk, btcPrice, qti, counts, re
               <span className="lv-go">Open the index →</span>
             </a>
             <a className="lv" href="/#wallet">
-              <div className="lv-big">28</div>
+              <div className="lv-big">{SCAN_CHAIN_COUNT}</div>
               <div className="lv-t">Wallet scanner</div>
-              <div className="lv-b">Paste any address and see in seconds whether its public key is exposed, what that means and what to do next. Shareable result cards.</div>
+              <div className="lv-b">Paste an address from any of the supported chains and see in seconds whether its public key is exposed, what that means and what to do next. Shareable result cards.</div>
               <span className="lv-go">Run a scan →</span>
             </a>
             <a className="lv" href="/tracker">

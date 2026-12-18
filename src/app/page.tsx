@@ -44,7 +44,7 @@ export default async function Page() {
     <>
     <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "postquantumize quantum wallet checker", url: SITE,
       applicationCategory: "SecurityApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      description: "Free checker that shows whether a crypto wallet's public key is exposed to future quantum computers. Covers 26 EVM chains, Bitcoin and Solana." }} />
+      description: "Free checker that shows whether a crypto wallet's public key is exposed to future quantum computers. Covers 37 chains: 26 EVM networks, Bitcoin, Solana, XRP, Dogecoin, Litecoin, TRON, Cardano, Stellar, Algorand, Polkadot and NEAR." }} />
     <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage",
       mainEntity: HOME_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />
     <Scanner
