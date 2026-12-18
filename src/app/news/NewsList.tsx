@@ -72,8 +72,8 @@ export default function NewsList({ items, topics, renderedAt }: { items: FeedIte
       <style>{NEWS_CSS}</style>
       <div className="nf-chips" role="group" aria-label="Filter news by topic">
         <button type="button" className={`nf-chip${topic === "all" ? " on" : ""}`} onClick={() => choose("all")}>All<b>{items.length}</b></button>
-        {topics.map(t => (
-          <button key={t.key} type="button" className={`nf-chip${topic === t.key ? " on" : ""}`} onClick={() => choose(t.key)} disabled={!counts[t.key]}>
+        {topics.filter(t => counts[t.key]).map(t => (
+          <button key={t.key} type="button" className={`nf-chip${topic === t.key ? " on" : ""}`} onClick={() => choose(t.key)}>
             {t.label}<b>{counts[t.key] || 0}</b>
           </button>
         ))}
