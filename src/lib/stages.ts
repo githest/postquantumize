@@ -51,7 +51,7 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "research", note: "The BEP-713 roadmap lists a later proposal to wind down old signatures. Not started.", url: "https://pqtracker.xyz/chains/bnb-chain/" },
   }},
   { name: "Base", slug: "base", cells: {
-    accounts:  { stage: "research", note: "Roadmap published Dec 4, 2026 targets post-quantum signature support and a path to migrate existing accounts in Q1 2027. Base calls its dates targets, not commitments.", url: "https://www.base.org/blog/post-quantum-roadmap" },
+    accounts:  { stage: "research", note: "Roadmap published Dec 4, 2026 targets post-quantum signature support and a path to migrate existing accounts in Q1 2027. Base calls its dates targets, not commitments. On Dec 17 it launched a Post-Quantum Working Group with 33 founding members, including Coinbase, Ledger, Phantom and Uniswap, starting in January. No technical spec or testnet yet.", url: "https://x.com/base/status/2133623178404802681" },
     consensus: { stage: "l1", note: "Settles on Ethereum. Base targets H1 2027 for moving its own signing, networking and consensus to post-quantum schemes.", url: "https://www.base.org/blog/post-quantum-roadmap" },
     retire:    { stage: "research", note: "A deprecation timeline for classical-only signatures is planned, but has no date yet.", url: "https://www.base.org/blog/post-quantum-roadmap" },
   }},
