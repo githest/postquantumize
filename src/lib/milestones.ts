@@ -29,13 +29,13 @@ export const MILESTONES: Milestone[] = [
   {
     key: "hegota",
     rail: "Q1 2027",
-    line: "Ethereum's next upgrade is planned to let accounts switch to post-quantum keys and keep the same address. The date is not final.",
+    line: "Ethereum's next upgrade will let accounts switch to post-quantum keys and keep the same address, confirmed by core developers on Dec 17. The date is not final.",
     date: "2027-03-31",
     when: "Q1 2027",
     short: "Hegotá",
     title: "Ethereum's Hegotá upgrade",
     estimate: true,
-    what: "Ethereum's next upgrade is planned to let accounts switch to post-quantum keys while keeping the same address. A test network went live on December 14, 2026. The date is a target and not final yet.",
+    what: "Ethereum's next upgrade will let accounts switch to post-quantum keys while keeping the same address. Core developers confirmed this on December 17, 2026, and the spec freeze is targeted for December 29. Test networks have run since December 14. The date is a target and not final yet.",
     links: [
       { href: "/quantum-safe/ethereum", label: "Is Ethereum quantum safe?" },
       { href: "/guides/bn254-warning", label: "The BN254 warning" },
