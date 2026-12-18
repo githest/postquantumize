@@ -242,7 +242,7 @@ const cached = unstable_cache(async () => {
   const b = await computeWhaleBoard();
   if (b.totals.checked < Math.ceil(b.rows.length / 2)) throw new Error("too few wallets checked");
   return b;
-}, ["whale-board-v1"], { revalidate: 21600, tags: ["whale-board"] });
+}, ["whale-board-v2"], { revalidate: 21600, tags: ["whale-board"] });
 
 export async function getWhaleBoard(): Promise<WhaleBoard> {
   return cached().catch(() => computeWhaleBoard());
