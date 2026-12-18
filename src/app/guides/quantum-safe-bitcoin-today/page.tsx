@@ -9,8 +9,8 @@ const META_TITLE = "Can you make Bitcoin quantum safe today? | postquantumize";
 const META_DESC = "Quantum-resistant Bitcoin spends have reached mainnet without a fork. How Espresso's PQSB works, what it costs, its limits, and whether to use it.";
 export const metadata: Metadata = {
   title: META_TITLE, description: META_DESC, alternates: { canonical: PATH },
-  openGraph: { type: "article", title: META_TITLE, description: META_DESC, url: PATH, images: [{ url: "/opengraph-image", width: 1200, height: 675 }] },
-  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC, images: ["/opengraph-image"] },
+  openGraph: { type: "article", title: META_TITLE, description: META_DESC, url: PATH },
+  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC },
 };
 
 const FAQ: [string, string][] = [
@@ -67,7 +67,7 @@ export default function QuantumSafeBitcoinToday() {
       <style>{CSS}</style>
       <JsonLd data={crumbs([["Home", "/"], ["Guides", "/guides"], ["Can you make Bitcoin quantum safe today?", PATH]])} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: "Can you make Bitcoin quantum safe today? Espresso's PQSB explained", description: META_DESC,
-        datePublished: PUBLISHED, dateModified: UPDATED, mainEntityOfPage: SITE + PATH, image: SITE + "/opengraph-image",
+        datePublished: PUBLISHED, dateModified: UPDATED, mainEntityOfPage: SITE + PATH, image: SITE + PATH + "/opengraph-image",
         author: { "@type": "Organization", name: "postquantumize", url: SITE }, publisher: { "@type": "Organization", name: "postquantumize", url: SITE } }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage",
         mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />

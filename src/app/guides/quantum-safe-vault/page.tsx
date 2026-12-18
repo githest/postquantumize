@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   title: META_TITLE,
   description: META_DESC,
   alternates: { canonical: "/guides/quantum-safe-vault" },
-  openGraph: { title: META_TITLE, description: META_DESC, url: "/guides/quantum-safe-vault", images: [{ url: "/opengraph-image", width: 1200, height: 675 }] },
-  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC, images: ["/opengraph-image"] },
+  openGraph: { title: META_TITLE, description: META_DESC, url: "/guides/quantum-safe-vault" },
+  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC },
 };
 
 const STYLE = `
@@ -139,7 +139,7 @@ export default function Guide() {
       <style>{STYLE}</style>
       <JsonLd data={crumbs([["Home", "/"], ["Guides", "/guides"], ["Quantum-safe vault", PATH]])} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: "Your first quantum-safe vault on Ethereum (testnet)", description: META_DESC,
-        datePublished: PUBLISHED, dateModified: UPDATED, mainEntityOfPage: SITE + PATH, image: SITE + "/opengraph-image",
+        datePublished: PUBLISHED, dateModified: UPDATED, mainEntityOfPage: SITE + PATH, image: SITE + PATH + "/opengraph-image",
         author: { "@type": "Organization", name: "postquantumize", url: SITE }, publisher: { "@type": "Organization", name: "postquantumize", url: SITE } }} />
       <div className="wrap">
         <div className="top">

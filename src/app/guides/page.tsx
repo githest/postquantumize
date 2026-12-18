@@ -6,8 +6,8 @@ const META_TITLE = "Post-quantum crypto guides | postquantumize";
 const META_DESC = "Plain-English guides to quantum risk in crypto: Zcash's new addresses, the BN254 warning, quantum-safe Bitcoin, Satoshi's coins and safe setups.";
 export const metadata: Metadata = {
   title: META_TITLE, description: META_DESC, alternates: { canonical: "/guides" },
-  openGraph: { title: META_TITLE, description: META_DESC, url: "/guides", images: [{ url: "/opengraph-image", width: 1200, height: 675 }] },
-  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC, images: ["/opengraph-image"] },
+  openGraph: { title: META_TITLE, description: META_DESC, url: "/guides" },
+  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC },
 };
 
 

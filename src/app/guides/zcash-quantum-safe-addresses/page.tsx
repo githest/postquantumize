@@ -9,8 +9,8 @@ const META_TITLE = "Zcash quantum-safe addresses: what to do | postquantumize";
 const META_DESC = "Zcash's NU8 upgrade added opt-in quantum-safe addresses. What they protect, what they don't, and what ZEC and Sapling holders should do now.";
 export const metadata: Metadata = {
   title: META_TITLE, description: META_DESC, alternates: { canonical: PATH },
-  openGraph: { type: "article", title: META_TITLE, description: META_DESC, url: PATH, images: [{ url: "/opengraph-image", width: 1200, height: 675 }] },
-  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC, images: ["/opengraph-image"] },
+  openGraph: { type: "article", title: META_TITLE, description: META_DESC, url: PATH },
+  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESC },
 };
 
 const FAQ: [string, string][] = [
@@ -67,7 +67,7 @@ export default function ZcashGuide() {
       <style>{CSS}</style>
       <JsonLd data={crumbs([["Home", "/"], ["Guides", "/guides"], ["Zcash quantum-safe addresses", PATH]])} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: "Zcash now has quantum-safe addresses: what ZEC holders should do", description: META_DESC,
-        datePublished: PUBLISHED, dateModified: UPDATED, mainEntityOfPage: SITE + PATH, image: SITE + "/opengraph-image",
+        datePublished: PUBLISHED, dateModified: UPDATED, mainEntityOfPage: SITE + PATH, image: SITE + PATH + "/opengraph-image",
         author: { "@type": "Organization", name: "postquantumize", url: SITE }, publisher: { "@type": "Organization", name: "postquantumize", url: SITE } }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage",
         mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />
