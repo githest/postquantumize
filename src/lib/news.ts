@@ -93,8 +93,9 @@ export function extractItems(xml: string, sourceName: string): RawItem[] {
   let match;
   while ((match = itemRegex.exec(xml)) !== null) {
     const item = match[1];
-    const source = stripTags(pick(item, "source")) || sourceName;
     let title = stripTags(pick(item, "title"));
+    let source = stripTags(pick(item, "source")) || sourceName;
+    if (source === title) source = sourceName;
     // Google News appends " - Publisher" to titles; drop it since we show the source.
     if (source && title.endsWith(` - ${source}`)) title = title.slice(0, -(source.length + 3)).trim();
     const link = decode(pick(item, "link")).trim() || decode(pick(item, "guid")).trim();
@@ -182,4 +183,107 @@ export function countMentions(pool: RawItem[], keywords: string[], days = 14, no
     if (res.some(r => r.test(text))) { count++; if (!latest) latest = item; }
   }
   return { count, latest: latest ? toNewsItem(latest) : undefined };
+}
+
+// ── News page ──────────────────────────────────────────────────────────────
+// Each story gets one topic (for the filters) and up to two links into our own
+// pages, so a headline leads to "what this means for you".
+
+export type NewsTopic = "bitcoin" | "ethereum" | "chains" | "industry" | "hardware" | "standards";
+
+export const NEWS_TOPICS: { key: NewsTopic; label: string }[] = [
+  { key: "bitcoin", label: "Bitcoin" },
+  { key: "ethereum", label: "Ethereum" },
+  { key: "chains", label: "Other chains" },
+  { key: "industry", label: "Wallets & industry" },
+  { key: "hardware", label: "Quantum computers" },
+  { key: "standards", label: "Standards & policy" },
+];
+
+// Chains we have a page for, by the words a headline would use.
+const CHAIN_WORDS: [RegExp, string, string][] = [
+  [/\b(?:bitcoin|btc|bip[- ]?36[01]|p2mr|taproot|satoshi)\b/, "bitcoin", "Bitcoin"],
+  [/\b(?:ethereum|eth|vitalik|ethresear\.ch|hegot[aá]|glamsterdam)\b/, "ethereum", "Ethereum"],
+  [/\bsolana\b/, "solana", "Solana"],
+  [/\bzcash\b|\bzec\b/, "zcash", "Zcash"],
+  [/\balgorand\b/, "algorand", "Algorand"],
+  [/\bnear protocol\b|\bnear\b(?= (?:blockchain|network|foundation))/, "near", "NEAR"],
+  [/\bsui\b/, "sui", "Sui"],
+  [/\baptos\b/, "aptos", "Aptos"],
+  [/\bstellar\b/, "stellar", "Stellar"],
+  [/\b(?:xrp|ripple|xrpl)\b/, "xrp-ledger", "XRP Ledger"],
+  [/\bcardano\b/, "cardano", "Cardano"],
+  [/\btron\b/, "tron", "TRON"],
+  [/\b(?:avalanche|avax|ava labs)\b/, "avalanche", "Avalanche"],
+  [/\bpolkadot\b/, "polkadot", "Polkadot"],
+  [/\bcosmos\b/, "cosmos", "Cosmos"],
+  [/\b(?:ton|telegram open network)\b(?= (?:blockchain|network|foundation|wallet))/, "ton", "TON"],
+  [/\bstarknet\b/, "starknet", "Starknet"],
+  [/\bpolygon\b/, "polygon", "Polygon"],
+  [/\bbnb chain\b|\bbinance smart chain\b|\bbnb\b/, "bnb-chain", "BNB Chain"],
+  [/\bhyperliquid\b/, "hyperliquid", "Hyperliquid"],
+  [/\bqrl\b|quantum resistant ledger/, "qrl", "QRL"],
+  [/(?:^|[^a-z])base(?:'s)?\b(?= (?:chain|network|l2|forms|launches|working group|post-quantum|quantum))/, "base", "Base"],
+  [/\barbitrum\b/, "arbitrum", "Arbitrum"],
+];
+
+// Guides, by the story they explain.
+const GUIDE_WORDS: [RegExp, string, string][] = [
+  [/\bbn254\b|tornado cash/, "/guides/bn254-warning", "BN254 guide"],
+  [/\bsatoshi\b|\b1\.1 ?m(?:illion)? (?:btc|bitcoin)/, "/guides/satoshi-coins-quantum", "Satoshi guide"],
+  [/\bpqsb\b|espresso/, "/guides/quantum-safe-bitcoin-today", "Bitcoin today guide"],
+  [/\bzcash\b|\bnu8\b/, "/guides/zcash-quantum-safe-addresses", "Zcash guide"],
+  [/\bsrc co\b|quantum-safe vault|post-quantum multisig/, "/guides/quantum-safe-vault", "Vault guide"],
+];
+
+const HARDWARE = /\b(?:qubits?|quantum (?:computer|computing|chip|processor|hardware|advantage|supremacy)|ibm|google quantum|willow|quantinuum|ionq|rigetti|psiquantum|atom computing|error correction|logical qubits?|crqcs?|q-day|shor'?s algorithm)\b/;
+const INDUSTRY = /\b(?:binance|coinbase|kraken|okx|bybit|exchange|wallets?|ledger|trezor|metamask|phantom|custod\w*|fireblocks|bank\w*|company|firm|startup|launch\w*|partner\w*|security)\b/;
+const STANDARDS = /\b(?:nist|fips[- ]?20[345]|cnsa|nsa|cisa|ncsc|white house|executive order|congress|senate|regulat\w*|sec\b|policy|ietf|rfc|standard\w*|mandate\w*|deadline|europol|g7|eu\b|european)\b/;
+
+export interface FeedItem {
+  title: string;
+  url: string;
+  source: string;
+  date: string;          // ISO
+  summary: string;
+  topic: NewsTopic;
+  links: { href: string; label: string }[];
+}
+
+export function classify(item: RawItem): FeedItem {
+  const text = `${item.title} ${item.desc}`.toLowerCase();
+  const titleText = item.title.toLowerCase();
+  const chains = CHAIN_WORDS.filter(([r]) => r.test(text));
+  let topic: NewsTopic;
+  // The headline decides first; the summary only breaks ties.
+  if (CHAIN_WORDS[0][0].test(titleText)) topic = "bitcoin";
+  else if (CHAIN_WORDS[1][0].test(titleText)) topic = "ethereum";
+  else if (CHAIN_WORDS.slice(2).some(([r]) => r.test(titleText))) topic = "chains";
+  else if (STANDARDS.test(titleText)) topic = "standards";
+  else if (HARDWARE.test(titleText)) topic = "hardware";
+  else if (INDUSTRY.test(titleText)) topic = "industry";
+  else if (chains[0]?.[1] === "bitcoin") topic = "bitcoin";
+  else if (chains[0]?.[1] === "ethereum") topic = "ethereum";
+  else if (chains.length) topic = "chains";
+  else if (STANDARDS.test(text)) topic = "standards";
+  else if (HARDWARE.test(text)) topic = "hardware";
+  else topic = "industry";
+
+  const links: { href: string; label: string }[] = [];
+  const guide = GUIDE_WORDS.find(([r]) => r.test(text));
+  if (guide) links.push({ href: guide[1], label: guide[2] });
+  for (const [, slug, name] of chains) {
+    if (links.length >= 2) break;
+    links.push({ href: `/quantum-safe/${slug}`, label: `Is ${name} quantum safe?` });
+  }
+  if (!links.length && topic === "hardware") links.push({ href: "/threat-index", label: "Quantum Threat Index" });
+  if (!links.length) links.push({ href: "/tracker", label: "Who is building PQ" });
+
+  const summary = item.desc && !item.desc.toLowerCase().startsWith(item.title.toLowerCase().slice(0, 30)) ? item.desc.slice(0, 180) : "";
+  return { title: item.title, url: item.url, source: item.source, date: item.date.toISOString(), summary, topic, links };
+}
+
+export async function getNewsFeed(limit = 60): Promise<FeedItem[]> {
+  const pool = await getNewsPool();
+  return pool.slice(0, limit).map(classify);
 }

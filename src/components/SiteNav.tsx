@@ -1,8 +1,9 @@
 // One menu for every page. The page you're on is shown in ink with a short accent underline.
-export type NavKey = "home" | "map" | "index" | "chains" | "guide" | "sale";
+export type NavKey = "home" | "news" | "map" | "index" | "chains" | "guide" | "sale";
 
 const LINKS: [NavKey, string, string][] = [
   ["home", "/", "Home"],
+  ["news", "/news", "News"],
   ["map", "/tracker", "PQ Map"],
   ["index", "/threat-index", "Threat Index"],
   ["chains", "/quantum-safe", "Chains"],

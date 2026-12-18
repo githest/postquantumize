@@ -372,6 +372,15 @@ const STYLE = `
   .next-d { font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); }
   .next-t { font-family:var(--font-display); font-weight:600; font-size:20px; line-height:1.25; color:var(--ink); transition:color .2s; }
   .next-b { font-size:11.5px; line-height:1.7; color:var(--text); flex:1; }
+  .latest { margin-bottom:72px; }
+  .latest-list { border:1px solid var(--border); background:var(--surface); }
+  .latest-i { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px; align-items:baseline; padding:14px 18px; border-bottom:1px solid var(--border); text-decoration:none; transition:background .2s; }
+  .latest-i:last-child { border-bottom:none; }
+  .latest-i:hover { background:#fff; }
+  .latest-i:hover .latest-t { color:var(--accent); }
+  .latest-t { font-family:var(--font-display); font-weight:600; font-size:17px; line-height:1.3; color:var(--ink); transition:color .2s; }
+  .latest-s { font-size:10px; letter-spacing:0.06em; color:var(--text-dim); white-space:nowrap; }
+  @media(max-width:600px){ .latest-i{grid-template-columns:minmax(0,1fr);gap:4px;padding:13px 14px;} .latest-t{font-size:16px;} .latest-s{white-space:normal;} }
   .footer-sale { font-size:10px; letter-spacing:0.1em; color:var(--accent); text-decoration:none; }
   @media(max-width:860px) {
     .stand-row, .next-row { grid-template-columns:minmax(0,1fr); }
@@ -1017,6 +1026,27 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
             ))}
           </div>
         </section>
+
+        {/* ── LATEST IN PQ ── */}
+        {news !== FALLBACK_RESOURCES && news.length > 0 && (
+          <section className="latest">
+            <div className="pqgrid-head">
+              <div>
+                <div className="sec-k">News · updated hourly</div>
+                <h2 className="pqgrid-t">Latest in post-quantum</h2>
+              </div>
+              <a href="/news">See all news →</a>
+            </div>
+            <div className="latest-list">
+              {news.slice(0, 3).map((r: any) => (
+                <a key={r.url} className="latest-i" href={r.url} target="_blank" rel="noopener noreferrer nofollow">
+                  <span className="latest-t">{r.title}</span>
+                  <span className="latest-s">{r.src}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* ── PQ MAP GRID ── */}
         <section className="pqgrid">

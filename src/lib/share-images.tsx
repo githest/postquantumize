@@ -406,3 +406,28 @@ export function chainsIndexImage(tiles: { name: string; color: string }[], live:
     opts()
   );
 }
+
+// Headlines come from outside feeds; keep to characters the embedded Latin fonts can draw.
+const latin = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/[^\x20-\x7E\u00A0-\u00FF]/g, "").trim();
+
+export function newsImage(items: { title: string; source: string }[], count: number, live: SiteLive) {
+  return new ImageResponse(
+    <Card kicker={`PQ News · ${count} stories this week`} live={live} cta="Updated hourly">
+      <div style={{ display: "flex", flex: 1, gap: 44, alignItems: "center" }}>
+        <div style={{ display: "flex", flexDirection: "column", width: 430 }}>
+          <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: 70, lineHeight: 1.0, color: C.ink, letterSpacing: -1.2 }}>Post-quantum news,</div>
+          <div style={{ display: "flex", fontFamily: SERIF, fontStyle: "italic", fontSize: 52, color: C.accent, marginTop: 6 }}>only what matters.</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 12 }}>
+          {items.slice(0, 3).map((t, i) => (
+            <div key={i} style={{ display: "flex", flexDirection: "column", gap: 6, padding: "13px 16px", background: i === 0 ? C.dark : C.card, border: `1px solid ${i === 0 ? C.dark : C.line}` }}>
+              <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: 22, lineHeight: 1.2, color: i === 0 ? C.paper : C.ink }}>{latin(t.title).slice(0, 90)}</div>
+              <div style={{ display: "flex", fontSize: 13, letterSpacing: 1, color: i === 0 ? C.hot : C.accent }}>{latin(t.source).toUpperCase()}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Card>,
+    opts()
+  );
+}
