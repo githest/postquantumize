@@ -431,3 +431,32 @@ export function newsImage(items: { title: string; source: string }[], count: num
     opts()
   );
 }
+
+export function whaleImage(b: { usd: number; exposedUsd: number; singleKeyUsd: number; exposedCount: number; checked: number; top: { name: string; status: string; usd: string }[] }, live: SiteLive) {
+  const big = (n: number) => n >= 1e9 ? `$${(n / 1e9).toFixed(1)}B` : `$${Math.round(n / 1e6)}M`;
+  const pct = b.singleKeyUsd > 0 ? Math.round((b.exposedUsd / b.singleKeyUsd) * 100) : 0;
+  const ST: Record<string, [string, string]> = { exposed: ["KEY EXPOSED", "#c8201b"], hidden: ["KEY HIDDEN", "#1f7a55"], contract: ["NO SINGLE KEY", "#1f6fa8"], moved: ["MOVED TO SAFETY", "#7d4a9e"], unknown: ["NOT CHECKED", "#6e685c"] };
+  return new ImageResponse(
+    <Card kicker={`Whale watch · ${b.checked} famous wallets checked`} live={live} cta="Check your own wallet">
+      <div style={{ display: "flex", flex: 1, gap: 40, alignItems: "center" }}>
+        <div style={{ display: "flex", flexDirection: "column", width: 440 }}>
+          <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: 92, lineHeight: 1, color: C.accent, letterSpacing: -2 }}>{big(b.exposedUsd)}</div>
+          <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: 36, lineHeight: 1.15, color: C.ink, marginTop: 10 }}>{`sits behind exposed keys in crypto's biggest wallets.`}</div>
+          <div style={{ display: "flex", fontSize: 18, color: C.ink, marginTop: 14 }}>{`${b.exposedCount} of ${b.checked} wallets · ${pct}% of single-key wallet value`}</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 10 }}>
+          {b.top.slice(0, 4).map((t, i) => (
+            <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", background: i === 0 ? C.dark : C.card, border: `1px solid ${i === 0 ? C.dark : C.line}` }}>
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: 22, color: i === 0 ? C.paper : C.ink }}>{latin(t.name)}</div>
+                <div style={{ display: "flex", fontSize: 12, letterSpacing: 1, color: (ST[t.status] ?? ST.unknown)[1], marginTop: 4 }}>{(ST[t.status] ?? ST.unknown)[0]}</div>
+              </div>
+              <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: 26, color: i === 0 ? C.hot : C.accent }}>{t.usd}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Card>,
+    opts()
+  );
+}

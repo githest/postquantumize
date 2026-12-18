@@ -372,6 +372,11 @@ const STYLE = `
   .next-d { font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); }
   .next-t { font-family:var(--font-display); font-weight:600; font-size:20px; line-height:1.25; color:var(--ink); transition:color .2s; }
   .next-b { font-size:11.5px; line-height:1.7; color:var(--text); flex:1; }
+  .whale-t { display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; background:#141310; color:#f6f2e8; border-top:3px solid #c2410c; padding:22px 24px; margin-bottom:72px; text-decoration:none; transition:transform .2s; }
+  .whale-t:hover { transform:translateY(-2px); }
+  .whale-t-k { font-size:9px; letter-spacing:0.22em; text-transform:uppercase; color:#ff7a45; margin-bottom:8px; }
+  .whale-t-h { font-family:var(--font-display); font-size:clamp(20px,3vw,28px); font-weight:600; line-height:1.2; color:#f6f2e8; }
+  .whale-t-go { font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:#ff7a45; white-space:nowrap; }
   .latest { margin-bottom:72px; }
   .latest-list { border:1px solid var(--border); background:var(--surface); }
   .latest-i { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px; align-items:baseline; padding:14px 18px; border-bottom:1px solid var(--border); text-decoration:none; transition:background .2s; }
@@ -416,7 +421,7 @@ const SAMPLES: Record<string, {label:string; addr:string}[]> = {
     { label:"Vitalik 0x...", addr:"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
   ],
   BTC: [
-    { label:"Genesis block", addr:"1A1zP1eP5QGefi2DMPTfTL5SLmv7Divfna" },
+    { label:"Genesis block", addr:"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" },
     { label:"2009 mining reward", addr:"1JaKriNjceGmggKYQkURmatQv6LXyvUiAB" },
     { label:"Taproot",       addr:"bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297" },
   ],
@@ -1026,6 +1031,15 @@ export default function Scanner({ initialNews, initialUpdated, renderedAt, stats
             ))}
           </div>
         </section>
+
+        {/* ── WHALE WATCH TEASER ── */}
+        <a className="whale-t" href="/whale-watch">
+          <div>
+            <div className="whale-t-k">New · Whale watch</div>
+            <div className="whale-t-h">Binance, Robinhood, the US Government, Satoshi, Vitalik: whose keys are already exposed?</div>
+          </div>
+          <span className="whale-t-go">See the board →</span>
+        </a>
 
         {/* ── LATEST IN PQ ── */}
         {news !== FALLBACK_RESOURCES && news.length > 0 && (

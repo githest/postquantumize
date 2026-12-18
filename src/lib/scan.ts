@@ -26,7 +26,7 @@ export interface ScanResult {
   pqKey?: boolean;               // account already has a post-quantum key (NEAR)
 }
 
-async function fetchEVM(address: string, chainKey: string): Promise<ScanResult> {
+export async function fetchEVM(address: string, chainKey: string): Promise<ScanResult> {
   const cfg = EVM_CHAINS[chainKey];
   if (!cfg) throw new Error(`Unknown chain: ${chainKey}`);
   const addr = address.toLowerCase();
@@ -157,7 +157,7 @@ async function checkP2PK(address: string): Promise<P2PKInfo | null> {
 // The Genesis address receives so many small donations that public explorers refuse to
 // look it up. Its exposure is historical fact: block 0 (Jan 3, 2009) paid 50 BTC
 // straight to the public key behind this address.
-const GENESIS = "1A1zP1eP5QGefi2DMPTfTL5SLmv7Divfna";
+const GENESIS = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
 const GENESIS_RESULT: ScanResult = {
   success: true, chain: "BTC", chainName: "Bitcoin", dataSource: "Genesis block (block 0)", address: GENESIS,
   txCount: null, txCountCapped: false, outgoingCount: 0, balance: null, balanceTicker: "BTC",
@@ -166,7 +166,7 @@ const GENESIS_RESULT: ScanResult = {
   pubKeyExposed: true, isContract: false, exposureReason: "p2pk",
 };
 
-async function fetchBTC(address: string): Promise<ScanResult> {
+export async function fetchBTC(address: string): Promise<ScanResult> {
   if (address === GENESIS) return GENESIS_RESULT;
   // P2PK only exists for legacy 1... addresses.
   const [res, p2pk] = await Promise.all([
