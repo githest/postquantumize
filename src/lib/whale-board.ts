@@ -22,7 +22,7 @@ export interface WhaleRow {
 
 export interface WhaleBoard {
   rows: WhaleRow[];
-  totals: { usd: number; exposedUsd: number; exposedCount: number; checked: number; movedCount: number };
+  totals: { usd: number; exposedUsd: number; singleKeyUsd: number; exposedCount: number; checked: number; movedCount: number };
   prices: Record<string, number>;
   checkedAt: string;
 }
@@ -132,12 +132,15 @@ const fmtDate = (ts: number) => new Date(ts * 1000).toLocaleDateString("en-US", 
 function describe(w: Whale, r: ScanResult | null): { status: WhaleStatus; reason: string; exposedSince: number | null } {
   if (!r || !r.success) return { status: "unknown", reason: "Could not be checked this round. It will be tried again at the next refresh.", exposedSince: null };
   const bal = Number(r.balance) || 0;
+  // Coins mined straight to a public key are only counted when the early-history lookup
+  // answers. If it did not, the balance would be wrong too, so the row waits for next round.
+  if (w.knownP2PK && r.exposureReason !== "p2pk") return { status: "unknown", reason: "The early-coin lookup did not answer this round. It will be tried again at the next refresh.", exposedSince: null };
   if (w.migrated && bal < 1) return { status: "moved", reason: w.migrated.note, exposedSince: null };
   if (r.isContract) {
     if (w.id === "beacon-deposit") return { status: "contract", reason: "No single key. The ETH here is secured by validators' BLS keys, which a quantum computer could also break. Ethereum plans to replace them with hash-based keys.", exposedSince: null };
     return { status: "contract", reason: "A smart contract with no single key. It is only as safe as the keys of the people who control it.", exposedSince: null };
   }
-  if (r.pubKeyExposed && r.balance !== null && bal < (w.chain === "BTC" ? 1 : w.chain === "ETH" ? 10 : 10000)) {
+  if (r.pubKeyExposed && r.balance !== null && bal < (w.chain === "BTC" ? 0.01 : w.chain === "ETH" ? 0.1 : 100)) {
     return { status: "empty", reason: "Emptied. Its key is exposed, but its coins have already moved elsewhere.", exposedSince: r.firstOutTxTimestamp ?? null };
   }
   if (r.pubKeyExposed) {
@@ -209,7 +212,7 @@ export async function computeWhaleBoard(): Promise<WhaleBoard> {
   const rows: WhaleRow[] = WHALES.map(w => {
     const { r, active } = results.get(w.id) ?? { r: null, active: null };
     const d = describe(w, r);
-    const balance = r?.success && r.balance !== null ? Number(r.balance) : null;
+    const balance = r?.success && r.balance !== null && d.status !== "unknown" ? Number(r.balance) : null;
     const usd = balance !== null && px[w.chain] ? balance * px[w.chain] : null;
     const before = prev?.bal[w.id];
     const change = balance !== null && typeof before === "number" ? balance - before : null;
@@ -225,6 +228,7 @@ export async function computeWhaleBoard(): Promise<WhaleBoard> {
   const totals = {
     usd: rows.reduce((s, r) => s + (r.usd || 0), 0),
     exposedUsd: rows.filter(r => r.status === "exposed").reduce((s, r) => s + (r.usd || 0), 0),
+    singleKeyUsd: rows.filter(r => r.status === "exposed" || r.status === "hidden").reduce((s, r) => s + (r.usd || 0), 0),
     exposedCount: rows.filter(r => r.status === "exposed").length,
     movedCount: rows.filter(r => r.status === "moved").length,
     checked: checked.length,

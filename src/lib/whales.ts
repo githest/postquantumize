@@ -15,6 +15,7 @@ export interface Whale {
   blurb: string;                 // one line on who this is
   source: { label: string; url: string };
   migrated?: { on: string; note: string; url: string };  // moved its coins to fresh addresses
+  knownP2PK?: boolean;           // mined straight to a public key; if that check fails, the row waits
 }
 
 export const WHALE_GROUPS: { key: WhaleGroup; label: string }[] = [
@@ -89,7 +90,7 @@ export const WHALES: Whale[] = [
   },
   {
     id: "satoshi-block-9", name: "Satoshi, block 9", group: "satoshi", chain: "BTC",
-    address: "12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S",
+    address: "12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S", knownP2PK: true,
     blurb: "Mined by Satoshi. Sent the first ever Bitcoin payment, to Hal Finney, in 2009.",
     source: { label: "mempool.space", url: "https://mempool.space/address/12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S" },
   },
@@ -123,12 +124,6 @@ export const WHALES: Whale[] = [
   },
 
   // ── Treasuries and contracts ─────────────────────────────────────────────
-  {
-    id: "tether-treasury", name: "Tether Treasury", group: "treasury", chain: "ETH",
-    address: "0x5754284f345afc66a98fbB0a0Afe71e0F007B949",
-    blurb: "Where Tether mints and holds USDT on Ethereum.",
-    source: { label: "Etherscan label", url: "https://etherscan.io/address/0x5754284f345afc66a98fbB0a0Afe71e0F007B949" },
-  },
   {
     id: "beacon-deposit", name: "Ethereum staking deposit contract", group: "treasury", chain: "ETH",
     address: "0x00000000219ab540356cBB839Cbe05303d7705Fa",

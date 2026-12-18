@@ -4,7 +4,7 @@ import { getWhaleBoard } from "@/lib/whale-board";
 
 export const size = SHARE_SIZE;
 export const contentType = "image/png";
-export const revalidate = 21600;
+export const dynamic = "force-dynamic";
 export const alt = "Whale watch: how exposed crypto's biggest wallets are to future quantum computers, from postquantumize.com";
 
 export default async function Image() {

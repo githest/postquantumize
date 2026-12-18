@@ -5,7 +5,7 @@ import { getWhaleBoard } from "@/lib/whale-board";
 import { WHALE_GROUPS } from "@/lib/whales";
 import { JsonLd } from "@/lib/jsonld";
 
-export const revalidate = 21600; // every 6 hours
+export const dynamic = "force-dynamic"; // data is cached for 6 hours in getWhaleBoard
 
 const META_TITLE = "Whale watch: how quantum exposed are crypto's biggest wallets?";
 const META_DESC = "Binance, Bitfinex, Robinhood, the US Government, Satoshi's coins, Vitalik and more: which famous wallets have their keys exposed to future quantum computers. Checked live, refreshed every 6 hours.";
@@ -48,7 +48,7 @@ const big = (n: number) => n >= 1e9 ? `$${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `
 export default async function WhaleWatch() {
   const board = await getWhaleBoard();
   const t = board.totals;
-  const pct = t.usd > 0 ? Math.round((t.exposedUsd / t.usd) * 100) : 0;
+  const pct = t.singleKeyUsd > 0 ? Math.round((t.exposedUsd / t.singleKeyUsd) * 100) : 0;
   const checkedAt = Date.parse(board.checkedAt);
   const when = new Date(checkedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
 
@@ -69,7 +69,7 @@ export default async function WhaleWatch() {
 
       <div className="ww-stats">
         <div className="ww-stat"><div className="ww-k">Tracked</div><div className="ww-v">{big(t.usd)}</div><div className="ww-s">across {board.rows.length} wallets</div></div>
-        <div className="ww-stat"><div className="ww-k">Sitting behind exposed keys</div><div className="ww-v hot">{big(t.exposedUsd)}</div><div className="ww-s">{pct}% of the value tracked</div></div>
+        <div className="ww-stat"><div className="ww-k">Sitting behind exposed keys</div><div className="ww-v hot">{big(t.exposedUsd)}</div><div className="ww-s">{pct}% of the value in single-key wallets</div></div>
         <div className="ww-stat"><div className="ww-k">Wallets exposed</div><div className="ww-v">{t.exposedCount} of {t.checked}</div><div className="ww-s">checked this round</div></div>
         <div className="ww-stat"><div className="ww-k">Moved to safety</div><div className="ww-v">{t.movedCount}</div><div className="ww-s">emptied an exposed wallet</div></div>
       </div>

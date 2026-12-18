@@ -432,9 +432,9 @@ export function newsImage(items: { title: string; source: string }[], count: num
   );
 }
 
-export function whaleImage(b: { usd: number; exposedUsd: number; exposedCount: number; checked: number; top: { name: string; status: string; usd: string }[] }, live: SiteLive) {
+export function whaleImage(b: { usd: number; exposedUsd: number; singleKeyUsd: number; exposedCount: number; checked: number; top: { name: string; status: string; usd: string }[] }, live: SiteLive) {
   const big = (n: number) => n >= 1e9 ? `$${(n / 1e9).toFixed(1)}B` : `$${Math.round(n / 1e6)}M`;
-  const pct = b.usd > 0 ? Math.round((b.exposedUsd / b.usd) * 100) : 0;
+  const pct = b.singleKeyUsd > 0 ? Math.round((b.exposedUsd / b.singleKeyUsd) * 100) : 0;
   const ST: Record<string, [string, string]> = { exposed: ["KEY EXPOSED", "#c8201b"], hidden: ["KEY HIDDEN", "#1f7a55"], contract: ["NO SINGLE KEY", "#1f6fa8"], moved: ["MOVED TO SAFETY", "#7d4a9e"], unknown: ["NOT CHECKED", "#6e685c"] };
   return new ImageResponse(
     <Card kicker={`Whale watch · ${b.checked} famous wallets checked`} live={live} cta="Check your own wallet">
@@ -442,7 +442,7 @@ export function whaleImage(b: { usd: number; exposedUsd: number; exposedCount: n
         <div style={{ display: "flex", flexDirection: "column", width: 440 }}>
           <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: 92, lineHeight: 1, color: C.accent, letterSpacing: -2 }}>{big(b.exposedUsd)}</div>
           <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 700, fontSize: 36, lineHeight: 1.15, color: C.ink, marginTop: 10 }}>{`sits behind exposed keys in crypto's biggest wallets.`}</div>
-          <div style={{ display: "flex", fontSize: 18, color: C.ink, marginTop: 14 }}>{`${b.exposedCount} of ${b.checked} wallets · ${pct}% of the value tracked`}</div>
+          <div style={{ display: "flex", fontSize: 18, color: C.ink, marginTop: 14 }}>{`${b.exposedCount} of ${b.checked} wallets · ${pct}% of single-key wallet value`}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 10 }}>
           {b.top.slice(0, 4).map((t, i) => (
