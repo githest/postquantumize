@@ -166,7 +166,7 @@ const GENESIS_RESULT: ScanResult = {
   pubKeyExposed: true, isContract: false, exposureReason: "p2pk",
 };
 
-export // blockchain.info's lightweight balance endpoint. It answers for very busy addresses and
+// blockchain.info's lightweight balance endpoint. It answers for very busy addresses and
 // counts early pay-to-public-key coins under their 1... address.
 export async function btcBalanceBI(address: string): Promise<{ sats: number; txCount: number } | null> {
   try {
