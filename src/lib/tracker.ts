@@ -17,7 +17,7 @@ export interface TrackerRow {
   keywords: string[];   // lower-case phrases used to match news headlines
 }
 
-export const TRACKER_VERIFIED = "Dec 17, 2026";
+export const TRACKER_VERIFIED = "Dec 18, 2026";
 
 export const GROUPS: Record<Group, { title: string; short: string; blurb: string }> = {
   live:     { title: "Post-quantum live (opt-in)",     short: "Live opt-in",  blurb: "Established chains where users can already switch to post-quantum keys." },
@@ -58,9 +58,9 @@ export const TRACKER: TrackerRow[] = [
   },
   {
     name: "Solana", chain: "Solana", group: "roadmap",
-    scheme: "PQ recovery keys · Falcon · hash-based consensus", status: "Target Mar 2027",
-    note: "Post-quantum signatures have run in a test cluster since October 2026. Core developers target March 31, 2027 for post-quantum asset security on mainnet, and end of 2027 for hash-based consensus (Quantumglow). An optional app-level Winternitz vault already exists on mainnet.",
-    url: "https://solana.com/news/solana-is-going-post-quantum", x: "solana",
+    scheme: "ML-DSA-44 · hash-based consensus later", status: "Target Feb 2027",
+    note: "On December 17, 2026, Solana moved its mainnet target for post-quantum signatures from March 31 to February 2027, starting with ML-DSA-44. Holders would opt in by moving to new keys. The same month targets an extra post-quantum check that keeps finalized blocks from being reversed. The full consensus upgrade (Quantumglow) is still expected by the end of 2027. These are targets, the proposals are still drafts, and nothing is active on mainnet. An optional app-level Winternitz vault already exists there.",
+    url: "https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus", x: "solana",
     existingChain: true, keywords: ["solana", "winternitz"],
   },
 
@@ -148,9 +148,9 @@ export const TRACKER: TrackerRow[] = [
   },
   {
     name: "BNB Chain", chain: "BNB Smart Chain", group: "research",
-    scheme: "ML-DSA-44 + pqSTARK aggregation", status: "Devnet · testnet around Jan 2027",
-    note: "May 2026 migration test ran ML-DSA-44 transaction signatures and pqSTARK vote aggregation, keeping existing wallets but cutting throughput about 40%. A smart-account wallet demo followed on December 11. Testnet support is expected around January 2027, with no mainnet date.",
-    url: "https://www.bnbchain.org/en/blog/bsc-post-quantum-cryptography-migration-report", x: "BNBCHAIN",
+    scheme: "ML-DSA-65 and SLH-DSA for smart accounts", status: "Devnet · testnet Dec 21",
+    note: "The Hooke hard fork is scheduled for the Chapel testnet on December 21, 2026, adding ML-DSA-65 and SLH-DSA signature checks that smart accounts can use. Mainnet is reported for mid to late January 2027, with no exact date announced. Only assets in a smart account that requires a post-quantum signature would be protected. Regular accounts and validator votes are unchanged. An earlier test of pqSTARK vote aggregation cut throughput by about 40%.",
+    url: "https://www.cryptotimes.io/2026/12/17/bnb-chain-brings-post-quantum-signatures-to-testnet-on-dec-21-ahead-of-its-own-timeline/", x: "BNBCHAIN",
     existingChain: true, keywords: ["bnb chain", "bnb smart chain", "bsc"],
   },
   {
