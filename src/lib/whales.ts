@@ -22,7 +22,7 @@ export const WHALE_GROUPS: { key: WhaleGroup; label: string }[] = [
   { key: "exchange", label: "Exchanges" },
   { key: "government", label: "Governments" },
   { key: "satoshi", label: "Satoshi era" },
-  { key: "mystery", label: "Hacks and mysteries" },
+  { key: "mystery", label: "Hackers and mysteries" },
   { key: "founder", label: "Founders and foundations" },
   { key: "treasury", label: "Treasuries and contracts" },
 ];
@@ -62,6 +62,13 @@ export const WHALES: Whale[] = [
   },
 
   // ── Governments ──────────────────────────────────────────────────────────
+  {
+    id: "el-salvador-old", name: "El Salvador (old reserve address)", group: "government", chain: "BTC",
+    address: "32ixEdVJWo3kmvJGMTZq5jAQVZZeuwnqzo",
+    blurb: "El Salvador kept its national Bitcoin reserve here, at an address President Bukele made public.",
+    source: { label: "The Block", url: "https://www.theblock.co/post/368850/el-salvador-splits-bitcoin-holdings-between-14-addresses-to-enhance-security-against-quantum-threats" },
+    migrated: { on: "2025-08-29", note: "El Salvador's National Bitcoin Office split the reserve across 14 fresh addresses, none holding more than 500 BTC, citing quantum computing risk.", url: "https://www.theblock.co/post/368850/el-salvador-splits-bitcoin-holdings-between-14-addresses-to-enhance-security-against-quantum-threats" },
+  },
   {
     id: "usg-silk-road", name: "US Government (Silk Road)", group: "government", chain: "BTC",
     address: "bc1qa5wkgaew2dkv56kfvj49j0av5nml45x9ek9hz6",
@@ -103,6 +110,31 @@ export const WHALES: Whale[] = [
     source: { label: "Mark Karpelès via Investing.com", url: "https://www.investing.com/news/cryptocurrency-news/former-mt-gox-ceo-breaks-silence-on-1feex-address-3141337" },
   },
 
+  {
+    id: "mtgox-trustee", name: "Mt. Gox trustee cold wallet", group: "mystery", chain: "BTC",
+    address: "1JbezDVd9VsK9o1Ga9UqLydeuEvhKLAPs6",
+    blurb: "Where the Mt. Gox trustee gathered the exchange's remaining Bitcoin in 2024 to repay creditors.",
+    source: { label: "CoinDesk", url: "https://www.coindesk.com/markets/2024/05/28/mtgox-moves-7b-bitcoin-as-part-of-repayment-plans-sparking-btc-price-plunge" },
+  },
+  {
+    id: "ronin-hacker", name: "Ronin bridge hacker (Lazarus)", group: "mystery", chain: "ETH",
+    address: "0x098B716B8Aaf21512996dC57EB0615e2383E2f96",
+    blurb: "Received 173,600 ETH stolen from the Ronin bridge in 2022. On the US Treasury sanctions list as North Korea's Lazarus Group.",
+    source: { label: "US Treasury OFAC", url: "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=27307" },
+  },
+  {
+    id: "bybit-hacker", name: "Bybit hacker (Lazarus)", group: "mystery", chain: "ETH",
+    address: "0x51E9d833Ecae4E8D9D8Be17300AEE6D3398C135D",
+    blurb: "Named by the FBI as one of the North Korean wallets behind the $1.5B Bybit theft in February 2025.",
+    source: { label: "FBI IC3", url: "https://www.ic3.gov/PSA/2025/psa250226" },
+  },
+  {
+    id: "binance-2019-hacker", name: "Binance 2019 hacker", group: "mystery", chain: "BTC",
+    address: "bc1q2rdpyt8ed9pm56u9t0zjf94zrdu6gufa47pf62",
+    blurb: "One of seven addresses that held the 7,000 BTC stolen from Binance in May 2019.",
+    source: { label: "CryptoSlate (Coinfirm data)", url: "https://cryptoslate.com/more-than-7000-bitcoin-stolen-from-binance-moved-to-seven-btc-addresses/" },
+  },
+
   // ── Founders and foundations ─────────────────────────────────────────────
   {
     id: "vitalik", name: "Vitalik Buterin", group: "founder", chain: "ETH",
@@ -124,6 +156,12 @@ export const WHALES: Whale[] = [
   },
 
   // ── Treasuries and contracts ─────────────────────────────────────────────
+  {
+    id: "tether-btc", name: "Tether Bitcoin reserve", group: "treasury", chain: "BTC",
+    address: "bc1qjasf9z3h7w3jspkhtgatgpyvvzgpa2wwd2lr0eh5tx44reyn2k7sfc27a4",
+    blurb: "Backs USDT. Tether's CEO Paolo Ardoino confirmed most of the company's Bitcoin sits at this address.",
+    source: { label: "The Block", url: "https://www.theblock.co/post/372898/tether-8888-btc-bitcoin-reserve-wallet" },
+  },
   {
     id: "beacon-deposit", name: "Ethereum staking deposit contract", group: "treasury", chain: "ETH",
     address: "0x00000000219ab540356cBB839Cbe05303d7705Fa",

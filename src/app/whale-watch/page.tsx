@@ -22,6 +22,7 @@ const MOVES = [
   { who: "Binance", when: "Dec 6, 2026", what: "Moved about 340,000 BTC out of cold wallets with exposed keys into fresh addresses.", url: "https://www.altcoinbuzz.io/binance-bitcoin-cold-wallet-migration" },
   { who: "River", when: "Dec 5, 2026", what: "Moved 32,231 BTC out of its public cold-storage address into nine new addresses.", url: "https://www.altcoinbuzz.io/binance-bitcoin-cold-wallet-migration" },
   { who: "OKX", when: "Dec 2026", what: "Says deep cold storage will stay at addresses whose keys have never been seen.", url: "https://www.altcoinbuzz.io/binance-bitcoin-cold-wallet-migration" },
+  { who: "El Salvador", when: "Aug 29, 2025", what: "Split its national reserve of about 6,280 BTC from one public address into 14 fresh ones, citing quantum risk.", url: "https://www.theblock.co/post/368850/el-salvador-splits-bitcoin-holdings-between-14-addresses-to-enhance-security-against-quantum-threats" },
 ];
 
 const CSS = `
