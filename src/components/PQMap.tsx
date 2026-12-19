@@ -14,7 +14,7 @@ const CSS = `
   .pqm-t { font-family:var(--font-display); font-size:14px; font-weight:700; margin-bottom:4px; }
   .pqm-b { font-size:10px; color:var(--text-dim); line-height:1.6; margin-bottom:14px; }
   .pqm-chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .pqm-chip { font-family:var(--font-mono); font-size:11px; padding:7px 10px; background:var(--surface2); color:#141310; border:1px solid var(--border2); cursor:pointer; display:flex; align-items:center; gap:7px; }
+  .pqm-chip { font-family:var(--font-mono); font-size:11px; padding:7px 10px; background:var(--surface2); color:var(--ink); border:1px solid var(--border2); cursor:pointer; display:flex; align-items:center; gap:7px; }
   .pqm-chip:hover, .pqm-chip.sel { border-color:currentColor; }
   .pqm-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
   .pqm-n { font-size:9px; color:var(--text-dim); }
@@ -24,7 +24,7 @@ const CSS = `
   @media(max-width:700px){ .pqm-axis .ends { display:none; } .pqm-axis { justify-content:center; } }
   .pqd { border:1px solid var(--border); border-top:none; background:var(--surface2); padding:18px 20px; }
   .pqd-h { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:baseline; margin-bottom:10px; }
-  .pqd-name { font-family:var(--font-display); font-size:20px; font-weight:800; color:#141310; }
+  .pqd-name { font-family:var(--font-display); font-size:20px; font-weight:800; color:var(--ink); }
   .pqd-badge { font-size:9px; letter-spacing:0.14em; text-transform:uppercase; padding:3px 8px; border:1px solid currentColor; }
   .pqd-grid { display:grid; grid-template-columns:120px 1fr; gap:6px 14px; font-size:11px; line-height:1.7; }
   .pqd-k { color:var(--text-dim); font-size:10px; letter-spacing:0.1em; text-transform:uppercase; padding-top:2px; }
@@ -52,7 +52,7 @@ export default function PQMap({ rows, groups }: { rows: MapRow[]; groups: Record
                   aria-pressed={sel === r.name}
                   onClick={() => setSel(r.name)}>
                   <span className="pqm-dot" style={{ background: COLOR[g] }} />
-                  <span style={{ color: "#141310" }}>{r.name}</span>
+                  <span style={{ color: "var(--ink)" }}>{r.name}</span>
                   {r.mentions > 0 && <span className="pqm-n">{r.mentions}</span>}
                 </button>
               ))}

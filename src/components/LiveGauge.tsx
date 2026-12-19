@@ -70,8 +70,8 @@ export default function LiveGauge({ initialScore }: { initialScore: number }) {
   return (
     <svg viewBox="0 0 300 190" width="300" height="190" role="img" aria-label={`Quantum Threat Index ${score} of 100, ${b.label}`}>
       {BANDS.map(([a, z, c]) => <path key={a} d={arc(a + 0.8, z - 0.8)} stroke={c} strokeWidth="18" fill="none" opacity="0.85" />)}
-      <line ref={needle} x1={cx} y1={cy} x2={ix} y2={iy} stroke="#141310" strokeWidth="3" strokeLinecap="round" />
-      <circle cx={cx} cy={cy} r="6" fill="#141310" />
+      <line ref={needle} x1={cx} y1={cy} x2={ix} y2={iy} style={{ stroke: "var(--ink)" }} strokeWidth="3" strokeLinecap="round" />
+      <circle cx={cx} cy={cy} r="6" style={{ fill: "var(--ink)" }} />
       <text x={cx} y={cy + 36} textAnchor="middle" fontFamily="Newsreader, Georgia, serif" fontWeight="800" fontSize="40" fill={b.color}>{score}</text>
     </svg>
   );

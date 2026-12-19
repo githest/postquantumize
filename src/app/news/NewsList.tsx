@@ -11,7 +11,7 @@ const NEWS_CSS = `
   .nf-chip { font-family:var(--font-mono); font-size:10px; letter-spacing:0.12em; text-transform:uppercase; padding:8px 12px; border:1px solid var(--border); background:var(--surface); color:var(--text-dim); cursor:pointer; }
   .nf-chip b { font-weight:600; color:var(--ink); margin-left:6px; }
   .nf-chip:hover { color:var(--ink); border-color:var(--border2); }
-  .nf-chip.on { background:var(--ink); color:#fbf9f3; border-color:var(--ink); }
+  .nf-chip.on { background:var(--ink); color:var(--surface); border-color:var(--ink); }
   .nf-chip.on b { color:#ff7a45; }
   .nf-day { font-size:9px; letter-spacing:0.22em; text-transform:uppercase; color:var(--text-dim); margin:30px 0 10px; display:flex; align-items:center; gap:12px; }
   .nf-day::after { content:''; flex:1; height:1px; background:var(--border); }

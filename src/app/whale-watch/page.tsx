@@ -26,7 +26,7 @@ const MOVES = [
 ];
 
 const CSS = `
-  .ww-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:#141310; color:#f6f2e8; border-top:3px solid #c2410c; margin:8px 0 34px; }
+  .ww-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:var(--panel, #141310); color:#f6f2e8; border-top:3px solid #c2410c; margin:8px 0 34px; }
   .ww-stat { padding:22px 20px; border-right:1px solid rgba(246,242,232,0.12); }
   .ww-stat:last-child { border-right:none; }
   .ww-k { font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:rgba(246,242,232,0.6); margin-bottom:10px; }
