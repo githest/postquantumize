@@ -17,7 +17,7 @@ export interface TrackerRow {
   keywords: string[];   // lower-case phrases used to match news headlines
 }
 
-export const TRACKER_VERIFIED = "Dec 18, 2026";
+export const TRACKER_VERIFIED = "Dec 19, 2026";
 
 export const GROUPS: Record<Group, { title: string; short: string; blurb: string }> = {
   live:     { title: "Post-quantum live (opt-in)",     short: "Live opt-in",  blurb: "Established chains where users can already switch to post-quantum keys." },
@@ -125,9 +125,9 @@ export const TRACKER: TrackerRow[] = [
   },
   {
     name: "Aptos", chain: "Aptos", group: "roadmap",
-    scheme: "SLH-DSA-SHA2-128s (FIPS 205)", status: "Testnet",
-    note: "AIP-137 (opt-in hash-based account signatures) went live on public testnet on December 10, 2026. Mainnet is targeted by the end of 2026 and still needs an on-chain governance vote.",
-    url: "https://bsc.news/news/aptos-apt-post-quantum-accounts-mainnet", x: "Aptos",
+    scheme: "SLH-DSA-SHA2-128s (FIPS 205)", status: "Testnet · mainnet vote open",
+    note: "AIP-137 (opt-in hash-based account signatures) went live on public testnet on December 10, 2026. The on-chain vote to enable it on mainnet opened on December 18 and is due to close on December 21. It needs at least 300 million APT voting. If it passes, accounts could switch while keeping their address, once their wallet supports it.",
+    url: "https://crypto.news/aptos-quantum-resistant-mainnet-governance-vote/", x: "Aptos",
     existingChain: true, keywords: ["aptos"],
   },
   {
@@ -142,8 +142,8 @@ export const TRACKER: TrackerRow[] = [
   {
     name: "Bitcoin (BIP-360)", chain: "Bitcoin", group: "research",
     scheme: "P2MR output (removes Taproot key path)", status: "Draft BIP",
-    note: "Draft BIP merged in February 2026 to cut public key exposure. On Dec 7, 2026, ten Bitcoin contributors published a high-level design for a soft fork adding a new output type with hash-based signatures; draft BIPs with code are targeted by end of January 2027. A candidate signature scheme, SHRINCS, was assigned BIP 363 on Dec 15. Nothing is activated.",
-    url: "https://cryptobriefing.com/bitcoin-developers-propose-new-signature-type-to-counter-quantum-threats/",
+    note: "Draft BIP merged in February 2026 to cut public key exposure. On Dec 17, 2026, Bitcoin developers published Waystone, a revised soft fork design built on BIP-360 outputs. Users would pick a larger elliptic curve (P-521), hash-based SHRINCS signatures (draft BIP 363), or both. Only the options with SHRINCS are post-quantum. Draft BIPs are targeted by end of January 2027. Nothing is activated.",
+    url: "https://bitcoinmagazine.com/news/bitcoin-developers-publish-waystone",
     existingChain: true, keywords: ["bitcoin", "bip-360", "bip 360", "p2mr"],
   },
   {

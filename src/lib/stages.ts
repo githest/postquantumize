@@ -1,7 +1,7 @@
 // Stage-by-stage view of the main chains: how far each part of the protocol has moved
 // toward post-quantum signatures. Researched against primary sources; update together
 // with the tracker and bump STAGES_VERIFIED.
-export const STAGES_VERIFIED = "Dec 18, 2026";
+export const STAGES_VERIFIED = "Dec 19, 2026";
 
 export const STAGES = [
   { key: "none",    label: "No public plan", short: "None",    color: "#a49d8e" },
@@ -31,7 +31,7 @@ export interface ChainStages { name: string; slug?: string; cells: Record<Metric
 const EF = "https://pq.ethereum.org/";
 const RAW_STAGES: ChainStages[] = [
   { name: "Bitcoin", slug: "bitcoin", cells: {
-    accounts:  { stage: "spec", note: "A Dec 7, 2026 design from ten Bitcoin contributors adds a new output type with hash-based signatures; draft BIPs with code targeted by end of January 2027. A candidate signature scheme, SHRINCS, was assigned BIP 363 on Dec 15 as a draft. Unaudited no-fork workarounds (Espresso PQSB, Fireblocks PQB) sent test spends on mainnet in Dec 2026.", url: "https://cryptobriefing.com/bitcoin-developers-propose-new-signature-type-to-counter-quantum-threats/" },
+    accounts:  { stage: "spec", note: "Waystone, a revised design published Dec 17, 2026, adds a new output type where users pick a larger elliptic curve (P-521), hash-based SHRINCS signatures (draft BIP 363), or both. Only the options with SHRINCS are post-quantum. Draft BIPs are targeted by end of January 2027. Unaudited no-fork workarounds (Espresso PQSB, Fireblocks PQB) sent test spends on mainnet in Dec 2026.", url: "https://bitcoinmagazine.com/news/bitcoin-developers-publish-waystone" },
     consensus: { stage: "na", note: "Proof-of-work: blocks are not signed by validators." },
     retire:    { stage: "spec", note: "BIP-361 draft would block payments to vulnerable outputs, then freeze unmigrated coins. Not ready for adoption, per its authors.", url: "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki" },
   }},
@@ -66,7 +66,7 @@ const RAW_STAGES: ChainStages[] = [
     retire:    { stage: "none", note: "Existing addresses carry over; no plan to retire Ed25519 found." },
   }},
   { name: "Aptos", slug: "aptos", cells: {
-    accounts:  { stage: "testnet", note: "AIP-137 (SLH-DSA accounts) live on public testnet since Dec 10, 2026. Mainnet is targeted by the end of 2026 and still needs a governance vote.", url: "https://bsc.news/news/aptos-apt-post-quantum-accounts-mainnet" },
+    accounts:  { stage: "testnet", note: "AIP-137 (SLH-DSA accounts) live on public testnet since Dec 10, 2026. The mainnet vote opened Dec 18 and is due to close Dec 21. Not active on mainnet yet.", url: "https://crypto.news/aptos-quantum-resistant-mainnet-governance-vote/" },
     consensus: { stage: "research", note: "Aptos Labs proposed three stages on Dec 17, 2026: Falcon signatures starting in early 2027, then SLH-DSA checkpoints, then consensus without signatures. Not final, and subject to a governance vote.", url: "https://cryptobriefing.com/aptos-labs-post-quantum-consensus-plan/" },
     retire:    { stage: "none", note: "Ed25519 stays the default; no retirement plan." },
   }},
