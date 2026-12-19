@@ -15,9 +15,9 @@ export const metadata: Metadata = {
 
 const FAQ: [string, string][] = [
   ["Is my ETH or my wallet affected by the BN254 warning?", "No. The Ethereum Foundation says Ethereum L1 is not at risk, and ETH and tokens held in ordinary wallets do not depend on BN254 and need no action. BN254 is used to check zero-knowledge proofs, not to sign normal transactions."],
-  ["Should I withdraw from Tornado Cash?", "The Ethereum Foundation recommends that Tornado Cash users withdraw calmly over the coming weeks. Each deposit is withdrawn with one transaction. Justin Drake suggests keeping no more than pocket change there."],
+  ["Should I withdraw from Tornado Cash?", "Yes, and soon. The Ethereum Foundation's December 6 warning said to withdraw calmly over the coming weeks. On December 16, Justin Drake of the Foundation went further and urged users to exit \"very rapidly, potentially over the coming days\". No theft has been reported. Each deposit is withdrawn with one transaction. Drake earlier suggested keeping no more than pocket change there."],
   ["Is this a quantum computer attack?", "No. The warning covers ordinary, non-quantum attackers. BN254 was always known to be breakable by a future quantum computer, but the new concern comes from cryptanalysis discovered with frontier AI, which brings that risk forward."],
-  ["Has anyone been hacked yet?", "No, as of December 14, 2026. The Foundation has not described the attack, and no forged withdrawal has been reported. The warning is a precaution so users can exit before anyone exploits it."],
+  ["Has anyone been hacked yet?", "We found no report of a theft or forged withdrawal as of December 19, 2026. The Foundation has not described the attack. The warning is a precaution so users can exit before anyone exploits it."],
   ["Are RAILGUN and Privacy Pools affected?", "They also rely on BN254. The Foundation tells their users to follow guidance from those apps. Justin Drake notes RAILGUN holds less (about $100M) and, unlike Tornado Cash, can upgrade its cryptography through a 7-day governance process."],
   ["Are rollups and bridges at risk?", "Many rollups use BN254 proofs, and the Foundation asks rollups, bridges and other BN254 apps on any chain to re-check their defenses. Justin Drake says he found none that rely only on the curve for security: each has extra protections such as permissioned proving, delayed settlement watched by security councils, or multiple provers."],
   ["Someone offered to recover or migrate my Tornado Cash funds. Is it real?", "Almost certainly a scam. You can withdraw yourself with one transaction per deposit. Never share your note, which is the key to your deposit. No legitimate team, support desk or recovery service will ask for it."],
@@ -26,6 +26,9 @@ const FAQ: [string, string][] = [
 const SOURCES: [string, string][] = [
   ["Ethereum Foundation Blog: A security warning about the BN254 curve (Dec 6, 2026)", "https://blog.ethereum.org/2026/12/06/bn254-security-warning"],
   ["Ethereum Foundation on X: BN254 security update (Dec 6, 2026)", "https://x.com/ethereumfndn/status/2129579712187949567"],
+  ["Cointelegraph: Justin Drake urges Tornado Cash users to exit in the coming days (Dec 17, 2026)", "https://cointelegraph.com/news/justin-drake-urges-tornado-cash-users-to-exit-over-the-coming-days"],
+  ["Crypto Times: Justin Drake urges Tornado Cash users to exit within days (Dec 17, 2026)", "https://www.cryptotimes.io/2026/12/17/justin-drake-urges-tornado-cash-users-to-exit-within-days-over-bn254-attack-risk/"],
+  ["The Hacker News: AI-generated attack goes public but stays impractical (Dec 17, 2026)", "https://thehackernews.com/2026/12/ai-generated-attack-on-bitcoin-and.html"],
   ["Justin Drake on X: message to the Ethereum community (Dec 6, 2026)", "https://x.com/drakefjustin/status/2129579814008893844"],
   ["crypto.news: Ethereum Foundation declares BN254 insecure, urges Tornado Cash withdrawals", "https://crypto.news/ethereum-foundation-bn254-security-warning-tornado/"],
   ["The Sunday Crypto Desk: Tornado Cash net withdrawals since the warning (Dec 13, 2026)", "https://thecryptodesk.substack.com/p/the-sunday-crypto-desk-13-december"],
@@ -85,22 +88,26 @@ export default function BN254Guide() {
       <div className="art">
         <div className="eyebrow">// Guide · Security alert</div>
         <h1>The BN254 warning: is your crypto affected?</h1>
-        <div className="meta">Updated December 17, 2026 · about 5 minutes · sources at the end · we will update this page as the story develops</div>
+        <div className="meta">Updated December 19, 2026 · about 5 minutes · sources at the end · we will update this page as the story develops</div>
 
         <div className="tldr">
           <div className="tldr-k">Short version</div>
           <ul>
             <li>On December 6, 2026, the Ethereum Foundation said the BN254 curve should be treated as insecure, even against ordinary (non-quantum) attackers.</li>
             <li><strong>Normal wallets are fine.</strong> ETH and tokens in ordinary accounts do not use BN254. Ethereum itself is not at risk.</li>
-            <li><strong>Tornado Cash users should withdraw calmly over the coming weeks.</strong> RAILGUN and Privacy Pools users should follow those apps&apos; guidance.</li>
+            <li><strong>Tornado Cash users should withdraw within days, not weeks.</strong> Justin Drake of the Foundation tightened the advice on December 16. No theft has been reported. RAILGUN and Privacy Pools users should follow those apps&apos; guidance.</li>
             <li>Expect scams. Never share your Tornado Cash note, and ignore anyone offering to &quot;recover&quot; or &quot;migrate&quot; your funds.</li>
           </ul>
         </div>
 
-        <h2>One week on (December 14)</h2>
-        <p><strong>No attack has been published, and no funds have been taken.</strong> Users are leaving Tornado Cash as advised: a net $80.8 million had been withdrawn by December 13, according to ETHBEAT. RAILGUN contributors say there is no known exploit and that a practical break would trigger an upgrade to a different proving system. Privacy Pools told its users there is no rush to withdraw. The Ethereum Foundation&apos;s advice has not changed, so Tornado Cash users should still withdraw calmly over the coming weeks.</p>
+        <h2>Update (December 19): leave Tornado Cash sooner</h2>
+        <p>On December 16, Justin Drake urged anyone with funds in Tornado Cash to exit &quot;very rapidly, potentially over the coming days&quot;, because a serious attack on BN254 is &quot;quite plausible&quot;. That is faster than the &quot;coming weeks&quot; in the Foundation&apos;s December 6 warning. He made the remarks at a webinar, and we have not seen a new written notice from the Foundation. He also said there is no reason to panic. Trackers put the amount still in Tornado Cash at roughly $360 million to $400 million.</p>
+        <p>Separately, a Tsinghua University researcher published a largely AI-written paper on a faster way to attack elliptic curves in general. It is not practical against the keys Bitcoin and Ethereum wallets use, and it has not been fully checked. Ordinary wallets need no action.</p>
 
-        <p><strong>December 17 update.</strong> IoTeX says its team broke a smaller, related curve called MNT6-124 for about $1,000 of computing. It did not break BN254: its own estimate for that is about $40 billion with today&apos;s methods, or $80 million to $300 million if better ones are found. These are IoTeX&apos;s figures and we have not seen them independently checked. The advice above is unchanged.</p>
+        <h2>One week on (December 14)</h2>
+        <p><strong>No attack has been published, and no funds have been taken.</strong> Users are leaving Tornado Cash as advised: a net $80.8 million had been withdrawn by December 13, according to ETHBEAT. RAILGUN contributors say there is no known exploit and that a practical break would trigger an upgrade to a different proving system. Privacy Pools told its users there is no rush to withdraw. At that point the Ethereum Foundation&apos;s advice had not changed. See the December 19 update above for the latest.</p>
+
+        <p><strong>December 17 update.</strong> IoTeX says its team broke a smaller, related curve called MNT6-124 for about $1,000 of computing. It did not break BN254: its own estimate for that is about $40 billion with today&apos;s methods, or $80 million to $300 million if better ones are found. These are IoTeX&apos;s figures and we have not seen them independently checked.</p>
 
         <h2>What happened</h2>
         <p>Ethereum Foundation researchers <strong>Justin Drake and Antonio Sanso</strong> published a security warning about <strong>BN254</strong>, an elliptic curve that many zero-knowledge systems use to check proofs. Their conclusion: it should no longer be trusted, even against attackers with ordinary computers.</p>
@@ -116,7 +123,7 @@ export default function BN254Guide() {
             <li>Bitcoin, Solana and other chains&apos; normal accounts</li>
           </ul></div>
           <div className="who-c"><div className="who-k" style={{ color: "var(--red)" }}>Affected</div><ul>
-            <li><strong>Tornado Cash:</strong> withdraw over the coming weeks. Its contracts can&apos;t be upgraded.</li>
+            <li><strong>Tornado Cash:</strong> withdraw within days. Its contracts can&apos;t be upgraded.</li>
             <li><strong>RAILGUN and Privacy Pools:</strong> follow each app&apos;s guidance. RAILGUN can upgrade through governance.</li>
             <li><strong>Rollups, bridges and apps using BN254 proofs, on any chain:</strong> re-check their defenses.</li>
           </ul></div>
@@ -125,7 +132,7 @@ export default function BN254Guide() {
 
         <h2>If you have funds in Tornado Cash</h2>
         <ol className="steps-list">
-          <li><strong>Don&apos;t panic, don&apos;t rush.</strong> The Foundation recommends withdrawing over the coming weeks. Each deposit is one withdrawal transaction.</li>
+          <li><strong>Act soon, but stay calm.</strong> Drake now advises leaving within days. Take the time to check each step. Each deposit is one withdrawal transaction.</li>
           <li><strong>Withdraw to a wallet you control.</strong> For better privacy, use a fresh address for each withdrawal.</li>
           <li><strong>Never share your note.</strong> It is the key to your deposit. No legitimate person or service will ask for it.</li>
           <li><strong>Only enter your note in a Tornado Cash interface you trust.</strong> Fake sites will appear. Check the address carefully.</li>

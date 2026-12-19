@@ -20,7 +20,7 @@ const FAQ: [string, string][] = [
   ["What is the difference between PQSB-legacy and PQSB-segwit?", "PQSB-legacy is stronger (124-bit classical forgery security) and signs in about 17 seconds on a laptop, but nodes won't relay it, so it has to be sent straight to a mining pool. PQSB-segwit passes through the normal network, but its default setting is 80-bit security, well below the 128 bits normally expected, and it takes longer to sign on a laptop."],
   ["Should I move my bitcoin into PQSB now?", "Not with real savings. Espresso describes the code as unaudited research, the mainnet tests used less than 0.001 BTC each, and there are no wallets for it. No computer can break Bitcoin keys today, so there is time to wait for audited tools or a protocol upgrade."],
   ["Was this the first quantum-resistant Bitcoin transaction?", "It is one of the first. Espresso's method builds on earlier work by StarkWare and Fireblocks, and Fireblocks launched its own format, PQB, on December 1, 2026, routed directly to a miner. Espresso's SegWit version is notable for going through the normal network."],
-  ["When will Bitcoin get real post-quantum signatures?", "Nine Bitcoin developers, including Pieter Wuille and Matt Corallo, said on December 3, 2026 that post-quantum signatures are their top priority and that they aim to draft proposals by the end of January 2027. On December 7, ten contributors published a high-level design for it: a new output type using hash-based signatures. On December 15, a candidate signature scheme called SHRINCS was assigned BIP 363 as a draft. These are drafts and target dates. Activation would come later, after public review and network adoption."],
+  ["When will Bitcoin get real post-quantum signatures?", "Nine Bitcoin developers, including Pieter Wuille and Matt Corallo, said on December 3, 2026 that post-quantum signatures are their top priority and that they aim to draft proposals by the end of January 2027. On December 7, ten contributors published a high-level design for it: a new output type using hash-based signatures. On December 15, a candidate signature scheme called SHRINCS was assigned BIP 363 as a draft. On December 17, the developers published a revised version called Waystone. Users would choose between a larger elliptic curve (P-521), hash-based SHRINCS signatures, or both, and could add today's curve on top but not use it alone. Only the options that include SHRINCS are post-quantum. A mechanism that would later have switched off the elliptic-curve option was dropped. These are drafts and target dates. Activation would come later, after public review and network adoption."],
 ];
 
 const SOURCES: [string, string][] = [
@@ -33,6 +33,7 @@ const SOURCES: [string, string][] = [
   ["Bitcoin Magazine: Bitcoin developers make post-quantum signatures top priority, target January proposals", "https://bitcoinmagazine.com/?p=58005"],
   ["Crypto Briefing: Bitcoin developers propose new signature type to counter quantum threats (Dec 7, 2026)", "https://cryptobriefing.com/bitcoin-developers-propose-new-signature-type-to-counter-quantum-threats/"],
   ["BSC News: Bitcoin gets BIP 363, a quantum-resistant way to sign transactions (Dec 15, 2026)", "https://bsc.news/news/bitcoin-bip-363-shrincs-quantum-signatures"],
+  ["Bitcoin Magazine: Bitcoin developers publish Waystone cryptography proposal (Dec 18, 2026)", "https://bitcoinmagazine.com/news/bitcoin-developers-publish-waystone"],
 ];
 
 const CSS = `
@@ -75,7 +76,7 @@ export default function QuantumSafeBitcoinToday() {
       <div className="art">
         <div className="eyebrow">// Guide · Bitcoin</div>
         <h1>Can you make Bitcoin quantum safe today?</h1>
-        <div className="meta">Updated December 17, 2026 · about 6 minutes · sources at the end</div>
+        <div className="meta">Updated December 19, 2026 · about 6 minutes · sources at the end</div>
 
         <div className="tldr">
           <div className="tldr-k">Short version</div>
@@ -113,7 +114,8 @@ export default function QuantumSafeBitcoinToday() {
         <p>It is also not alone. Espresso&apos;s work builds on earlier research by StarkWare and Fireblocks, and Fireblocks launched its own format, PQB, on December 1, sending it directly to a miner. Calling these transactions &quot;the first&quot; is fair only loosely. What stands out is that Espresso&apos;s SegWit spend needed no special deal with a miner.</p>
 
         <h2>Where Bitcoin&apos;s real upgrade stands</h2>
-        <p>On December 3, nine Bitcoin developers, including Pieter Wuille and Matt Corallo, said post-quantum signatures are now their top priority. They aim to draft proposals by the <strong>end of January 2027</strong>: a post-quantum signature scheme, a way to use it in Bitcoin Script, and at least one new output type. On December 7, Antoine Poinsot and nine other contributors published the first high-level design for that soft fork, a new output type using hash-based signatures. On December 15, a candidate hash-based signature scheme called <strong>SHRINCS</strong> was assigned the number <strong>BIP 363</strong>. It is a draft, and further proposals would be needed to use it on Bitcoin. The January date is for draft text with code. A soft fork would still need public review and network adoption, and no activation date exists.</p>
+        <p>On December 3, nine Bitcoin developers, including Pieter Wuille and Matt Corallo, said post-quantum signatures are now their top priority. They aim to draft proposals by the <strong>end of January 2027</strong>: a post-quantum signature scheme, a way to use it in Bitcoin Script, and at least one new output type. On December 7, Antoine Poinsot and nine other contributors published the first high-level design for that soft fork, a new output type using hash-based signatures. On December 15, a candidate hash-based signature scheme called <strong>SHRINCS</strong> was assigned the number <strong>BIP 363</strong>. It is a draft, and further proposals would be needed to use it on Bitcoin.</p>
+        <p>On December 17, the developers published a revised version called <strong>Waystone</strong>. Users would choose between a larger elliptic curve (P-521), hash-based SHRINCS signatures, or both, and could add today&apos;s curve on top but not use it alone. Only the options that include SHRINCS are post-quantum. A mechanism that would later have switched off the elliptic-curve option was dropped. The January date is for draft text with code. A soft fork would still need public review and network adoption, and no activation date exists.</p>
         <p>Espresso itself says it still favors adding quantum-resistant signatures to Bitcoin directly. PQSB is best read as a bridge and a proof that protection is possible today, not a replacement for the upgrade. You can follow every stage on our <a href="/tracker#stages">PQ Map</a>.</p>
 
         <h2>So what should you do?</h2>
