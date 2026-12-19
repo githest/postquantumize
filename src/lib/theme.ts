@@ -1,6 +1,6 @@
 // Runs in <head> before the page paints, so night mode never flashes the light page first.
 // A saved choice wins; otherwise follow the device setting.
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('pq-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();`;
+export const THEME_SCRIPT = `(function(){try{var t=null;try{t=localStorage.getItem('pq-theme');}catch(e){}if(t!=='dark'&&t!=='light'){var m=document.cookie.match(/(?:^|; )pq-theme=(dark|light)/);t=m?m[1]:null;}if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();`;
 
 export const THEME_CSS = `
 html { background:#f3efe6; }

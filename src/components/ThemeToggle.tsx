@@ -1,14 +1,38 @@
 "use client";
+import { useEffect } from "react";
 
 // Night mode switch. The knob position and icon come from html[data-theme] in CSS,
 // so the server render never disagrees with what the visitor's browser picked.
+
+function saved(): string | null {
+  try { const t = localStorage.getItem("pq-theme"); if (t === "dark" || t === "light") return t; } catch {}
+  const m = document.cookie.match(/(?:^|; )pq-theme=(dark|light)/);
+  return m ? m[1] : null;
+}
+
+function wanted(): string {
+  return saved() ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+}
+
 export default function ThemeToggle() {
+  // If the page is rebuilt in the browser after loading (it can happen on pages with
+  // live numbers), the theme set in <head> can be lost. Put it back, and keep it there.
+  useEffect(() => {
+    const html = document.documentElement;
+    const fix = () => { const t = wanted(); if (html.dataset.theme !== t) html.dataset.theme = t; };
+    fix();
+    const obs = new MutationObserver(fix);
+    obs.observe(html, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => obs.disconnect();
+  }, []);
+
   function flip() {
     const html = document.documentElement;
     const next = html.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("pq-theme", next); } catch {}
+    document.cookie = `pq-theme=${next}; path=/; max-age=31536000; SameSite=Lax`;
     html.classList.add("tt-anim");
     html.dataset.theme = next;
-    try { localStorage.setItem("pq-theme", next); } catch {}
     window.setTimeout(() => html.classList.remove("tt-anim"), 350);
   }
   return (
