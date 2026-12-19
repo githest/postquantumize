@@ -24,7 +24,7 @@ export default function MarketPanel({ initial }: { initial: BTCMarket | null }) 
       {m ? (
         <>
           <div className="mkt-grid">
-            <div className="mkt-c"><div className="mkt-k">Price</div><div className="mkt-v" style={{ color: "#141310" }}>{usd(m.price)}</div></div>
+            <div className="mkt-c"><div className="mkt-k">Price</div><div className="mkt-v" style={{ color: "var(--ink)" }}>{usd(m.price)}</div></div>
             <div className="mkt-c"><div className="mkt-k">24 hours</div><div className="mkt-v" style={{ color: tone(m.ch24) }}>{pct(m.ch24)}</div></div>
             <div className="mkt-c"><div className="mkt-k">7 days</div><div className="mkt-v" style={{ color: tone(m.ch7) }}>{pct(m.ch7)}</div></div>
             <div className="mkt-c"><div className="mkt-k">30 days</div><div className="mkt-v" style={{ color: tone(m.ch30) }}>{pct(m.ch30)}</div></div>

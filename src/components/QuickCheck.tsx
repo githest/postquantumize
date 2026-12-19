@@ -67,7 +67,7 @@ export default function QuickCheck() {
     <>
       <style>{`
         .qc { position:fixed; z-index:50; left:24px; bottom:24px; display:flex; align-items:center; gap:14px; padding:13px 18px 13px 16px;
-              background:#141310; color:#f6f2e8; text-decoration:none; font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
+              background:var(--panel, #141310); color:#f6f2e8; text-decoration:none; font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
               border-top:2px solid #c2410c; box-shadow:0 10px 30px rgba(20,19,16,0.22); transition:transform .28s ease, opacity .28s ease; }
         .qc.off { transform:translateY(140%); opacity:0; pointer-events:none; }
         .qc i { width:7px; height:7px; border-radius:50%; background:#ff7a45; box-shadow:0 0 0 4px rgba(255,122,69,0.2); }

@@ -18,7 +18,7 @@ const CSS = `
   .wl-chip { font-family:var(--font-mono); font-size:10px; letter-spacing:0.12em; text-transform:uppercase; padding:8px 12px; border:1px solid var(--border); background:var(--surface); color:var(--text-dim); cursor:pointer; }
   .wl-chip b { font-weight:600; color:var(--ink); margin-left:6px; }
   .wl-chip:hover { color:var(--ink); border-color:var(--border2); }
-  .wl-chip.on { background:var(--ink); color:#fbf9f3; border-color:var(--ink); }
+  .wl-chip.on { background:var(--ink); color:var(--surface); border-color:var(--ink); }
   .wl-chip.on b { color:#ff7a45; }
   .wl-sort { font-family:var(--font-mono); font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dim); display:flex; gap:8px; align-items:center; }
   .wl-sort select { font-family:var(--font-mono); font-size:11px; padding:7px 8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); }

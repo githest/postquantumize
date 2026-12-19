@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import QuickCheck from "@/components/QuickCheck";
+import { THEME_CSS, THEME_SCRIPT } from "@/lib/theme";
 
 export const metadata: Metadata = {
   title: "postquantumize.com | Quantum Vulnerability Checker",
@@ -26,8 +27,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body style={{ margin: 0, padding: 0, background: "#f3efe6" }}>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
+      </head>
+      <body style={{ margin: 0, padding: 0 }}>
         {children}
         <QuickCheck />
         <SiteAnalytics />

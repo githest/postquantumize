@@ -30,8 +30,8 @@ const LIST_CSS = `
   .pql-row { display:grid; grid-template-columns:1.6fr 1fr 1.4fr 0.9fr; gap:12px; padding:12px 16px; border-bottom:1px solid var(--border); font-size:11px; align-items:start; }
   .pql-row:last-child { border-bottom:none; }
   .pql-head { font-size:9px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); background:var(--surface2); }
-  .pql-name { font-family:var(--font-display); font-weight:700; font-size:12px; color:#141310; }
-  .pql-name a { color:#141310; text-decoration:none; }
+  .pql-name { font-family:var(--font-display); font-weight:700; font-size:12px; color:var(--ink); }
+  .pql-name a { color:var(--ink); text-decoration:none; }
   .pql-name a:hover { color:var(--green); }
   .pql-st { font-size:9px; letter-spacing:0.12em; text-transform:uppercase; }
   .counts { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border:1px solid var(--border); margin-bottom:22px; }

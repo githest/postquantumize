@@ -23,14 +23,14 @@ const CSS = `
   .wk-top { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border:1px solid var(--border); margin-bottom:16px; }
   .wk-c { background:var(--surface); padding:14px 16px; }
   .wk-k { font-size:9px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); margin-bottom:5px; }
-  .wk-v { font-family:var(--font-display); font-weight:800; font-size:26px; color:#141310; }
+  .wk-v { font-family:var(--font-display); font-weight:800; font-size:26px; color:var(--ink); }
   .wk-sum { border:1px solid var(--green-dim); background:rgba(23,105,74,0.04); padding:14px 18px; margin-bottom:6px; }
   .wk-sum li { font-size:12px; line-height:1.85; margin-left:16px; }
   .sig { width:100%; border-collapse:collapse; font-size:12px; }
   .sig th { text-align:left; font-size:9px; letter-spacing:0.16em; text-transform:uppercase; color:var(--text-dim); font-weight:400; padding:9px 14px; border-bottom:1px solid var(--border); }
   .sig td { padding:10px 14px; border-bottom:1px solid var(--border); }
   .hl a { display:block; padding:11px 16px; border-bottom:1px solid var(--border); text-decoration:none; color:var(--text); font-size:12px; line-height:1.6; }
-  .hl a:hover { background:var(--surface2); color:#141310; }
+  .hl a:hover { background:var(--surface2); color:var(--ink); }
   .hl span { color:var(--text-dim); font-size:10px; }
   .wk-nav { display:flex; justify-content:space-between; gap:10px; margin-top:26px; flex-wrap:wrap; }
   @media(max-width:640px){ .wk-top{grid-template-columns:repeat(2,1fr);} }
@@ -46,7 +46,7 @@ function Spark({ points }: { points: { day: string; score: number }[] }) {
   return (
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" role="img" aria-label="Daily Threat Index this week">
       <path d={d} fill="none" stroke="#b26a00" strokeWidth="2.5" />
-      {points.map((p, i) => <g key={p.day}><circle cx={x(i)} cy={y(p.score)} r="3.5" fill={band(p.score).ink} /><text x={x(i)} y={h - 4} fontSize="10" fill="#6e685c" textAnchor="middle" fontFamily="monospace">{fmtDay(p.day)}</text><text x={x(i)} y={y(p.score) - 8} fontSize="10" fill="#2b2925" textAnchor="middle" fontFamily="monospace">{p.score}</text></g>)}
+      {points.map((p, i) => <g key={p.day}><circle cx={x(i)} cy={y(p.score)} r="3.5" fill={band(p.score).ink} /><text x={x(i)} y={h - 4} fontSize="10" style={{ fill: "var(--text-dim)" }} textAnchor="middle" fontFamily="monospace">{fmtDay(p.day)}</text><text x={x(i)} y={y(p.score) - 8} fontSize="10" fill="#2b2925" textAnchor="middle" fontFamily="monospace">{p.score}</text></g>)}
     </svg>
   );
 }
@@ -89,7 +89,7 @@ export default async function WeeklyPage({ params }: { params: Promise<{ week: s
       <h2>The five signals</h2>
       <div className="box">
         <table className="sig"><thead><tr><th>Signal</th><th>Start of week</th><th>{r.inProgress ? "Now" : "End of week"}</th><th>Change</th></tr></thead>
-          <tbody>{r.signals.map(s => <tr key={s.key}><td style={{ color: "#141310" }}>{s.name}</td><td>{s.start}</td><td>{s.end}</td><td style={{ color: s.delta > 0 ? "var(--amber)" : s.delta < 0 ? "var(--green)" : "var(--text-dim)" }}>{s.delta === 0 ? "no change" : sign(s.delta)}</td></tr>)}</tbody>
+          <tbody>{r.signals.map(s => <tr key={s.key}><td style={{ color: "var(--ink)" }}>{s.name}</td><td>{s.start}</td><td>{s.end}</td><td style={{ color: s.delta > 0 ? "var(--amber)" : s.delta < 0 ? "var(--green)" : "var(--text-dim)" }}>{s.delta === 0 ? "no change" : sign(s.delta)}</td></tr>)}</tbody>
         </table>
       </div>
       <p className="muted" style={{ marginTop: 8 }}>Each signal is 0 to 100; higher means more exposure. <a href="/threat-index">How the score works</a>.</p>
