@@ -21,15 +21,15 @@ const CSS = `
       --text:#d8d2c4; --text-dim:#9a9384; --ink:#f6f2e8; --green:#5cc08d; --green-dim:#4aa679; --green-muted:#1b2a21;
       --amber:#e3a63f; --red:#f0614f; --hot:#ff7a45;
       position:relative; background:var(--bg); color:var(--text); border-top:3px solid var(--accent);
-      padding:clamp(22px,4vw,44px) clamp(18px,4vw,48px) clamp(24px,4vw,40px); margin:0 0 64px; }
+      padding:clamp(22px,4vw,44px) clamp(18px,4vw,48px) clamp(24px,4vw,40px); margin:0 0 64px; container-type:inline-size; }
 .hp-k { font-size:10px; letter-spacing:0.24em; text-transform:uppercase; color:var(--text-dim); display:flex; align-items:center; gap:8px; }
 .hp-title { font-family:var(--font-display); font-weight:500; font-style:italic; font-size:clamp(20px,2.4vw,28px); color:var(--hot); margin:10px 0 0; letter-spacing:-0.01em; line-height:1.2; }
-.hp-digits { display:flex; align-items:flex-start; gap:clamp(6px,1.6vw,26px); margin:clamp(14px,2vw,22px) 0 0; }
+.hp-digits { display:flex; align-items:flex-start; gap:clamp(4px,1.8cqi,24px); margin:clamp(14px,2vw,22px) 0 0; max-width:100%; }
 .hp-u { display:flex; flex-direction:column; align-items:center; }
-.hp-n { font-family:var(--font-display); font-weight:600; font-size:clamp(46px,11vw,136px); line-height:0.9; color:var(--ink); letter-spacing:-0.035em; font-variant-numeric:tabular-nums lining-nums; }
+.hp-n { font-family:var(--font-display); font-weight:600; font-size:clamp(34px,12.8cqi,136px); line-height:0.9; color:var(--ink); letter-spacing:0; white-space:nowrap; font-variant-numeric:tabular-nums lining-nums; }
 .hp-u.sec .hp-n { color:var(--hot); }
 .hp-l { font-size:10px; letter-spacing:0.28em; text-transform:uppercase; color:var(--text-dim); margin-top:12px; padding-left:0.28em; }
-.hp-sep { font-family:var(--font-display); font-weight:400; font-size:clamp(34px,8vw,100px); line-height:0.9; color:var(--border2); }
+.hp-sep { font-family:var(--font-display); font-weight:400; font-size:clamp(26px,9cqi,100px); line-height:0.9; color:var(--border2); }
 .hp-sub { font-size:11px; color:var(--text-dim); margin-top:14px; }
 .hp-sub .est { color:var(--amber); border:1px solid currentColor; padding:1px 6px; margin-left:8px; font-size:9px; letter-spacing:0.16em; text-transform:uppercase; }
 .hp-rail { position:relative; display:grid; grid-template-columns:repeat(5,1fr); margin:30px 0 0; }
